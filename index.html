@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advertisement Management Dashboard — Green Land Capital</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a3008'/%3E%3Cpath d='M9 22V12l7-4 7 4v10l-7 3-7-3z' fill='none' stroke='%23bdd327' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./pages.css" />
+  <link rel="stylesheet" href="./flows.css" />
+  <link rel="stylesheet" href="./audit-fixes.css" />
+  <link rel="stylesheet" href="./workspace.css" />
+</head>
+<body class="workspace">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="dashboard-canvas">
+    <!-- Persistent Top Navbar -->
+    <header class="navbar">
+      <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="Green Land Capital">
+        <img src="./assets/glc-logo.png" alt="Green Land Capital — Soul of Soil" />
+      </a>
+
+      <nav class="navbar-items" aria-label="Primary">
+        <button class="nav-item active" data-nav="dashboard" type="button" aria-current="page"><svg class="rail-icon" style="display:none" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v4h-7zM3 15h7v5H3zM14 12h7v8h-7z"/></svg>Dashboard</button>
+        <button class="nav-item" data-nav="requests" type="button"><svg class="rail-icon" style="display:none" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l2 3h4l2-3h5M9 8h6"/></svg>Requests</button>
+        <button class="nav-item" data-nav="campaigns" type="button"><svg class="rail-icon" style="display:none" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h5l11-5v14L8 14H3zM8 10v4l2 6H6l-1-6M22 10v4"/></svg>Campaigns</button>
+        <button class="nav-item" data-nav="reports" type="button"><svg class="rail-icon" style="display:none" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4m0 16h17M8 16v-5m5 5V5m5 11V8"/></svg>Reports</button>
+      </nav>
+
+      <div class="profile-section">
+        <div class="notif-wrap">
+          <button class="notif-btn" id="notif-btn" type="button" aria-label="Notifications (2 unread)">
+            <img src="./assets/icon-bell.svg" alt="" width="21" height="21" />
+            <span class="notif-badge" id="notif-badge">2</span>
+          </button>
+
+          <!-- Ad Admin Notifications Popover (User & Agent App specific) -->
+          <div class="notif-popover hidden" id="notif-popover" role="dialog" aria-label="Notifications">
+            <div class="notif-pop-header">
+              <h3>Notifications</h3>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button class="notif-mark-all" id="notif-mark-all-btn" type="button">Mark all read</button>
+                <button class="notif-refresh" id="notif-refresh-btn" type="button" aria-label="Refresh">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="notif-pop-list"></div>
+          </div>
+        </div>
+
+        <button class="profile-info" type="button" title="Open advertising profile">
+          <img class="profile-avatar" src="./assets/avatar.jpg" alt="Yashwant Singh" />
+          <div class="profile-desc">
+            <span class="profile-name">Yashwant Singh</span>
+            <span class="profile-email">yashwant.singh@glc.in</span>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content" tabindex="-1">
+      <!-- Header Content -->
+      <div class="header-content" id="main-header-bar">
+        <h1 class="header-title">Dashboard</h1>
+
+        <label class="search-container" id="header-search-wrap">
+          <img src="./assets/icon-search.svg" alt="" width="22" height="22" />
+          <input type="search" id="search-input" placeholder="Search promotion requests" aria-label="Search promotion requests" />
+        </label>
+
+        <div class="header-campaigns-actions hidden" id="header-campaigns-actions">
+          <button class="btn-outline-pill" type="button" id="open-create-camp">+ New campaign</button>
+          <div class="campaign-toggle" role="tablist" aria-label="Filter by target app">
+            <button class="toggle-btn active" type="button" role="tab" aria-selected="true" data-camp-tab="all">All Apps</button>
+            <button class="toggle-btn" type="button" role="tab" aria-selected="false" data-camp-tab="user">User App</button>
+            <button class="toggle-btn" type="button" role="tab" aria-selected="false" data-camp-tab="agent">Agent App</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           PAGE 1: DASHBOARD (EXACT SAME METRIC LAYOUT, FIXED CONTENT)
+           ===================================================== -->
+      <div class="page-view active" id="page-dashboard">
+        <div class="overview-totals">
+          <button type="button" class="kpi-card" data-overview="rev">
+            <span class="kpi-head"><svg class="kpi-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h15a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12v3M21 11h-5a2 2 0 0 0 0 4h5M16 13h.1"/></svg>Promotion revenue<span class="kpi-open" aria-hidden="true">↗</span></span>
+            <strong class="kpi-value" id="dash-kpi-rev"></strong>
+            <span class="kpi-footer" id="dash-kpi-rev-delta"></span>
+          </button>
+          <button type="button" class="kpi-card" data-overview="active">
+            <span class="kpi-head"><svg class="kpi-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h4l11-5v14L8 14H4zM8 10v4l2 6H6l-1-6M22 10v4"/></svg>Active promotions<span class="kpi-open" aria-hidden="true">↗</span></span>
+            <strong class="kpi-value" id="dash-kpi-active"></strong>
+            <span class="kpi-footer" id="dash-kpi-active-note"></span>
+          </button>
+          <button type="button" class="kpi-card" data-overview="conv">
+            <span class="kpi-head"><svg class="kpi-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18L14 13v5l-4 2v-7z"/></svg>In-app conversion<span class="kpi-open" aria-hidden="true">↗</span></span>
+            <strong class="kpi-value" id="dash-kpi-conv"></strong>
+            <span class="kpi-footer" id="dash-kpi-conv-delta"></span>
+          </button>
+          <button type="button" class="kpi-card" data-overview="pending">
+            <span class="kpi-head"><svg class="kpi-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h14v6M4 3v17h5M7 7h7M7 11h3M16 11a5 5 0 1 0 .01 0M16 14v2l2 1"/></svg>Pending payments<span class="kpi-open" aria-hidden="true">↗</span></span>
+            <strong class="kpi-value" id="dash-kpi-pending"></strong>
+            <span class="kpi-footer" id="dash-kpi-pending-count"></span>
+          </button>
+        </div>
+        <div class="overview-charts">
+            <!-- Monthly In-App Promotion Trend (Exact 3D bars + GSAP hover) -->
+            <section class="panel-card funnel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Monthly In-App Trend</h2>
+                  <p class="panel-subtitle" id="funnel-subtitle">Sample monthly app views (JAN–MAY) · Hover a bar for clicks &amp; inquiries</p>
+                </div>
+                <div class="dropdown-wrap">
+                  <select id="funnel-range" aria-label="Funnel timeframe">
+                    <option>Last 5 months</option>
+                    <option>Last 3 months</option>
+                    <option>This Year</option>
+                  </select>
+                  <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="#46484B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="funnel-chart-area" id="funnel-chart-area">
+                <div class="funnel-tooltip" id="funnel-tooltip" role="tooltip">
+                  <span id="funnel-tooltip-text">3,420 App Views · 340 Clicks · 85 Buyer Inquiries</span>
+                </div>
+
+                <svg class="funnel-svg" id="funnel-svg" viewBox="0 0 893 285" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="In-App Promotion Funnel interactive 3D chart">
+                  <defs>
+                    <linearGradient id="funnel-face-inactive" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#BDD327" stop-opacity="0.5" />
+                      <stop offset="50%" stop-color="#BDD327" stop-opacity="0.3" />
+                      <stop offset="100%" stop-color="#F3FBDD" stop-opacity="0.2" />
+                    </linearGradient>
+                    <linearGradient id="funnel-face-active" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#9BB424" />
+                      <stop offset="50%" stop-color="#9BB424" stop-opacity="0.6" />
+                      <stop offset="100%" stop-color="#F3F0FF" stop-opacity="0.2" />
+                    </linearGradient>
+                    <linearGradient id="funnel-bevel" x1="1" y1="0.5" x2="0" y2="0.5">
+                      <stop offset="0%" stop-color="#BDD327" />
+                      <stop offset="50%" stop-color="#BDD327" stop-opacity="0.45" />
+                      <stop offset="100%" stop-color="#BDD327" stop-opacity="0.2" />
+                    </linearGradient>
+                    <linearGradient id="funnel-bevel-active" x1="1" y1="0.5" x2="0" y2="0.5">
+                      <stop offset="0%" stop-color="#8FA919" />
+                      <stop offset="55%" stop-color="#A6C125" stop-opacity="0.7" />
+                      <stop offset="100%" stop-color="#BDD327" stop-opacity="0.35" />
+                    </linearGradient>
+                  </defs>
+
+                  <g class="funnel-grid" stroke="#E1E4ED" stroke-linecap="round">
+                    <line x1="36" y1="0.5" x2="890" y2="0.5" stroke-dasharray="4 7" />
+                    <line x1="36" y1="73.5" x2="890" y2="73.5" stroke-dasharray="4 7" />
+                    <line x1="36" y1="135.5" x2="890" y2="135.5" stroke-dasharray="4 7" />
+                    <line x1="36" y1="197.5" x2="890" y2="197.5" stroke-dasharray="4 7" />
+                    <line x1="36" y1="259.5" x2="890" y2="259.5" stroke-dasharray="4 7" />
+                    <line x1="51" y1="0.5" x2="51" y2="258.5" />
+                    <line x1="296.3" y1="0.5" x2="296.3" y2="276.5" stroke-dasharray="4 7" />
+                    <line x1="576" y1="0.5" x2="576" y2="276.5" stroke-dasharray="4 7" />
+                    <line x1="855.7" y1="0.5" x2="855.7" y2="276.5" stroke-dasharray="4 7" />
+                  </g>
+
+                  <g class="funnel-y-labels" fill="#19213D" font-size="14" font-weight="400" text-anchor="end">
+                    <text x="26" y="15">5k</text>
+                    <text x="26" y="78">4k</text>
+                    <text x="26" y="140">3k</text>
+                    <text x="26" y="202">2k</text>
+                    <text x="26" y="264">0</text>
+                  </g>
+
+                  <g class="funnel-bars" id="funnel-bars">
+                    <g class="funnel-bar" data-index="0" data-month="JAN" tabindex="0" role="button">
+                      <rect class="bar-hit" x="51" y="10" width="168" height="255" fill="transparent" />
+                      <g class="bar-body">
+                        <rect class="bar-face-base" x="51" y="57.5" width="146.637" height="171" fill="url(#funnel-face-inactive)" />
+                        <rect class="bar-face-active" x="51" y="57.5" width="146.637" height="171" fill="url(#funnel-face-active)" opacity="0" />
+                        <path class="bar-bevel-base" d="M197 57.5L219 109.282V228.5H197V57.5Z" fill="url(#funnel-bevel)" />
+                        <path class="bar-bevel-active" d="M197 57.5L219 109.282V228.5H197V57.5Z" fill="url(#funnel-bevel-active)" opacity="0" />
+                        <rect class="bar-top-cap" x="51" y="57.5" width="146.637" height="2.5" fill="#7A951C" opacity="0" />
+                      </g>
+                      <text class="bar-label" x="124.3" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">JAN</text>
+                    </g>
+
+                    <g class="funnel-bar is-active" data-index="1" data-month="FEB" tabindex="0" role="button">
+                      <rect class="bar-hit" x="218.8" y="10" width="168" height="255" fill="transparent" />
+                      <g class="bar-body">
+                        <rect class="bar-face-base" x="218.8" y="109.197" width="146.637" height="119.302" fill="url(#funnel-face-inactive)" />
+                        <rect class="bar-face-active" x="218.8" y="109.197" width="146.637" height="119.302" fill="url(#funnel-face-active)" opacity="1" />
+                        <path class="bar-bevel-base" d="M365.437 109.197L386.599 145.324V228.5H365.437V109.197Z" fill="url(#funnel-bevel)" />
+                        <path class="bar-bevel-active" d="M365.437 109.197L386.599 145.324V228.5H365.437V109.197Z" fill="url(#funnel-bevel-active)" opacity="1" />
+                        <rect class="bar-top-cap" x="218.8" y="109.197" width="146.637" height="2.5" fill="#7A951C" opacity="1" />
+                      </g>
+                      <text class="bar-label" x="292.1" y="276" text-anchor="middle" fill="#081021" font-size="13" font-weight="600">FEB</text>
+                    </g>
+
+                    <g class="funnel-bar" data-index="2" data-month="MAR" tabindex="0" role="button">
+                      <rect class="bar-hit" x="386.6" y="10" width="168" height="255" fill="transparent" />
+                      <g class="bar-body">
+                        <rect class="bar-face-base" x="386.6" y="144.988" width="146.637" height="83.5116" fill="url(#funnel-face-inactive)" />
+                        <rect class="bar-face-active" x="386.6" y="144.988" width="146.637" height="83.5116" fill="url(#funnel-face-active)" opacity="0" />
+                        <path class="bar-bevel-base" d="M533.237 144.988L554.4 170.277V228.5H533.237V144.988Z" fill="url(#funnel-bevel)" />
+                        <path class="bar-bevel-active" d="M533.237 144.988L554.4 170.277V228.5H533.237V144.988Z" fill="url(#funnel-bevel-active)" opacity="0" />
+                        <rect class="bar-top-cap" x="386.6" y="144.988" width="146.637" height="2.5" fill="#7A951C" opacity="0" />
+                      </g>
+                      <text class="bar-label" x="459.9" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">MAR</text>
+                    </g>
+
+                    <g class="funnel-bar" data-index="3" data-month="APR" tabindex="0" role="button">
+                      <rect class="bar-hit" x="554.4" y="10" width="168" height="255" fill="transparent" />
+                      <g class="bar-body">
+                        <rect class="bar-face-base" x="554.4" y="170.439" width="146.811" height="58" fill="url(#funnel-face-inactive)" />
+                        <rect class="bar-face-active" x="554.4" y="170.439" width="146.811" height="58" fill="url(#funnel-face-active)" opacity="0" />
+                        <path class="bar-bevel-base" d="M701.213 170.439L722.401 188.003V228.439H701.213V170.439Z" fill="url(#funnel-bevel)" />
+                        <path class="bar-bevel-active" d="M701.213 170.439L722.401 188.003V228.439H701.213V170.439Z" fill="url(#funnel-bevel-active)" opacity="0" />
+                        <rect class="bar-top-cap" x="554.4" y="170.439" width="146.811" height="2.5" fill="#7A951C" opacity="0" />
+                      </g>
+                      <text class="bar-label" x="627.8" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">APR</text>
+                    </g>
+
+                    <g class="funnel-bar" data-index="4" data-month="MAY" tabindex="0" role="button">
+                      <rect class="bar-hit" x="722" y="10" width="171" height="255" fill="transparent" />
+                      <g class="bar-body">
+                        <rect class="bar-face-base" x="722" y="188.5" width="150" height="40" fill="url(#funnel-face-inactive)" />
+                        <rect class="bar-face-active" x="722" y="188.5" width="150" height="40" fill="url(#funnel-face-active)" opacity="0" />
+                        <path class="bar-bevel-base" d="M872 188.5L893 200.613V228.5H872V188.5Z" fill="url(#funnel-bevel)" />
+                        <path class="bar-bevel-active" d="M872 188.5L893 200.613V228.5H872V188.5Z" fill="url(#funnel-bevel-active)" opacity="0" />
+                        <rect class="bar-top-cap" x="722" y="188.5" width="150" height="2.5" fill="#7A951C" opacity="0" />
+                      </g>
+                      <text class="bar-label" x="797.0" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">MAY</text>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </section>
+            <section class="panel-card donut-card">
+              <div class="panel-header">
+                <h2 class="panel-title">Revenue mix</h2>
+                <div class="dropdown-wrap">
+                  <select id="donut-range" aria-label="Revenue distribution timeframe">
+                    <option>Last 5 months</option>
+                    <option>Last 3 months</option>
+                    <option>This Year</option>
+                  </select>
+                  <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="#46484B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="donut-visual">
+                <div id="donut-svg-host"></div>
+                <div class="donut-center-text">
+                  <span class="donut-label" id="donut-range-label">Total Revenue (Paid)</span>
+                  <strong class="donut-total" id="donut-total-val">₹53,100</strong>
+                </div>
+              </div>
+
+              <div class="donut-legend" id="donut-legend-list">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #b8d327;"></span>
+                  <span class="legend-name">User banner</span>
+                  <span class="legend-dots"></span>
+                  <strong class="legend-pct">45%</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #3d4a0d;"></span>
+                  <span class="legend-name">Agent placements</span>
+                  <span class="legend-dots"></span>
+                  <strong class="legend-pct">18%</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #7a951c;"></span>
+                  <span class="legend-name">User featured</span>
+                  <span class="legend-dots"></span>
+                  <strong class="legend-pct">25%</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #dce994;"></span>
+                  <span class="legend-name">Both apps</span>
+                  <span class="legend-dots"></span>
+                  <strong class="legend-pct">12%</strong>
+                </div>
+              </div>
+            </section>
+        </div>
+        <section class="panel-card buyers-card">
+          <div class="queue-heading">
+            <h2>Promotion requests <span id="stage-num-review"></span></h2>
+            <button type="button" id="dash-view-all-req" class="btn-outline-pill">View all requests ↗</button>
+          </div>
+          <div class="order-table-wrap">
+            <table class="order-table" aria-label="Recent promotion requests">
+              <thead><tr><th>Property</th><th>Request ID</th><th>Target app</th><th>Placement</th><th>Fee</th><th>Status</th></tr></thead>
+              <tbody id="buyers-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-foot-row">
+            <span id="dash-table-count" role="status"></span>
+            <button type="button" class="link-btn" id="dash-inactive"><span id="stage-num-other"></span> inactive campaigns ↗</button>
+          </div>
+        </section>
+      </div><!-- /#page-dashboard -->
+
+      <!-- =====================================================
+           PAGE 2: PROMOTION REQUESTS (+ Pending Payment + Buyer Inquiries)
+           ===================================================== -->
+      <div class="page-view" id="page-requests">
+        <div class="leads-subnav four-col" role="tablist" aria-label="Requests tabs">
+          <button class="leads-subtab active" type="button" role="tab" aria-selected="true" data-req-subtab="review">
+            <span class="subtab-dot dark"></span>
+            Promotions
+            <span class="subtab-count" id="req-count-review">4</span>
+          </button>
+          <button class="leads-subtab" type="button" role="tab" aria-selected="false" data-req-subtab="payment">
+            <span class="subtab-dot blue"></span>
+            Payments
+            <span class="subtab-count" id="req-count-payment">4</span>
+          </button>
+          <button class="leads-subtab" type="button" role="tab" aria-selected="false" data-req-subtab="inquiries">
+            <span class="subtab-dot green"></span>
+            Inquiries
+            <span class="subtab-count" id="req-count-inquiries">3</span>
+          </button>
+          <button class="leads-subtab" type="button" role="tab" aria-selected="false" data-req-subtab="rejected">
+            <span class="subtab-dot" style="background:#dc2626;"></span>
+            Rejected
+            <span class="subtab-count" id="req-count-rejected">0</span>
+          </button>
+        </div>
+
+        <!-- Sub-panel: Promotion Requests Queue -->
+        <div class="leads-panel active" id="req-panel-review">
+          <div class="leads-all-grid">
+            <div class="inquiry-list" id="requests-list"></div>
+            <aside class="lead-detail-card" id="request-detail-panel"></aside>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Pending Payment -->
+        <div class="leads-panel" id="req-panel-payment">
+          <div class="retarget-kpis">
+            <div class="retarget-kpi"><strong id="pay-kpi-total">₹61,950</strong><span>Total unpaid</span></div>
+            <div class="retarget-kpi"><strong id="pay-kpi-count">4</strong><span>Awaiting payment</span></div>
+            <div class="retarget-kpi pending"><strong>18%</strong><span>GST included</span></div>
+          </div>
+          <div class="retarget-grid">
+            <div class="white-card">
+              <h2 style="font-size:20px;font-weight:600;">Unpaid Invoices</h2>
+              <p class="buyers-subtitle">Requests approved &amp; quoted — awaiting landowner payment</p>
+              <div id="payment-queue-list"></div>
+            </div>
+            <div class="white-card" id="payment-detail-panel"></div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Buyer Inquiries (generated strictly by User App & Agent App ads) -->
+        <div class="leads-panel" id="req-panel-inquiries">
+          <div class="new-leads-header">
+            <h2>Buyer inquiries</h2>
+            <div class="mini-filter-row">
+              <button type="button" class="mini-filter-pill active" data-inq-filter="all">All</button>
+              <button type="button" class="mini-filter-pill" data-inq-filter="User App">User App</button>
+              <button type="button" class="mini-filter-pill" data-inq-filter="Agent App">Agent App</button>
+            </div>
+          </div>
+          <div class="new-leads-strip" id="inquiries-strip"></div>
+          <div class="new-lead-detail-grid" id="inquiry-detail-grid"></div>
+          <div class="new-lead-actions">
+            <button class="btn-olive-pill" type="button" id="assign-buyer-btn">Assign to sales team</button>
+            <button class="btn-outline-pill" type="button" data-goto="dashboard">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Rejected Requests & Refund Tracking -->
+        <div class="leads-panel" id="req-panel-rejected">
+          <div class="white-card">
+            <h2 style="font-size:20px;font-weight:600;">Rejected Requests &amp; Refunds</h2>
+            <p class="buyers-subtitle">Audit trail for rejected promotion requests and pending landowner refunds</p>
+            <div id="rejected-list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div><!-- /#page-requests -->
+
+      <!-- =====================================================
+           PAGE 3: CAMPAIGNS (User App & Agent App Inventory)
+           ===================================================== -->
+      <div class="page-view" id="page-campaigns">
+        
+        <div class="campaign-kpis">
+          <div class="ckpi-card">
+            <span class="ckpi-top">Live campaigns</span>
+            <strong class="ckpi-val" id="ckpi-live-count"></strong>
+            <small id="ckpi-app-split"></small>
+            <div class="live-gauge" aria-hidden="true"><span></span></div>
+          </div>
+          <div class="ckpi-card">
+            <span class="ckpi-top">Revenue collected</span>
+            <strong class="ckpi-val" id="ckpi-rev"></strong>
+            <small id="ckpi-pct-sub"></small>
+            <div class="billing-gauge" aria-hidden="true"><span id="ckpi-rev-bar"></span></div>
+          </div>
+          <div class="ckpi-card">
+            <span class="ckpi-top">Expiring soon</span>
+            <strong class="ckpi-val" id="ckpi-expiring"></strong>
+            <small>Next 7 days</small>
+            <button type="button" id="expiring-filter" aria-label="Show expiring campaigns">↗</button>
+          </div>
+        </div>
+
+            <div class="campaigns-layout">
+          <div class="campaigns-left">
+            <div class="camp-toolbar">
+              <div class="mini-filter-row" id="camp-status-filters">
+                <button type="button" class="mini-filter-pill active" data-cstatus="all">All statuses</button>
+                <button type="button" class="mini-filter-pill" data-cstatus="Live">Live</button>
+                <button type="button" class="mini-filter-pill" data-cstatus="Paused">Paused</button>
+                <button type="button" class="mini-filter-pill" data-cstatus="Scheduled">Scheduled</button>
+                <button type="button" class="mini-filter-pill" data-cstatus="Expiring Soon">Expiring Soon</button>
+                <button type="button" class="mini-filter-pill" data-cstatus="Draft">Draft</button>
+                <button type="button" class="mini-filter-pill" data-cstatus="inactive">Inactive</button>
+              </div>
+              <input type="search" class="camp-search-input" id="camp-search-input" placeholder="Search campaigns, land ID..." aria-label="Search campaigns" />
+            </div>
+
+            <div class="inventory-head">
+              <button data-sort="name">Campaign</button><button data-sort="fee">Fee</button>
+              <button data-sort="viewsNum">Views</button><button data-sort="inquiries">Inquiries</button>
+              <button data-sort="status">Status</button>
+            </div>
+            <div class="campaign-cards-list" id="campaign-cards-list"></div>
+          </div>
+
+          <aside class="camp-detail-panel" id="camp-detail-panel"></aside>
+        </div>
+      </div><!-- /#page-campaigns -->
+
+      <!-- =====================================================
+           PAGE 4: REPORTS (Revenue, App Performance, Expiry)
+           ===================================================== -->
+      <div class="page-view" id="page-reports">
+        <div class="reports-banner">
+          <h2>Report templates</h2>
+          <button class="btn-olive-pill" type="button" id="open-custom-report">+ Custom report</button>
+        </div>
+        <div class="templates-grid">
+          <div class="template-card">
+            <div>
+              <span class="template-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M4 20h16"/></svg></span>
+              <h3>Revenue &amp; invoices</h3>
+              <p>Total fees charged to landowners, GST collected, pending dues, and refunds.</p>
+            </div>
+            <button class="template-dl" type="button" data-template-dl="promotion-revenue-invoices.csv">Download CSV</button>
+          </div>
+
+          <div class="template-card">
+            <div>
+              <span class="template-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+              <h3>App performance</h3>
+              <p>Views, taps, buyer inquiries, and conversion across in-app placement slots.</p>
+            </div>
+            <button class="template-dl" type="button" data-template-dl="user-vs-agent-app-report.csv">Download CSV</button>
+          </div>
+
+          <div class="template-card">
+            <div>
+              <span class="template-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+              <h3>Expiring campaigns</h3>
+              <p>Paid land promotions ending in the next 7 days and renewal pipeline.</p>
+            </div>
+            <button class="template-dl" type="button" data-template-dl="expiring-promotions.csv">Download CSV</button>
+          </div>
+        </div>
+
+        <h2 class="reports-section-title">Export history</h2>
+        <div class="reports-table-wrap">
+          <table class="reports-table">
+            <thead>
+              <tr>
+                <th>REPORT NAME</th>
+                <th>FORMAT</th>
+                <th>REQUESTED ON</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="reports-table-body"></tbody>
+          </table>
+        </div>
+      </div><!-- /#page-reports -->
+
+      <!-- Custom report 3-Step Wizard -->
+      <div class="page-view" id="page-report-wizard">
+        <div class="wizard-head">
+          <h1>Custom report</h1>
+          <p>Select date range, in-app promotion metrics, and output format.</p>
+        </div>
+        <div class="wizard-stepper">
+          <div class="wstep active" data-wstep="1"><span class="wstep-num">1</span>Date Range</div>
+          <span class="wstep-line"></span>
+          <div class="wstep" data-wstep="2"><span class="wstep-num">2</span>Metrics</div>
+          <span class="wstep-line"></span>
+          <div class="wstep" data-wstep="3"><span class="wstep-num">3</span>Finalize</div>
+        </div>
+        <div class="wizard-card" id="wizard-body"></div>
+        <div class="field-error hidden" id="wizard-error" role="alert" style="text-align:center;"></div>
+        <div class="wizard-footer">
+          <button class="btn-text-cancel" type="button" id="wizard-cancel-btn">Cancel</button>
+          <div class="wizard-footer-right">
+            <button class="btn-outline-pill hidden" style="height:44px;padding:0 24px;" type="button" id="wizard-back-btn">Back</button>
+            <button class="btn-olive-pill" style="width:auto;padding:0 38px;height:44px;" type="button" id="wizard-next-btn">NEXT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advertising Admin Profile -->
+      <div class="page-view" id="page-profile">
+        <div class="standalone-bar">
+          <button class="back-btn-pill" type="button" data-goto="dashboard">← Dashboard</button>
+        </div>
+        <h1>Account settings</h1>
+        <div class="admin-shell">
+          <div class="admin-hero">
+            <img class="admin-banner" src="./assets/profile-banner.jpg" alt="Green Land Capital farmland" />
+            <div class="admin-identity">
+              <div class="admin-id-left">
+                <div class="admin-avatar-wrap">
+                  <img class="admin-avatar" src="./assets/avatar.jpg" alt="Yashwant Singh" />
+                  <button class="admin-avatar-edit" id="prof-avatar-btn" type="button" title="Change profile photo" aria-label="Change profile photo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </button>
+                  <input type="file" id="prof-avatar-input" accept="image/*" hidden />
+                </div>
+                <div class="admin-name-block">
+                  <div class="admin-name-line">
+                    <h2>Yashwant Singh</h2>
+                    <svg class="verified-seal" viewBox="0 0 24 24" fill="currentColor" aria-label="Verified admin">
+                      <path d="M12 2l2.39 1.72 2.94-.11.98 2.77 2.49 1.56-.8 2.83 1.09 2.73-2.29 1.85-.46 2.9-2.88.55-1.97 2.18L12 19.86 9.51 21l-1.97-2.18-2.88-.55-.46-2.9L1.91 13.5 3 10.77l-.8-2.83 2.49-1.56.98-2.77 2.94.11L12 2zm-1.15 12.88l5.1-5.1-1.41-1.41-3.69 3.69-1.69-1.69-1.41 1.41 3.1 3.1z"/>
+                    </svg>
+                  </div>
+                  <span>Advertising Admin · Demo Profile</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Personal details</h3>
+            <div class="admin-form-grid">
+              <div class="admin-field"><label for="prof-first">First name</label><div class="admin-input-wrap"><input id="prof-first" type="text" value="Yashwant" /></div></div>
+              <div class="admin-field"><label for="prof-last">Last name</label><div class="admin-input-wrap"><input id="prof-last" type="text" value="Singh" /></div></div>
+              <div class="admin-field"><label for="prof-dob">Date Of Birth (DD/MM/YYYY)</label><div class="admin-input-wrap"><input id="prof-dob" type="text" placeholder="DD/MM/YYYY" value="03/09/1996" /></div></div>
+              <div class="admin-field"><label for="prof-phone">Phone number</label><div class="admin-input-wrap"><input id="prof-phone" type="text" value="+91 992 325 7593" /></div></div>
+              <div class="admin-field"><label for="prof-email">Email</label><div class="admin-input-wrap"><input id="prof-email" type="email" value="yashwant.singh@glc.in" /></div></div>
+              <div class="admin-field">
+                <label for="prof-password-masked">Password</label>
+                <div class="admin-input-wrap">
+                  <input id="prof-password-masked" type="password" value="XXXXXXXXXXX" readonly aria-label="Password (use edit button to change)" />
+                  <button type="button" class="admin-pw-edit" id="admin-pw-btn" aria-label="Change password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="field-error hidden" id="prof-error" role="alert" style="margin-top:12px;"></div>
+            <div class="admin-save-row">
+              <span class="buyers-subtitle hidden" id="prof-dirty-note">Unsaved changes</span>
+              <button type="button" class="btn-olive-pill" style="width:auto;height:42px;padding:0 28px;" id="prof-save-btn">Save Changes</button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Alerts</h3>
+            <div class="alerts-row">
+              <div><strong>Notifications</strong><p>Mutes toast pop-ups (in-app notification feed still records history)</p></div>
+              <button type="button" class="switch-btn on" id="admin-alerts-toggle" role="switch" aria-checked="true" aria-label="Toggle notifications"></button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="alerts-row" style="margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #f1f5f9;">
+              <div><strong>Reset Demo Data</strong><p>Restore default promotion requests, invoices, campaigns, and reports</p></div>
+              <button type="button" class="btn-outline-pill" style="height:40px;padding:0 18px;font-size:13px;" id="reset-demo-btn">Reset Data</button>
+            </div>
+            <div class="logout-row">
+              <strong>Session</strong>
+              <button type="button" class="btn-logout" id="admin-logout-btn">Log out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign Details Analytics (100% User App & Agent App, exact math) -->
+      <div class="page-view" id="page-campaign-detail">
+        <div class="standalone-bar">
+          <div class="back-title-group">
+            <button type="button" class="icon-back" data-goto="campaigns" aria-label="Back to Campaigns">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <div>
+              <h1 id="cd-title">Medchal Launch Analytics</h1>
+              <p id="cd-subtitle">Landowner: Ravi Kumar · Listing: GLC-LAND-4092 · User App &amp; Agent App</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-pill-sm outline" id="cd-invoice-btn">Invoice</button>
+            <button type="button" class="btn-pill-sm outline" id="cd-renew-btn">Renew</button>
+            <button type="button" class="btn-pill-sm olive" id="cd-edit-btn">Edit</button>
+            <button type="button" class="btn-pill-sm olive" id="cd-pause-btn">Pause</button>
+            <button type="button" class="btn-pill-sm outline" id="cd-delete-btn">Delete</button>
+          </div>
+        </div>
+
+        <div class="detail-kpi-row">
+          <div class="dkpi-card">
+            <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"/></svg></span>Fee charged</div>
+            <div class="dkpi-val" id="cd-fee">₹23,600</div>
+            <div class="dkpi-sub" id="cd-pay-note">Paid · INV-2026-0412</div>
+          </div>
+          <div class="dkpi-card">
+            <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>App views</div>
+            <div class="dkpi-val" id="cd-views">18,400</div>
+            <div class="dkpi-sub" id="detail-targets">User App + Agent App</div>
+          </div>
+          <div class="dkpi-card">
+            <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Buyer inquiries</div>
+            <div class="dkpi-val" id="cd-inquiries">42</div>
+            <div class="dkpi-sub">from active placements</div>
+          </div>
+          <div class="dkpi-card">
+            <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Duration</div>
+            <div class="dkpi-val" id="cd-duration">14 Days</div>
+            <div class="dkpi-sub" id="cd-days-left">6 days remaining</div>
+          </div>
+        </div>
+
+        <div class="detail-mid-grid">
+          <div class="trend-chart-card">
+            <div class="panel-header">
+              <h2 style="font-size:20px;font-weight:600;">Inquiry trend</h2>
+              <div class="trend-toggle-pills">
+                <button type="button" class="trend-pill-btn active" data-trend-mode="daily">Daily</button>
+                <button type="button" class="trend-pill-btn" data-trend-mode="weekly">Weekly</button>
+              </div>
+            </div>
+            <div class="trend-bars-row" id="cd-trend-bars"></div>
+          </div>
+
+          <div class="sources-card">
+            <h2 style="font-size:20px;font-weight:600;">Inquiries by app</h2>
+            <p class="buyers-subtitle" id="cd-app-breakdown-sub">Breakdown totals 100% of 42 buyer inquiries</p>
+            <div id="cd-app-breakdown"></div>
+          </div>
+        </div>
+
+        <div class="detail-bottom-grid">
+          <div class="white-card">
+            <h2 style="font-size:20px;font-weight:600;">Campaign creative</h2>
+            <div class="creative-img-wrap">
+              <img id="cd-creative-img" src="./assets/creative-sunset.png" alt="Active creative" />
+              <span class="top-perf-badge" id="cd-placement-badge">HOME BANNER</span>
+            </div>
+            <small class="detail-section-label">LINKED PROPERTY</small>
+            <div id="cd-creative-name" style="font-size:16px;font-weight:600;margin-top:4px;">Medchal Farm Plot (GLC-LAND-4092)</div>
+            <div class="creative-stats">
+              <div class="cs-box"><small>TAP RATE (CTR)</small><strong id="cd-ctr">4.2%</strong></div>
+              <div class="cs-box"><small>INQUIRY RATE</small><strong id="cd-inq-rate">5.4%</strong></div>
+            </div>
+          </div>
+
+          <div class="white-card">
+            <h2 style="font-size:20px;font-weight:600;margin-bottom:10px;">Recent inquiries</h2>
+            <div class="ri-row" style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:0.05em;">
+              <span>BUYER</span><span>APP</span><span style="text-align:center;">STATUS</span>
+            </div>
+            <div id="cd-recent-inquiries"></div>
+            <div style="text-align:center;margin-top:18px;">
+              <button type="button" class="btn-text-cancel" style="font-size:14px;" id="cd-view-all-inq">View all in-app inquiries</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create / Edit In-App Land Promotion Campaign -->
+      <div class="page-view" id="page-campaign-editor">
+        <div class="back-title-group">
+          <button type="button" class="icon-back" id="ed-back-btn" aria-label="Back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <div>
+            <h1 id="editor-heading">Create In-App Promotion</h1>
+            <p>Choose where the ad appears, set the fee and review the creative.</p>
+          </div>
+        </div>
+
+        <div class="editor-layout">
+          <div class="editor-col">
+            <!-- Linked Property & Owner -->
+            <div class="editor-card">
+              <h2>Property and landowner</h2>
+              <div class="editor-grid-2">
+                <div class="efield"><label for="ed-name">Campaign / Property Title</label><input type="text" id="ed-name" value="Medchal Farm Plot" /></div>
+                <div class="efield"><label for="ed-land-id">Linked Land Listing ID</label><input type="text" id="ed-land-id" value="GLC-LAND-4092" /></div>
+                <div class="efield"><label for="ed-owner">Landowner Name</label><input type="text" id="ed-owner" value="Ravi Kumar" /></div>
+                <div class="efield"><label for="ed-type">Campaign Type</label><select id="ed-type"><option value="Landowner Paid">Landowner Paid Promotion</option><option value="GLC Internal">GLC Internal Promotion</option></select></div>
+              </div>
+            </div>
+
+            <!-- Exclusive App Selection (NO Google/Meta/LinkedIn/Instagram!) -->
+            <div class="editor-card">
+              <div class="editor-card-head"><h2>Apps and placement</h2><span class="rec-pill">Select one or both</span></div>
+              <div class="platform-grid">
+                <button type="button" class="platform-tile selected" data-app-target="User App">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d4a0d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                  <div>
+                    <div>GLC User App</div>
+                    <small style="font-weight:400;color:#64748b;font-size:11px;">Reach buyers &amp; investors browsing plots</small>
+                  </div>
+                </button>
+                <button type="button" class="platform-tile selected" data-app-target="Agent App">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19213d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <div>
+                    <div>GLC Agent App</div>
+                    <small style="font-weight:400;color:#64748b;font-size:11px;">Reach agents actively closing land deals</small>
+                  </div>
+                </button>
+              </div>
+              <div class="editor-grid-2" style="margin-top:6px;">
+                <div class="efield">
+                  <label for="ed-slot">Placement Slot</label>
+                  <select id="ed-slot">
+                    <option value="Home Banner">Home Banner</option>
+                    <option value="Featured Listing">Featured Listing</option>
+                    <option value="In-App Feed Card">In-App Feed Card</option>
+                  </select>
+                </div>
+                <div class="efield">
+                  <label for="ed-location">Target Zone / City</label>
+                  <select id="ed-location">
+                    <option>Hyderabad +50km</option>
+                    <option>Medchal Zone</option>
+                    <option>Vikarabad Zone</option>
+                    <option>Shadnagar Zone</option>
+                    <option>All Telangana</option>
+                  </select>
+                </div>
+              </div>
+              <div class="slot-status-banner ok" id="slot-status-banner">
+                Select dates to check slot availability.
+              </div>
+              <label class="conflict-override hidden" id="conflict-override-wrap">
+                <input type="checkbox" id="ed-conflict-override" />
+                <span>Override slot conflict (requires reason below)</span>
+              </label>
+              <input type="text" id="ed-conflict-reason" class="hidden conflict-reason-input" placeholder="Reason for sharing slot (e.g., rotating banner approved)" aria-label="Override conflict reason" />
+            </div>
+
+            <!-- Promotion Package, Fee (INR) & Landowner Payment Status -->
+            <div class="editor-card">
+              <h2>Pricing and schedule</h2>
+              <div class="pkg-grid" id="pkg-grid">
+                <button type="button" class="pkg-tile" data-pkg-price="10000" data-pkg-days="7"><strong>Starter</strong><span>₹10,000</span><small>7 days</small></button>
+                <button type="button" class="pkg-tile selected" data-pkg-price="18000" data-pkg-days="14"><strong>Growth</strong><span>₹18,000</span><small>14 days</small></button>
+                <button type="button" class="pkg-tile" data-pkg-price="30000" data-pkg-days="30"><strong>Spotlight</strong><span>₹30,000</span><small>30 days</small></button>
+                <button type="button" class="pkg-tile" data-pkg-price="25000" data-pkg-days="14"><strong>Custom</strong><span>Quote</span><small>Flexible</small></button>
+              </div>
+              <div class="editor-grid-3">
+                <div class="efield"><label for="ed-budget">Base Fee (INR ₹)</label><input type="number" id="ed-budget" value="18000" min="0" /></div>
+                <div class="efield"><label for="ed-start">Start Date</label><input type="date" id="ed-start" value="2026-12-23" /></div>
+                <div class="efield"><label for="ed-end">End Date</label><input type="date" id="ed-end" value="2027-01-06" /></div>
+              </div>
+              <div class="field-error hidden" id="ed-date-error">End date must be after start date.</div>
+              <div class="editor-grid-2">
+                <div class="efield">
+                  <label for="ed-pay-status">Landowner Payment Status</label>
+                  <select id="ed-pay-status">
+                    <option value="Paid">Paid</option>
+                    <option value="Pending Payment">Pending Payment</option>
+                    <option value="Waived (Internal)">Waived (GLC Internal)</option>
+                  </select>
+                </div>
+                <div class="efield">
+                  <label for="ed-invoice">Payment Ref / Invoice #</label>
+                  <input type="text" id="ed-invoice" value="INV-2026-0419" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Creative Upload -->
+            <div class="editor-card">
+              <div class="editor-creative-bar">
+                <h2>Ad creative</h2>
+                <button type="button" class="btn-text-cancel hidden" id="ed-remove-creative" style="color:#dc2626;font-size:12px;">Reset Image</button>
+              </div>
+              <div class="efield"><label for="ed-headline">Headline Copy (shown in User &amp; Agent App)</label><input type="text" id="ed-headline" value="Own clear-title farmland in Medchal from ₹5 Lakhs" /></div>
+              <img class="editor-creative-thumb" id="ed-creative-thumb" src="./assets/creative-sunset.png" alt="Creative preview" />
+              <label class="dropzone" style="cursor:pointer;">
+                <input type="file" id="ed-file-input" accept="image/*" hidden />
+                <span class="dropzone-icon">↑</span>
+                <strong style="font-size:14px;" id="ed-upload-label">Upload Banner or Listing Photo</strong>
+                <small style="font-size:11px;color:#64748b;">Recommended: 1080×540 (Banner) or 1080×1080 (Feed Card), JPG/PNG</small>
+              </label>
+            </div>
+          </div>
+
+          <div class="editor-col">
+            <div class="editor-card">
+              <h2>Campaign summary</h2>
+              <figure class="summary-creative">
+                <img id="ed-live-image" alt="">
+                <figcaption id="ed-live-headline"></figcaption>
+              </figure>
+              <div class="summary-row"><span>Target Apps</span><strong id="ed-sum-apps">User App, Agent App</strong></div>
+              <div class="summary-row"><span>Placement</span><strong id="ed-sum-slot">Home Banner</strong></div>
+              <div class="summary-row"><span>Base Fee</span><strong id="ed-sum-base">₹18,000</strong></div>
+              <div class="summary-row"><span>GST (18%)</span><strong id="ed-sum-gst">₹3,240</strong></div>
+              <div class="summary-budget"><span>Total Charge</span><strong id="ed-summary-budget">₹21,240</strong></div>
+              <div class="summary-row"><span>Payment Status</span><span class="pay-status-pill paid" id="ed-sum-pay">Paid</span></div>
+              <div class="field-error hidden" id="ed-form-error" role="alert"></div>
+              <button type="button" class="btn-olive-pill" id="ed-preview-btn">Preview campaign →</button>
+              <button type="button" class="btn-outline-pill" style="width:100%;" id="ed-draft-btn">Save draft</button>
+              <button type="button" class="btn-text-cancel" style="width:100%;padding:6px 0;" id="ed-cancel-btn">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual In-App Preview (User App & Agent App Phone Mockups) -->
+      <div class="page-view" id="page-campaign-preview">
+        <div class="standalone-bar">
+          <div class="back-title-group">
+            <button type="button" class="icon-back" id="pv-back-btn" aria-label="Back to Editor">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <h1>Campaign preview</h1>
+          </div>
+          <div class="preview-app-toggle" role="tablist" aria-label="Preview target app">
+            <button type="button" role="tab" aria-selected="true" class="active" data-pv-mode="both">Side by Side</button>
+            <button type="button" role="tab" aria-selected="false" data-pv-mode="user">User App</button>
+            <button type="button" role="tab" aria-selected="false" data-pv-mode="agent">Agent App</button>
+          </div>
+        </div>
+
+        <div class="preview-stage">
+          <div class="preview-stage-head">Placement preview</div>
+          <div class="phone-stage" id="phone-stage"></div>
+        </div>
+
+        <div class="preview-cards-grid">
+          <div class="white-card">
+            <span class="detail-section-label">PROPERTY &amp; LANDOWNER</span>
+            <div style="margin-top:12px;"><small class="buyers-subtitle">Property Title</small><div id="pv-name" style="font-size:15px;font-weight:700;">Medchal Farm Plot</div></div>
+            <div style="margin-top:10px;"><small class="buyers-subtitle">Land Listing ID</small><div id="pv-land-id" style="font-size:13px;font-weight:600;">GLC-LAND-4092</div></div>
+            <div style="margin-top:10px;"><small class="buyers-subtitle">Landowner</small><div id="pv-owner" style="font-size:13px;font-weight:600;">Ravi Kumar</div></div>
+          </div>
+
+          <div class="white-card">
+            <span class="detail-section-label">APP PLACEMENT</span>
+            <div style="margin-top:12px;"><small class="buyers-subtitle">Target Apps</small><div id="pv-apps" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"></div></div>
+            <div style="margin-top:12px;"><small class="buyers-subtitle">Slot &amp; Zone</small><div id="pv-slot" style="font-size:13px;font-weight:600;">Home Banner · Hyderabad +50km</div></div>
+            <div style="margin-top:10px;"><small class="buyers-subtitle">Schedule</small><div id="pv-dates" style="font-size:12px;color:#46484b;">2026-12-23 → 2027-01-06</div></div>
+          </div>
+
+          <div class="white-card">
+            <span class="detail-section-label">FEE &amp; PAYMENT (INR)</span>
+            <div class="preview-budget-box" style="margin-top:12px;"><small>TOTAL FEE (INCL. 18% GST)</small><strong id="pv-budget">₹21,240</strong></div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <span class="buyers-subtitle">Status</span>
+              <span class="pay-status-pill paid" id="pv-pay-status">Paid</span>
+            </div>
+            <div style="margin-top:8px;font-size:12px;"><small class="buyers-subtitle">Invoice Ref: </small><strong id="pv-inv">INV-2026-0419</strong></div>
+          </div>
+        </div>
+
+        <div class="preview-footer-bar">
+          <span style="font-size:13px;color:#46484b;" id="pv-foot-note">● Ready to publish exclusively inside GLC User App &amp; Agent App.</span>
+          <div style="display:flex;gap:12px;">
+            <button type="button" class="btn-outline-pill" id="pv-edit-btn">Edit details</button>
+            <button type="button" class="btn-olive-pill" style="width:auto;padding:0 28px;" id="pv-launch-btn">PUBLISH LIVE</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Overlay -->
+  <div class="confirm-backdrop hidden" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-card">
+      <div class="confirm-circle">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 id="confirm-title">Done</h3>
+      <p id="confirm-msg"></p>
+      <button type="button" class="btn-olive-pill" id="confirm-done-btn">DONE</button>
+    </div>
+  </div>
+
+  <!-- Reject Request Modal -->
+  <div class="modal-backdrop hidden" id="reject-modal" role="dialog" aria-modal="true" aria-labelledby="reject-modal-title">
+    <form class="modal-card" id="reject-form">
+      <h3 id="reject-modal-title">Reject Promotion Request</h3>
+      <p class="buyers-subtitle" id="reject-subtitle">Provide a reason for rejecting this landowner request.</p>
+      <label>Rejection Reason
+        <select name="reason">
+          <option>Incomplete land verification documents</option>
+          <option>Creative does not meet GLC app guidelines</option>
+          <option>Placement slot fully booked for requested dates</option>
+          <option>Pricing / payment mismatch</option>
+        </select>
+      </label>
+      <label>Note to Landowner (optional)
+        <input type="text" name="note" placeholder="e.g., Please upload clear-title plot image" />
+      </label>
+      <div class="slot-status-banner warn hidden" id="reject-refund-note">
+        ⚠ This request is already Paid. Confirming rejection will mark it for refund processing.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="reject-cancel">Cancel</button>
+        <button type="submit" class="btn-danger-outline" style="padding:0 22px;">Confirm Reject</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Renew Campaign Modal -->
+  <div class="modal-backdrop hidden" id="renew-modal" role="dialog" aria-modal="true" aria-labelledby="renew-modal-title">
+    <form class="modal-card" id="renew-form">
+      <h3 id="renew-modal-title">Renew Promotion</h3>
+      <p class="buyers-subtitle" id="renew-subtitle">Extend campaign run on GLC User App &amp; Agent App.</p>
+      <label>Extension Duration
+        <select name="days" id="renew-days">
+          <option value="7">7 Days — ₹10,000 + GST</option>
+          <option value="14" selected>14 Days — ₹18,000 + GST</option>
+          <option value="30">30 Days — ₹30,000 + GST</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="renew-cancel">Cancel</button>
+        <button type="submit" class="btn-olive-pill" style="width:auto;height:40px;padding:0 22px;">Send Renewal Quote</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Invoice Preview Modal -->
+  <div class="modal-backdrop hidden" id="invoice-modal" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <h3 id="inv-title">INV-2026-0412</h3>
+          <p class="buyers-subtitle">Green Land Capital · In-App Promotion Invoice</p>
+        </div>
+        <span class="pay-status-pill paid" id="inv-status">Paid</span>
+      </div>
+      <table class="invoice-table" id="inv-table"></table>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="inv-close">Close</button>
+        <button type="button" class="btn-olive-pill" style="width:auto;height:40px;padding:0 22px;" id="inv-download-btn">Download Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal-card">
+      <h3 id="delete-title">Delete Campaign?</h3>
+      <p class="buyers-subtitle" id="delete-msg">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="delete-cancel">Cancel</button>
+        <button type="button" class="btn-danger-outline" style="padding:0 22px;" id="delete-confirm">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Change Modal -->
+  <div class="modal-backdrop hidden" id="pw-modal" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title">
+    <form class="modal-card" id="pw-form">
+      <h3 id="pw-modal-title">Change Password</h3>
+      <label>Current Password <input type="password" id="pw-cur" required minlength="6" /></label>
+      <label>New Password <input type="password" id="pw-new" required minlength="8" /></label>
+      <label>Confirm New Password <input type="password" id="pw-confirm" required minlength="8" /></label>
+      <div class="field-error hidden" id="pw-error" role="alert"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="pw-cancel">Cancel</button>
+        <button type="submit" class="btn-olive-pill" style="width:auto;height:40px;padding:0 22px;">Update Password</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+    <div class="modal-card">
+      <h3 id="logout-modal-title">Confirm Logout (Demo)</h3>
+      <p class="buyers-subtitle">This prototype does not connect to an auth server. Confirming returns to the Dashboard view.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="logout-cancel">Cancel</button>
+        <button type="button" class="btn-danger-outline" style="padding:0 22px;" id="logout-confirm">Return to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request Changes Modal (Audit #28) -->
+  <div class="modal-backdrop hidden" id="changes-modal" role="dialog" aria-modal="true" aria-labelledby="changes-modal-title">
+    <form class="modal-card" id="changes-form">
+      <h3 id="changes-modal-title">Request Creative / Detail Revisions</h3>
+      <p class="buyers-subtitle" id="changes-subtitle">Specify what the landowner should update before approval.</p>
+      <label for="changes-reason">Revision Reason
+        <select id="changes-reason" name="reason">
+          <option>Banner dimensions / resolution issue</option>
+          <option>Headline copy needs clarity or compliance fix</option>
+          <option>Missing land document / verification proof</option>
+          <option>Incorrect target zone or listing ID</option>
+        </select>
+      </label>
+      <label for="changes-note">Instructions to Landowner *
+        <textarea id="changes-note" name="note" rows="3" placeholder="e.g., Please upload a landscape 1080×540 clear plot photo." required></textarea>
+      </label>
+      <div class="modal-preview-box" id="changes-preview">Preview: Landowner will be notified with your revision instructions (simulated in demo).</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="changes-cancel">Cancel</button>
+        <button type="submit" class="btn-olive-pill" style="width:auto;height:40px;padding:0 22px;">Send Revision Request</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Payment / Refund Confirmation Modal (Audit #27) -->
+  <div class="modal-backdrop hidden" id="billing-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="billing-confirm-title">
+    <form class="modal-card" id="billing-confirm-form">
+      <h3 id="billing-confirm-title">Confirm Payment Receipt</h3>
+      <p class="buyers-subtitle" id="billing-confirm-summary"></p>
+      <label for="billing-ref-input">Transaction / UTR Reference (optional)
+        <input type="text" id="billing-ref-input" placeholder="e.g., UPI-4358921094" />
+      </label>
+      <label for="billing-by-input">Confirmed By
+        <input type="text" id="billing-by-input" value="Yashwant Singh" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="billing-confirm-cancel">Cancel</button>
+        <button type="submit" class="btn-olive-pill" style="width:auto;height:40px;padding:0 22px;" id="billing-confirm-submit">Confirm</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dirty Editor Exit Modal (Audit #10) -->
+  <div class="modal-backdrop hidden" id="dirty-exit-modal" role="dialog" aria-modal="true" aria-labelledby="dirty-exit-title">
+    <div class="modal-card">
+      <h3 id="dirty-exit-title">Unsaved Changes</h3>
+      <p class="buyers-subtitle">You have unsaved edits in this promotion. What would you like to do?</p>
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button type="button" class="btn-outline-pill" style="height:40px;" id="dirty-continue-btn">Continue Editing</button>
+        <button type="button" class="btn-danger-outline" style="padding:0 18px;" id="dirty-discard-btn">Discard Changes</button>
+        <button type="button" class="btn-olive-pill" style="width:auto;height:40px;padding:0 18px;" id="dirty-save-btn">Save Draft</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Save Error Banner (Audit #40) -->
+  <div class="persist-error-banner hidden" id="persist-error-banner" role="alert">
+    <span>⚠ Browser storage save failed — changes are kept in memory only.</span>
+    <button type="button" class="btn-outline-pill" style="height:30px;padding:0 12px;font-size:12px;" id="persist-retry-btn">Retry Save</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./node_modules/gsap/dist/gsap.min.js"></script>
+  <script src="./app.js"></script>
+  <script src="./pages.js"></script>
+  <script src="./flows.js"></script>
+</body>
+</html>
