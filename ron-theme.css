@@ -1,0 +1,738 @@
+/* =====================================================
+   RonDesignLab Full-App Theme Layer (GLC Ad-Ops Edition)
+   Fintech / SaaS Bento Architecture · Frosted Glass Depth ·
+   Ambient Mesh Canvas · Obsidian North-Star KPI · High-Contrast Tokens
+   Loaded AFTER workspace.css and BEFORE ron-motion.css
+   ===================================================== */
+
+body.workspace {
+  --rdl-canvas: #eef1ec;
+  --rdl-glass: rgba(255, 255, 255, 0.86);
+  --rdl-glass-strong: rgba(255, 255, 255, 0.94);
+  --rdl-glass-nav: rgba(255, 255, 255, 0.78);
+  --rdl-border: rgba(15, 23, 42, 0.075);
+  --rdl-border-strong: rgba(15, 23, 42, 0.14);
+  --rdl-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --rdl-shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.92) inset,
+    0 14px 36px -22px rgba(10, 14, 26, 0.16),
+    0 2px 8px -3px rgba(10, 14, 26, 0.05);
+  --rdl-shadow-hover:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 20px 44px -22px rgba(42, 48, 8, 0.22),
+    0 4px 12px -4px rgba(10, 14, 26, 0.07);
+  --rdl-shadow-pop: 0 24px 64px -16px rgba(10, 14, 26, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --rdl-ink: #0a0e1a;
+  --rdl-ink-2: #334155;
+  --rdl-muted: #475569;
+  --rdl-obsidian: #111809;
+  --rdl-olive: #2a3008;
+  --rdl-olive-mid: #3d4a0d;
+  --rdl-lime: #bdd327;
+  --rdl-lime-soft: rgba(189, 211, 39, 0.16);
+  --rdl-lime-wash: #f4f9e4;
+  --rdl-emerald: #166534;
+  --rdl-emerald-bg: #e7f8ee;
+  --rdl-amber: #92400e;
+  --rdl-amber-bg: #fef3c7;
+  --rdl-rose: #991b1b;
+  --rdl-rose-bg: #fee2e2;
+  --rdl-radius: 20px;
+  --rdl-radius-md: 14px;
+  --rdl-radius-sm: 10px;
+
+  /* Calm ambient mesh canvas — light-luxe RonDesignLab signature */
+  background-color: var(--rdl-canvas) !important;
+  background-image:
+    radial-gradient(680px 520px at 6% -6%, rgba(189, 211, 39, 0.19), transparent 62%),
+    radial-gradient(760px 560px at 96% 8%, rgba(61, 74, 13, 0.09), transparent 60%),
+    radial-gradient(620px 520px at 82% 96%, rgba(148, 163, 184, 0.16), transparent 62%) !important;
+  background-attachment: fixed !important;
+  color: var(--rdl-ink);
+  font-family: "Plus Jakarta Sans", "GLC Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+/* =====================================================
+   1. FROSTED GLASS TOP BAR & HEADER
+   ===================================================== */
+body.workspace .navbar {
+  background: var(--rdl-glass-nav) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-bottom: 1px solid var(--rdl-border) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 28px -22px rgba(10, 14, 26, 0.18) !important;
+  position: sticky !important;
+  top: 0;
+  z-index: 60 !important;
+}
+
+body.workspace .nav-item {
+  font-weight: 500;
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+  color: var(--rdl-muted);
+  transition: color 0.18s ease !important;
+}
+body.workspace .nav-item.active,
+body.workspace .nav-item:hover {
+  color: var(--rdl-obsidian) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+body.workspace .notif-btn {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid var(--rdl-border) !important;
+  box-shadow: 0 2px 8px -4px rgba(10, 14, 26, 0.12) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease !important;
+}
+body.workspace .notif-btn:hover {
+  border-color: rgba(61, 74, 13, 0.35) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgba(42, 48, 8, 0.22) !important;
+}
+
+body.workspace .profile-info {
+  padding: 4px 10px 4px 4px !important;
+  border-radius: 14px !important;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease !important;
+}
+body.workspace .profile-info:hover {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-color: var(--rdl-border) !important;
+}
+body.workspace .profile-avatar {
+  border-radius: 11px !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 4px 10px -4px rgba(10, 14, 26, 0.18) !important;
+}
+body.workspace .profile-name {
+  font-weight: 600 !important;
+  color: var(--rdl-ink) !important;
+  font-size: 13px !important;
+}
+body.workspace .profile-email {
+  color: var(--rdl-muted) !important;
+  font-size: 11px !important;
+}
+
+body.workspace .main-content {
+  width: min(94%, 1400px) !important;
+  margin: 28px auto 52px !important;
+  gap: 20px !important;
+}
+body.workspace h1 {
+  font-family: "Plus Jakarta Sans", "GLC Sans", sans-serif !important;
+  font-weight: 700 !important;
+  font-size: clamp(26px, 2.4vw, 34px) !important;
+  letter-spacing: -0.04em !important;
+  color: var(--rdl-obsidian) !important;
+}
+body.workspace h2 {
+  font-family: "Plus Jakarta Sans", "GLC Sans", sans-serif !important;
+  font-weight: 650;
+  letter-spacing: -0.025em !important;
+}
+
+/* Search & Primary Inputs */
+body.workspace .search-container,
+body.workspace .camp-search-input,
+body.workspace .admin-input-wrap input,
+body.workspace .efield input,
+body.workspace .efield select,
+body.workspace .modal-card input,
+body.workspace .modal-card select,
+body.workspace .modal-card textarea {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid var(--rdl-border-strong) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(10, 14, 26, 0.03) inset !important;
+  transition: border-color 0.16s ease, box-shadow 0.18s ease, background 0.16s ease !important;
+}
+body.workspace .search-container:focus-within,
+body.workspace .camp-search-input:focus,
+body.workspace .admin-input-wrap input:focus,
+body.workspace .efield input:focus,
+body.workspace .efield select:focus,
+body.workspace .modal-card input:focus,
+body.workspace .modal-card select:focus,
+body.workspace .modal-card textarea:focus {
+  background: #ffffff !important;
+  border-color: var(--rdl-olive-mid) !important;
+  box-shadow: 0 0 0 3px rgba(189, 211, 39, 0.28) !important;
+  outline: none !important;
+}
+
+/* Buttons — tactile obsidian primary + clean frosted secondary */
+body.workspace .btn-olive-pill,
+body.workspace #open-create-camp,
+body.workspace #cd-edit-btn,
+body.workspace .btn-lime-pill {
+  background: linear-gradient(180deg, #273009 0%, #171d05 100%) !important;
+  border: 1px solid #171d05 !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px -8px rgba(17, 24, 9, 0.55) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.16s ease !important;
+}
+body.workspace .btn-olive-pill:hover,
+body.workspace #open-create-camp:hover,
+body.workspace #cd-edit-btn:hover,
+body.workspace .btn-lime-pill:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -8px rgba(17, 24, 9, 0.6) !important;
+}
+body.workspace .btn-outline-pill,
+body.workspace .btn-pill-sm.outline,
+body.workspace .back-btn-pill,
+body.workspace .template-dl,
+body.workspace .icon-back {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid var(--rdl-border-strong) !important;
+  color: var(--rdl-ink) !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 6px -4px rgba(10, 14, 26, 0.1) !important;
+  transition: transform 0.15s ease, background 0.16s ease, border-color 0.16s ease !important;
+}
+body.workspace .btn-outline-pill:hover,
+body.workspace .btn-pill-sm.outline:hover,
+body.workspace .back-btn-pill:hover,
+body.workspace .template-dl:hover,
+body.workspace .icon-back:hover {
+  background: #ffffff !important;
+  border-color: rgba(42, 48, 8, 0.36) !important;
+}
+body.workspace .btn-danger-outline,
+body.workspace .btn-logout {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid #fecaca !important;
+  color: #991b1b !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+}
+body.workspace .btn-danger-outline:hover,
+body.workspace .btn-logout:hover {
+  background: #fef2f2 !important;
+  border-color: #f87171 !important;
+}
+
+/* Segmented Controls (App toggle, Preview toggle, Lens tabs, Trend pills) */
+body.workspace .campaign-toggle,
+body.workspace .preview-app-toggle,
+body.workspace .lens-tabs {
+  background: rgba(15, 23, 42, 0.055) !important;
+  border: 1px solid var(--rdl-border) !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+}
+body.workspace .toggle-btn,
+body.workspace .preview-app-toggle button,
+body.workspace .lens-tab {
+  border-radius: 9px !important;
+  color: var(--rdl-muted) !important;
+  font-weight: 500 !important;
+}
+body.workspace .toggle-btn.active,
+body.workspace .preview-app-toggle button.active,
+body.workspace .lens-tab.active {
+  background: #ffffff !important;
+  color: var(--rdl-obsidian) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 6px -2px rgba(10, 14, 26, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Status Chips — refined flat translucent chips */
+body.workspace .pay-status-pill,
+body.workspace .camp-status-pill,
+body.workspace .app-pill,
+body.workspace .fmt-pill,
+body.workspace .demo-pill-tag {
+  border-radius: 8px !important;
+  padding: 4px 9px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+}
+body.workspace .pay-status-pill.paid,
+body.workspace .camp-status-pill.active {
+  background: var(--rdl-emerald-bg) !important;
+  color: var(--rdl-emerald) !important;
+}
+body.workspace .pay-status-pill.pending,
+body.workspace .pay-status-pill.expiring,
+body.workspace .pay-status-pill.changes,
+body.workspace .camp-status-pill.paused {
+  background: var(--rdl-amber-bg) !important;
+  color: var(--rdl-amber) !important;
+}
+body.workspace .pay-status-pill.rejected {
+  background: var(--rdl-rose-bg) !important;
+  color: var(--rdl-rose) !important;
+}
+body.workspace .app-pill.both {
+  background: var(--rdl-obsidian) !important;
+  color: #dff06e !important;
+}
+body.workspace .app-pill.user {
+  background: var(--rdl-lime-wash) !important;
+  color: #2c3607 !important;
+}
+body.workspace .app-pill.agent {
+  background: #e9eff8 !important;
+  color: #1e3a5f !important;
+}
+
+/* =====================================================
+   2. FROSTED GLASS BENTO SURFACES (ALL SCREENS)
+   ===================================================== */
+body.workspace .panel-card,
+body.workspace .white-card,
+body.workspace .lead-detail-card,
+body.workspace .campaigns-left,
+body.workspace .camp-detail-panel,
+body.workspace .editor-card,
+body.workspace .wizard-card,
+body.workspace .admin-card,
+body.workspace .admin-hero,
+body.workspace .preview-stage,
+body.workspace .trend-chart-card,
+body.workspace .sources-card,
+body.workspace .reports-table-wrap,
+body.workspace .inquiry-list,
+body.workspace .templates-grid,
+body.workspace .retarget-kpis,
+body.workspace .campaign-kpis,
+body.workspace .detail-kpi-row,
+body.workspace .editor-col:first-child {
+  background: var(--rdl-glass) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid var(--rdl-border) !important;
+  border-radius: var(--rdl-radius) !important;
+  box-shadow: var(--rdl-shadow-card) !important;
+}
+
+/* Glass Popovers & Modals */
+body.workspace .notif-popover,
+body.workspace .modal-card,
+body.workspace .confirm-card,
+body.workspace .camp-menu {
+  background: var(--rdl-glass-strong) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--rdl-shadow-pop) !important;
+}
+body.workspace .camp-menu {
+  border-radius: 14px !important;
+  padding: 6px !important;
+}
+body.workspace .camp-menu button {
+  border-radius: 8px !important;
+  font-weight: 500;
+}
+body.workspace .camp-menu button:hover {
+  background: var(--rdl-lime-wash) !important;
+  color: var(--rdl-obsidian) !important;
+}
+
+/* =====================================================
+   3. DASHBOARD BENTO — NORTH-STAR HERO KPI + GLASS CHARTS
+   ===================================================== */
+body.workspace .overview-totals {
+  gap: 16px !important;
+}
+body.workspace .overview-totals .kpi-card {
+  background: var(--rdl-glass) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid var(--rdl-border) !important;
+  border-radius: var(--rdl-radius) !important;
+  box-shadow: var(--rdl-shadow-card) !important;
+  padding: 22px 24px !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.2s ease !important;
+}
+body.workspace .overview-totals .kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--rdl-shadow-hover) !important;
+  border-color: rgba(122, 149, 28, 0.38) !important;
+}
+body.workspace .overview-totals .kpi-head {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--rdl-muted) !important;
+}
+body.workspace .overview-totals .kpi-icon {
+  color: var(--rdl-olive-mid) !important;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 10px;
+}
+body.workspace .overview-totals .kpi-value {
+  font-size: clamp(28px, 2.7vw, 36px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--rdl-obsidian) !important;
+  margin-top: 8px;
+}
+body.workspace .overview-totals .kpi-footer {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--rdl-emerald) !important;
+}
+
+/* Signature RonDesignLab North-Star Hero Card (Promotion Revenue) */
+body.workspace .overview-totals .kpi-card[data-overview="rev"] {
+  background:
+    radial-gradient(240px 180px at 92% -10%, rgba(189, 211, 39, 0.38), transparent 65%),
+    linear-gradient(145deg, #101607 0%, #1d2608 55%, #2b360b 100%) !important;
+  border: 1px solid rgba(189, 211, 39, 0.26) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 20px 42px -18px rgba(17, 24, 9, 0.45) !important;
+  color: #ffffff !important;
+}
+body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-head,
+body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-open {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-icon {
+  background: #d9ee3e !important;
+  color: #111809 !important;
+  stroke: #111809 !important;
+}
+body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-value {
+  color: #ffffff !important;
+}
+body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-footer {
+  color: #d9ee3e !important;
+  background: rgba(189, 211, 39, 0.16);
+  border: 1px solid rgba(189, 211, 39, 0.3);
+  border-radius: 8px;
+  padding: 2px 9px;
+  width: fit-content;
+}
+body.workspace .overview-totals .kpi-card[data-overview="rev"]:hover {
+  border-color: rgba(189, 211, 39, 0.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 24px 48px -18px rgba(17, 24, 9, 0.56) !important;
+}
+body.workspace .overview-totals .kpi-card[data-overview="rev"]:hover .kpi-open {
+  color: #d9ee3e !important;
+}
+
+/* Dashboard Charts Row */
+body.workspace .overview-charts {
+  gap: 16px !important;
+}
+body.workspace .funnel-card,
+body.workspace .donut-card,
+body.workspace .buyers-card {
+  padding: 24px !important;
+}
+body.workspace .funnel-tooltip {
+  background: rgba(11, 16, 28, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 14px 32px -8px rgba(10, 14, 26, 0.42) !important;
+}
+body.workspace .funnel-tooltip::after {
+  border-top-color: rgba(11, 16, 28, 0.94) !important;
+}
+body.workspace .donut-center-text {
+  padding: 0 27% !important;
+  gap: 2px;
+}
+body.workspace .donut-center-text .donut-total {
+  font-size: 17px !important;
+  line-height: 1.1 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.035em !important;
+  color: var(--rdl-obsidian) !important;
+  white-space: nowrap;
+}
+body.workspace .donut-center-text .donut-label {
+  color: var(--rdl-muted) !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  margin-bottom: 1px !important;
+  text-wrap: balance;
+}
+body.workspace .order-table-wrap {
+  border: 1px solid var(--rdl-border) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+}
+body.workspace .order-table thead tr {
+  background: rgba(244, 246, 242, 0.9) !important;
+}
+body.workspace .order-table th {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rdl-muted) !important;
+}
+body.workspace .order-table tbody tr:hover {
+  background: var(--rdl-lime-wash) !important;
+}
+
+/* =====================================================
+   4. REQUESTS, BILLING & INQUIRIES
+   ===================================================== */
+body.workspace .leads-subnav.four-col {
+  border-bottom: 1px solid var(--rdl-border-strong) !important;
+  gap: 28px !important;
+}
+body.workspace .leads-subtab {
+  font-weight: 500 !important;
+  color: var(--rdl-muted) !important;
+}
+body.workspace .leads-subtab.active,
+body.workspace .leads-subtab.active:hover {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+body.workspace .leads-subtab.active > .subtab-count {
+  background: var(--rdl-obsidian) !important;
+  color: #d9ee3e !important;
+}
+body.workspace .request-line {
+  background: transparent !important;
+  border-bottom: 1px solid var(--rdl-border) !important;
+  transition: background 0.16s ease !important;
+}
+body.workspace .request-line:hover {
+  background: rgba(244, 249, 228, 0.55) !important;
+}
+body.workspace .request-line[aria-pressed="true"],
+body.workspace .dropoff-card.selected,
+body.workspace .new-lead-chip.selected {
+  background: linear-gradient(90deg, rgba(189, 211, 39, 0.2) 0%, rgba(243, 251, 221, 0.65) 100%) !important;
+  box-shadow: inset 3.5px 0 0 #2a3008 !important;
+  border-color: rgba(42, 48, 8, 0.24) !important;
+}
+body.workspace .gold-tier-card {
+  background:
+    radial-gradient(220px 160px at 90% 0%, rgba(189, 211, 39, 0.34), transparent 65%),
+    linear-gradient(145deg, #101607 0%, #242d09 100%) !important;
+  border: 1px solid rgba(189, 211, 39, 0.25) !important;
+}
+body.workspace .gold-tier-card .tier-kicker {
+  color: #d9ee3e !important;
+}
+body.workspace .retarget-kpis,
+body.workspace .campaign-kpis,
+body.workspace .detail-kpi-row {
+  overflow: hidden;
+}
+body.workspace .retarget-kpi,
+body.workspace .ckpi-card,
+body.workspace .dkpi-card {
+  padding: 20px 24px !important;
+}
+body.workspace .retarget-kpi strong,
+body.workspace .ckpi-val,
+body.workspace .dkpi-val {
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+}
+
+/* =====================================================
+   5. CAMPAIGNS & ANALYTICS
+   ===================================================== */
+body.workspace .inventory-head {
+  background: rgba(244, 246, 242, 0.85) !important;
+  border-block: 1px solid var(--rdl-border) !important;
+}
+body.workspace .camp-card {
+  background: transparent !important;
+  border-bottom: 1px solid var(--rdl-border) !important;
+  transition: background 0.16s ease !important;
+}
+body.workspace .camp-card:hover {
+  background: rgba(244, 249, 228, 0.55) !important;
+}
+body.workspace .camp-card.selected {
+  background: linear-gradient(90deg, rgba(189, 211, 39, 0.2) 0%, rgba(243, 251, 221, 0.65) 100%) !important;
+  box-shadow: inset 3.5px 0 0 #2a3008 !important;
+}
+body.workspace .inventory-name img,
+body.workspace .camp-hero,
+body.workspace .creative-img-wrap {
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px -6px rgba(10, 14, 26, 0.22);
+}
+body.workspace .camp-detail-panel {
+  position: sticky;
+  top: 88px;
+}
+body.workspace .tbar {
+  background: #dce2da !important;
+  border-radius: 8px 8px 0 0 !important;
+}
+body.workspace .tbar-col.active .tbar {
+  background: linear-gradient(180deg, #3d4a0d 0%, #161c05 100%) !important;
+  box-shadow: 0 0 18px rgba(189, 211, 39, 0.28);
+}
+body.workspace .fm-track span,
+body.workspace .source-track span {
+  background: linear-gradient(90deg, #3d4a0d 0%, #bdd327 100%) !important;
+  border-radius: 999px !important;
+}
+body.workspace .ckpi-bar {
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-radius: 999px !important;
+}
+body.workspace .ckpi-bar span {
+  background: linear-gradient(90deg, #2a3008 0%, #a3be1f 100%) !important;
+  border-radius: 999px !important;
+}
+
+/* =====================================================
+   6. REPORTS, WIZARD, EDITOR, PREVIEW & PROFILE
+   ===================================================== */
+body.workspace .template-card {
+  background: transparent !important;
+  transition: background 0.16s ease !important;
+}
+body.workspace .template-card:hover {
+  background: rgba(244, 249, 228, 0.55) !important;
+}
+body.workspace .template-icon {
+  border-radius: 11px !important;
+  background: linear-gradient(145deg, #f3fbdd 0%, #e4f0b7 100%) !important;
+  color: var(--rdl-olive) !important;
+}
+body.workspace .template-card:nth-child(2) .template-icon {
+  color: #ffffff !important;
+}
+body.workspace .template-card:nth-child(2) .template-icon svg {
+  stroke: #ffffff !important;
+}
+body.workspace .reports-table th {
+  background: rgba(244, 246, 242, 0.9) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+body.workspace .reports-table tbody tr:hover {
+  background: rgba(244, 249, 228, 0.5) !important;
+}
+
+body.workspace .editor-col:first-child .editor-card {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--rdl-border) !important;
+  border-radius: 0 !important;
+}
+body.workspace .editor-col:first-child .editor-card:last-child {
+  border-bottom: 0 !important;
+}
+body.workspace .editor-col + .editor-col {
+  top: 88px !important;
+}
+body.workspace .summary-budget {
+  background:
+    radial-gradient(180px 100px at 100% 0%, rgba(189, 211, 39, 0.25), transparent 65%),
+    linear-gradient(145deg, #141c07 0%, #263009 100%) !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  border: 1px solid rgba(189, 211, 39, 0.25) !important;
+}
+body.workspace .summary-budget strong {
+  color: #d9ee3e !important;
+}
+body.workspace .platform-tile.selected,
+body.workspace .pkg-tile.selected,
+body.workspace .metric-opt.selected,
+body.workspace .format-opt.selected {
+  background: linear-gradient(145deg, rgba(244, 249, 228, 0.95), rgba(255, 255, 255, 0.95)) !important;
+  border: 1.5px solid #2a3008 !important;
+  box-shadow: 0 8px 20px -12px rgba(42, 48, 8, 0.28) !important;
+}
+
+body.workspace .phone-stage {
+  background-color: #e9ece6 !important;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+body.workspace .phone-frame {
+  border-radius: 38px !important;
+  box-shadow: 0 28px 60px -18px rgba(10, 14, 26, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+}
+body.workspace .preview-footer-bar {
+  background: var(--rdl-glass-strong) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--rdl-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--rdl-shadow-card) !important;
+}
+
+body.workspace .admin-hero .admin-avatar {
+  border: 3px solid #ffffff !important;
+  box-shadow: 0 10px 24px -10px rgba(10, 14, 26, 0.35) !important;
+}
+body.workspace .switch-btn.on {
+  background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%) !important;
+  box-shadow: 0 0 12px rgba(22, 163, 74, 0.35);
+}
+
+/* =====================================================
+   7. MOBILE REFINEMENTS (ZERO OVERFLOW / CLEAN STACK)
+   ===================================================== */
+@media (max-width: 1180px) {
+  body.workspace .donut-center-text {
+    padding: 0 26% !important;
+  }
+  body.workspace .donut-center-text .donut-total {
+    font-size: 14.5px !important;
+  }
+  body.workspace .donut-center-text .donut-label {
+    font-size: 9px !important;
+  }
+  body.workspace .camp-detail-panel,
+  body.workspace .editor-col + .editor-col {
+    position: static !important;
+  }
+}
+
+@media (max-width: 720px) {
+  body.workspace .main-content {
+    width: 100% !important;
+    padding: 0 12px;
+    margin: 16px auto 36px !important;
+  }
+  body.workspace .overview-totals .kpi-card,
+  body.workspace .funnel-card,
+  body.workspace .donut-card,
+  body.workspace .buyers-card {
+    padding: 16px !important;
+    border-radius: 16px !important;
+  }
+  body.workspace .admin-identity {
+    margin-top: 0 !important;
+    padding: 14px 16px 18px !important;
+  }
+  body.workspace .admin-id-left {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+  body.workspace .admin-avatar {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  body.workspace .switch-btn {
+    flex-shrink: 0 !important;
+  }
+}
