@@ -1038,9 +1038,9 @@ function renderReportWizard() {
       </div>
       <div class="mini-cal">
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;">
-          <button type="button" class="action-icon-btn" id="cal-prev-m" aria-label="Previous month">‹</button>
+          <button type="button" class="action-icon-btn" id="cal-prev-m" aria-label="Previous month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ArrowLeft01Icon" aria-hidden="true"><path d="M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></button>
           <span>${MONTH_NAMES[flowState.wizardMonthIdx]} ${flowState.wizardYear}</span>
-          <button type="button" class="action-icon-btn" id="cal-next-m" aria-label="Next month">›</button>
+          <button type="button" class="action-icon-btn" id="cal-next-m" aria-label="Next month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ArrowRight01Icon" aria-hidden="true"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></button>
         </div>
         <div class="cal-grid" style="color:#334155;font-size:10px;font-weight:600;"><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span><span>SU</span></div>
         <div class="cal-grid">${blanks}${days.map((d) => {
