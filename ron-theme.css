@@ -6,31 +6,33 @@
    ===================================================== */
 
 body.workspace {
-  --rdl-canvas: #eef1ec;
-  --rdl-glass: rgba(255, 255, 255, 0.86);
-  --rdl-glass-strong: rgba(255, 255, 255, 0.94);
-  --rdl-glass-nav: rgba(255, 255, 255, 0.78);
-  --rdl-border: rgba(15, 23, 42, 0.075);
-  --rdl-border-strong: rgba(15, 23, 42, 0.14);
-  --rdl-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --rdl-canvas: #f5f6f3;
+  --rdl-glass: #ffffff;
+  --rdl-glass-strong: #ffffff;
+  --rdl-glass-nav: #ffffff;
+  --rdl-surface-soft: #f3f5f0;
+  --rdl-surface-hover: #f4f6f2;
+  --rdl-border: rgba(15, 23, 42, 0.065);
+  --rdl-border-strong: rgba(15, 23, 42, 0.11);
+  --rdl-specular: none;
   --rdl-shadow-card:
-    0 1px 0 rgba(255, 255, 255, 0.92) inset,
-    0 14px 36px -22px rgba(10, 14, 26, 0.16),
-    0 2px 8px -3px rgba(10, 14, 26, 0.05);
+    0 1px 2px rgba(10, 14, 26, 0.03),
+    0 8px 24px -18px rgba(10, 14, 26, 0.1);
   --rdl-shadow-hover:
-    0 1px 0 rgba(255, 255, 255, 1) inset,
-    0 20px 44px -22px rgba(42, 48, 8, 0.22),
-    0 4px 12px -4px rgba(10, 14, 26, 0.07);
-  --rdl-shadow-pop: 0 24px 64px -16px rgba(10, 14, 26, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    0 2px 4px rgba(10, 14, 26, 0.04),
+    0 14px 32px -18px rgba(42, 48, 8, 0.14);
+  --rdl-shadow-pop:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 20px 56px -18px rgba(10, 14, 26, 0.18);
   --rdl-ink: #0a0e1a;
   --rdl-ink-2: #334155;
-  --rdl-muted: #475569;
+  --rdl-muted: #525d6d;
   --rdl-obsidian: #111809;
-  --rdl-olive: #2a3008;
+  --rdl-olive: #2f3b07;
   --rdl-olive-mid: #3d4a0d;
   --rdl-lime: #bdd327;
-  --rdl-lime-soft: rgba(189, 211, 39, 0.16);
-  --rdl-lime-wash: #f4f9e4;
+  --rdl-lime-soft: #eef5d8;
+  --rdl-lime-wash: #eef5d8;
   --rdl-emerald: #166534;
   --rdl-emerald-bg: #e7f8ee;
   --rdl-amber: #92400e;
@@ -41,29 +43,41 @@ body.workspace {
   --rdl-radius-md: 14px;
   --rdl-radius-sm: 10px;
 
-  /* Calm ambient mesh canvas — light-luxe RonDesignLab signature */
+  /* Calm editorial light canvas matching the pure-white sidebar */
   background-color: var(--rdl-canvas) !important;
-  background-image:
-    radial-gradient(680px 520px at 6% -6%, rgba(189, 211, 39, 0.19), transparent 62%),
-    radial-gradient(760px 560px at 96% 8%, rgba(61, 74, 13, 0.09), transparent 60%),
-    radial-gradient(620px 520px at 82% 96%, rgba(148, 163, 184, 0.16), transparent 62%) !important;
-  background-attachment: fixed !important;
+  background-image: none !important;
   color: var(--rdl-ink);
   font-family: "Plus Jakarta Sans", "GLC Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
 /* =====================================================
-   1. FROSTED GLASS TOP BAR & HEADER
+   1. FROSTED GLASS NAV (TOP BAR MOBILE + FLOATING DOCK DESKTOP)
+   Glass surface lives on ::before so position:fixed .notif-popover
+   is NEVER trapped inside a backdrop-filter containing block.
    ===================================================== */
 body.workspace .navbar {
-  background: var(--rdl-glass-nav) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  border-bottom: 1px solid var(--rdl-border) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 28px -22px rgba(10, 14, 26, 0.18) !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
   position: sticky !important;
   top: 0;
   z-index: 60 !important;
+  isolation: isolate;
+}
+body.workspace .navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--rdl-glass-nav);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid var(--rdl-border);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 28px -22px rgba(10, 14, 26, 0.18);
 }
 
 body.workspace .nav-item {
@@ -71,7 +85,7 @@ body.workspace .nav-item {
   font-size: 13.5px;
   letter-spacing: -0.01em;
   color: var(--rdl-muted);
-  transition: color 0.18s ease !important;
+  transition: color 0.18s ease, background 0.2s ease, box-shadow 0.24s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 body.workspace .nav-item.active,
 body.workspace .nav-item:hover {
@@ -81,30 +95,39 @@ body.workspace .nav-item:hover {
 }
 
 body.workspace .notif-btn {
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   border: 1px solid var(--rdl-border) !important;
-  box-shadow: 0 2px 8px -4px rgba(10, 14, 26, 0.12) !important;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 10px -4px rgba(10, 14, 26, 0.12) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease, background 0.18s ease !important;
 }
 body.workspace .notif-btn:hover {
-  border-color: rgba(61, 74, 13, 0.35) !important;
+  background: #ffffff !important;
+  border-color: rgba(61, 74, 13, 0.32) !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px -6px rgba(42, 48, 8, 0.22) !important;
+  box-shadow: 0 8px 18px -8px rgba(42, 48, 8, 0.24) !important;
+}
+body.workspace .notif-badge {
+  background: linear-gradient(145deg, #1b2407 0%, #101607 100%) !important;
+  color: #d9ee3e !important;
+  border: 2px solid #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 10px -2px rgba(16, 22, 7, 0.36) !important;
 }
 
 body.workspace .profile-info {
   padding: 4px 10px 4px 4px !important;
   border-radius: 14px !important;
   border: 1px solid transparent;
-  transition: background 0.18s ease, border-color 0.18s ease !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
 }
 body.workspace .profile-info:hover {
   background: rgba(255, 255, 255, 0.85) !important;
   border-color: var(--rdl-border) !important;
 }
 body.workspace .profile-avatar {
-  border-radius: 11px !important;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 4px 10px -4px rgba(10, 14, 26, 0.18) !important;
+  border-radius: 13px !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 6px 14px -4px rgba(10, 14, 26, 0.22) !important;
 }
 body.workspace .profile-name {
   font-weight: 600 !important;
@@ -114,6 +137,208 @@ body.workspace .profile-name {
 body.workspace .profile-email {
   color: var(--rdl-muted) !important;
   font-size: 11px !important;
+}
+
+/* Hide unused legacy sidebar rule kept minimal */
+body.workspace .brand-emblem {
+  display: contents;
+}
+body.workspace .sb-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Compact 96px Vertical Rail with Current Editorial Light-Mode Colours (Desktop >= 1101px) */
+@media (min-width: 1101px) {
+  body.workspace .dashboard-canvas:has(.navbar:not(.hidden)) {
+    grid-template-columns: 96px minmax(0, 1fr) !important;
+  }
+  body.workspace .navbar {
+    margin: 0 !important;
+    top: 0 !important;
+    width: 96px !important;
+    height: 100vh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    padding: 18px 8px 18px !important;
+    gap: 24px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+  }
+  body.workspace .navbar::before {
+    border-radius: 0;
+    border: 0;
+    border-right: 1px solid rgba(15, 23, 42, 0.065);
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcfa 100%);
+    box-shadow: 12px 0 40px -28px rgba(10, 14, 26, 0.1);
+  }
+
+  /* Clean unboxed GLC brand mark */
+  body.workspace .navbar .brand {
+    width: 78px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    border-radius: 12px;
+    display: grid !important;
+    place-items: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transition: opacity 0.16s ease;
+  }
+  body.workspace .navbar .brand:hover {
+    opacity: 0.82;
+  }
+  body.workspace .navbar .brand img {
+    width: 76px !important;
+    height: 46px !important;
+    object-fit: contain;
+  }
+
+  /* Vertical stacked icon + label rail items */
+  body.workspace .navbar-items {
+    gap: 8px !important;
+    padding: 0 !important;
+    width: 100% !important;
+    align-items: center !important;
+  }
+  body.workspace .navbar-items .nav-item {
+    width: 76px !important;
+    height: 68px !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 0 4px !important;
+    border-radius: 16px !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.01em !important;
+    color: #525d6d !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-align: center !important;
+    position: relative;
+  }
+  body.workspace .navbar-items .nav-item .rail-icon {
+    width: 22px !important;
+    height: 22px !important;
+    flex-shrink: 0;
+    color: #7a8594;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease !important;
+  }
+  body.workspace .navbar-items .nav-item:not(.active):hover {
+    background: #f4f6f2 !important;
+    color: #0a0e1a !important;
+  }
+  body.workspace .navbar-items .nav-item:not(.active):hover .rail-icon {
+    color: #0a0e1a;
+    transform: translateY(-1px) scale(1.05);
+  }
+  /* Active pill matching current editorial light-mode sidebar palette */
+  body.workspace .navbar-items .nav-item.active,
+  body.workspace .navbar-items .nav-item.active:hover {
+    background: #eef5d8 !important;
+    color: #161d06 !important;
+    font-weight: 650 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body.workspace .navbar-items .nav-item.active .rail-icon {
+    color: #2f3b07 !important;
+    stroke: #2f3b07 !important;
+  }
+  body.workspace .navbar-items .nav-item:focus-visible {
+    outline: 2px solid #7a951c !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Centered bottom utility cluster (Bell + Circular Avatar) */
+  body.workspace .profile-section {
+    margin: auto 0 0 !important;
+    padding: 0 !important;
+    gap: 14px !important;
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    position: relative;
+  }
+  body.workspace .notif-wrap {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  body.workspace .notif-btn {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: grid !important;
+    place-items: center !important;
+    background: #f4f6f2 !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    box-shadow: none !important;
+    position: relative;
+  }
+  body.workspace .notif-btn:hover {
+    background: #eef5d8 !important;
+    border-color: rgba(61, 74, 13, 0.2) !important;
+    transform: translateY(-1px);
+  }
+  body.workspace .notif-btn .notif-badge {
+    position: absolute !important;
+    top: -2px !important;
+    right: -2px !important;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #1b2407 !important;
+    color: #d9ee3e !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: none !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+  }
+  body.workspace .profile-info {
+    padding: 0 !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    margin: 0 auto !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body.workspace .profile-info:hover {
+    transform: translateY(-1px) scale(1.04);
+    background: transparent !important;
+  }
+  body.workspace .profile-desc {
+    display: none !important;
+  }
+  body.workspace .profile-avatar {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px #f4f6f2 !important;
+  }
+  body.workspace .notif-popover {
+    position: fixed !important;
+    left: 108px !important;
+    bottom: 18px !important;
+    top: auto !important;
+    right: auto !important;
+    z-index: 160 !important;
+  }
 }
 
 body.workspace .main-content {
@@ -134,7 +359,7 @@ body.workspace h2 {
   letter-spacing: -0.025em !important;
 }
 
-/* Search & Primary Inputs */
+/* Search & Primary Inputs — exact same quiet borderless surface as sidebar Cmd+K */
 body.workspace .search-container,
 body.workspace .camp-search-input,
 body.workspace .admin-input-wrap input,
@@ -143,11 +368,15 @@ body.workspace .efield select,
 body.workspace .modal-card input,
 body.workspace .modal-card select,
 body.workspace .modal-card textarea {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border: 1px solid var(--rdl-border-strong) !important;
+  background: var(--rdl-surface-soft) !important;
+  border: 1px solid transparent !important;
   border-radius: 12px !important;
-  box-shadow: 0 1px 2px rgba(10, 14, 26, 0.03) inset !important;
-  transition: border-color 0.16s ease, box-shadow 0.18s ease, background 0.16s ease !important;
+  box-shadow: none !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease !important;
+}
+body.workspace .search-container {
+  background: #ffffff !important;
+  border: 1px solid var(--rdl-border) !important;
 }
 body.workspace .search-container:focus-within,
 body.workspace .camp-search-input:focus,
@@ -158,43 +387,41 @@ body.workspace .modal-card input:focus,
 body.workspace .modal-card select:focus,
 body.workspace .modal-card textarea:focus {
   background: #ffffff !important;
-  border-color: var(--rdl-olive-mid) !important;
-  box-shadow: 0 0 0 3px rgba(189, 211, 39, 0.28) !important;
+  border-color: rgba(61, 74, 13, 0.35) !important;
+  box-shadow: 0 0 0 3px #eef5d8 !important;
   outline: none !important;
 }
 
-/* Buttons — tactile obsidian primary + clean frosted secondary */
+/* Buttons — quiet editorial primary + borderless tonal secondary */
 body.workspace .btn-olive-pill,
 body.workspace #open-create-camp,
-body.workspace #cd-edit-btn,
-body.workspace .btn-lime-pill {
-  background: linear-gradient(180deg, #273009 0%, #171d05 100%) !important;
-  border: 1px solid #171d05 !important;
+body.workspace #cd-edit-btn {
+  background: #1b2407 !important;
+  border: 1px solid #1b2407 !important;
   color: #ffffff !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
   font-weight: 600 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px -8px rgba(17, 24, 9, 0.55) !important;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.16s ease !important;
+  box-shadow: none !important;
+  transition: transform 0.15s ease, background 0.16s ease !important;
 }
 body.workspace .btn-olive-pill:hover,
 body.workspace #open-create-camp:hover,
-body.workspace #cd-edit-btn:hover,
-body.workspace .btn-lime-pill:hover {
-  filter: brightness(1.12);
+body.workspace #cd-edit-btn:hover {
+  background: #2f3b07 !important;
   transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -8px rgba(17, 24, 9, 0.6) !important;
+  box-shadow: 0 8px 18px -10px rgba(27, 36, 7, 0.4) !important;
 }
 body.workspace .btn-outline-pill,
 body.workspace .btn-pill-sm.outline,
 body.workspace .back-btn-pill,
 body.workspace .template-dl,
 body.workspace .icon-back {
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: #ffffff !important;
   border: 1px solid var(--rdl-border-strong) !important;
   color: var(--rdl-ink) !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
   font-weight: 600 !important;
-  box-shadow: 0 2px 6px -4px rgba(10, 14, 26, 0.1) !important;
+  box-shadow: none !important;
   transition: transform 0.15s ease, background 0.16s ease, border-color 0.16s ease !important;
 }
 body.workspace .btn-outline-pill:hover,
@@ -202,15 +429,15 @@ body.workspace .btn-pill-sm.outline:hover,
 body.workspace .back-btn-pill:hover,
 body.workspace .template-dl:hover,
 body.workspace .icon-back:hover {
-  background: #ffffff !important;
-  border-color: rgba(42, 48, 8, 0.36) !important;
+  background: var(--rdl-lime-wash) !important;
+  border-color: rgba(61, 74, 13, 0.25) !important;
 }
 body.workspace .btn-danger-outline,
 body.workspace .btn-logout {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: #ffffff !important;
   border: 1px solid #fecaca !important;
   color: #991b1b !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
   font-weight: 600 !important;
 }
 body.workspace .btn-danger-outline:hover,
@@ -219,19 +446,19 @@ body.workspace .btn-logout:hover {
   border-color: #f87171 !important;
 }
 
-/* Segmented Controls (App toggle, Preview toggle, Lens tabs, Trend pills) */
+/* Segmented Controls — matches sidebar soft pill language */
 body.workspace .campaign-toggle,
 body.workspace .preview-app-toggle,
 body.workspace .lens-tabs {
-  background: rgba(15, 23, 42, 0.055) !important;
-  border: 1px solid var(--rdl-border) !important;
-  border-radius: 12px !important;
-  padding: 4px !important;
+  background: #eef0ec !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  padding: 3px !important;
 }
 body.workspace .toggle-btn,
 body.workspace .preview-app-toggle button,
 body.workspace .lens-tab {
-  border-radius: 9px !important;
+  border-radius: 8px !important;
   color: var(--rdl-muted) !important;
   font-weight: 500 !important;
 }
@@ -241,17 +468,17 @@ body.workspace .lens-tab.active {
   background: #ffffff !important;
   color: var(--rdl-obsidian) !important;
   font-weight: 600 !important;
-  box-shadow: 0 2px 6px -2px rgba(10, 14, 26, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: 0 1px 3px rgba(10, 14, 26, 0.08) !important;
 }
 
-/* Status Chips — refined flat translucent chips */
+/* Status Chips — soft pill badges matching sidebar badges */
 body.workspace .pay-status-pill,
 body.workspace .camp-status-pill,
 body.workspace .app-pill,
 body.workspace .fmt-pill,
 body.workspace .demo-pill-tag {
-  border-radius: 8px !important;
-  padding: 4px 9px !important;
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
   font-size: 11px !important;
   font-weight: 600 !important;
   letter-spacing: 0.01em !important;
@@ -273,12 +500,12 @@ body.workspace .pay-status-pill.rejected {
   color: var(--rdl-rose) !important;
 }
 body.workspace .app-pill.both {
-  background: var(--rdl-obsidian) !important;
-  color: #dff06e !important;
+  background: #1b2407 !important;
+  color: #d9ee3e !important;
 }
 body.workspace .app-pill.user {
   background: var(--rdl-lime-wash) !important;
-  color: #2c3607 !important;
+  color: #2f3b07 !important;
 }
 body.workspace .app-pill.agent {
   background: #e9eff8 !important;
@@ -286,7 +513,7 @@ body.workspace .app-pill.agent {
 }
 
 /* =====================================================
-   2. FROSTED GLASS BENTO SURFACES (ALL SCREENS)
+   2. CLEAN EDITORIAL WHITE SURFACES (ZERO DOUBLE-BOXING)
    ===================================================== */
 body.workspace .panel-card,
 body.workspace .white-card,
@@ -302,34 +529,47 @@ body.workspace .trend-chart-card,
 body.workspace .sources-card,
 body.workspace .reports-table-wrap,
 body.workspace .inquiry-list,
-body.workspace .templates-grid,
-body.workspace .retarget-kpis,
-body.workspace .campaign-kpis,
-body.workspace .detail-kpi-row,
-body.workspace .editor-col:first-child {
-  background: var(--rdl-glass) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+body.workspace .retarget-kpi,
+body.workspace .ckpi-card,
+body.workspace .dkpi-card,
+body.workspace .template-card {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid var(--rdl-border) !important;
   border-radius: var(--rdl-radius) !important;
   box-shadow: var(--rdl-shadow-card) !important;
 }
 
-/* Glass Popovers & Modals */
+/* Wrapper grids stay transparent so inner cards float cleanly without nested boxes */
+body.workspace .templates-grid,
+body.workspace .retarget-kpis,
+body.workspace .campaign-kpis,
+body.workspace .detail-kpi-row,
+body.workspace .editor-col:first-child {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Crisp Popovers & Modals */
 body.workspace .notif-popover,
 body.workspace .modal-card,
 body.workspace .confirm-card,
 body.workspace .camp-menu {
-  background: var(--rdl-glass-strong) !important;
-  backdrop-filter: blur(24px) saturate(170%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.9) !important;
-  border-radius: 22px !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--rdl-border) !important;
+  border-radius: 20px !important;
   box-shadow: var(--rdl-shadow-pop) !important;
 }
 body.workspace .camp-menu {
-  border-radius: 14px !important;
-  padding: 6px !important;
+  border-radius: 13px !important;
+  padding: 5px !important;
 }
 body.workspace .camp-menu button {
   border-radius: 8px !important;
@@ -341,25 +581,25 @@ body.workspace .camp-menu button:hover {
 }
 
 /* =====================================================
-   3. DASHBOARD BENTO — NORTH-STAR HERO KPI + GLASS CHARTS
+   3. DASHBOARD BENTO — EDITORIAL WHITE CARDS + OBSIDIAN HERO
    ===================================================== */
 body.workspace .overview-totals {
   gap: 16px !important;
 }
 body.workspace .overview-totals .kpi-card {
-  background: var(--rdl-glass) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid var(--rdl-border) !important;
   border-radius: var(--rdl-radius) !important;
   box-shadow: var(--rdl-shadow-card) !important;
   padding: 22px 24px !important;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.2s ease !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.18s ease !important;
 }
 body.workspace .overview-totals .kpi-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--rdl-shadow-hover) !important;
-  border-color: rgba(122, 149, 28, 0.38) !important;
+  border-color: rgba(61, 74, 13, 0.22) !important;
 }
 body.workspace .overview-totals .kpi-head {
   font-size: 12.5px !important;
@@ -367,6 +607,7 @@ body.workspace .overview-totals .kpi-head {
   color: var(--rdl-muted) !important;
 }
 body.workspace .overview-totals .kpi-icon {
+  background: var(--rdl-surface-soft) !important;
   color: var(--rdl-olive-mid) !important;
   width: 32px;
   height: 32px;
@@ -386,20 +627,38 @@ body.workspace .overview-totals .kpi-footer {
   color: var(--rdl-emerald) !important;
 }
 
-/* Signature RonDesignLab North-Star Hero Card (Promotion Revenue) */
+/* Signature North-Star Hero Card (Promotion Revenue) — echoes sidebar #1b2407 / #d9ee3e */
 body.workspace .overview-totals .kpi-card[data-overview="rev"] {
-  background:
-    radial-gradient(240px 180px at 92% -10%, rgba(189, 211, 39, 0.38), transparent 65%),
-    linear-gradient(145deg, #101607 0%, #1d2608 55%, #2b360b 100%) !important;
-  border: 1px solid rgba(189, 211, 39, 0.26) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 20px 42px -18px rgba(17, 24, 9, 0.45) !important;
+  background: #161d06 !important;
+  border: 1px solid #161d06 !important;
+  box-shadow: 0 14px 32px -18px rgba(17, 24, 9, 0.42) !important;
   color: #ffffff !important;
+}
+/* KPI destination labels & dark hero head contrast */
+body.workspace .overview-totals .kpi-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+body.workspace .overview-totals .kpi-card .kpi-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rdl-muted);
+  white-space: nowrap;
 }
 body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-head,
 body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-open {
-  color: rgba(255, 255, 255, 0.78) !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+@media (max-width: 1280px) {
+  body.workspace .overview-totals .kpi-open .kpi-dest {
+    display: none;
+  }
 }
 body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-icon {
   background: #d9ee3e !important;
@@ -411,23 +670,22 @@ body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-value {
 }
 body.workspace .overview-totals .kpi-card[data-overview="rev"] .kpi-footer {
   color: #d9ee3e !important;
-  background: rgba(189, 211, 39, 0.16);
-  border: 1px solid rgba(189, 211, 39, 0.3);
-  border-radius: 8px;
-  padding: 2px 9px;
+  background: rgba(217, 238, 62, 0.14);
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 10px;
   width: fit-content;
 }
 body.workspace .overview-totals .kpi-card[data-overview="rev"]:hover {
-  border-color: rgba(189, 211, 39, 0.65) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 24px 48px -18px rgba(17, 24, 9, 0.56) !important;
+  background: #1e2809 !important;
+  border-color: #1e2809 !important;
+  box-shadow: 0 18px 36px -18px rgba(17, 24, 9, 0.5) !important;
 }
 body.workspace .overview-totals .kpi-card[data-overview="rev"]:hover .kpi-open {
   color: #d9ee3e !important;
 }
 
-/* Dashboard Charts Row */
+/* Dashboard Charts Row & Unboxed Clean Table */
 body.workspace .overview-charts {
   gap: 16px !important;
 }
@@ -437,14 +695,14 @@ body.workspace .buyers-card {
   padding: 24px !important;
 }
 body.workspace .funnel-tooltip {
-  background: rgba(11, 16, 28, 0.94) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 14px 32px -8px rgba(10, 14, 26, 0.42) !important;
+  background: #111809 !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 24px -6px rgba(10, 14, 26, 0.35) !important;
 }
 body.workspace .funnel-tooltip::after {
-  border-top-color: rgba(11, 16, 28, 0.94) !important;
+  border-top-color: #111809 !important;
 }
 body.workspace .donut-center-text {
   padding: 0 27% !important;
@@ -465,74 +723,54 @@ body.workspace .donut-center-text .donut-label {
   margin-bottom: 1px !important;
   text-wrap: balance;
 }
-body.workspace .order-table-wrap {
-  border: 1px solid var(--rdl-border) !important;
-  border-radius: 14px !important;
-  background: rgba(255, 255, 255, 0.72) !important;
+body.workspace .buyers-card .order-table-wrap {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
 }
-body.workspace .order-table thead tr {
-  background: rgba(244, 246, 242, 0.9) !important;
+body.workspace .buyers-card .order-table thead tr {
+  background: transparent !important;
 }
-body.workspace .order-table th {
+body.workspace .buyers-card .order-table th {
   font-size: 11px !important;
   font-weight: 600 !important;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--rdl-muted) !important;
+  letter-spacing: 0.06em;
+  color: #64748b !important;
 }
-body.workspace .order-table tbody tr:hover {
+body.workspace .buyers-card .order-table tbody td {
+  background: #f6f7f4 !important;
+  transition: background 0.16s ease !important;
+}
+body.workspace .buyers-card .order-table tbody tr:hover td,
+body.workspace .buyers-card .order-table tbody tr:focus-visible td {
   background: var(--rdl-lime-wash) !important;
 }
 
 /* =====================================================
    4. REQUESTS, BILLING & INQUIRIES
    ===================================================== */
-body.workspace .leads-subnav.four-col {
-  border-bottom: 1px solid var(--rdl-border-strong) !important;
-  gap: 28px !important;
-}
-body.workspace .leads-subtab {
-  font-weight: 500 !important;
-  color: var(--rdl-muted) !important;
-}
-body.workspace .leads-subtab.active,
-body.workspace .leads-subtab.active:hover {
-  color: #ffffff !important;
-  font-weight: 700 !important;
-  box-shadow: none !important;
-}
-body.workspace .leads-subtab.active > .subtab-count {
-  background: var(--rdl-obsidian) !important;
-  color: #d9ee3e !important;
-}
 body.workspace .request-line {
   background: transparent !important;
   border-bottom: 1px solid var(--rdl-border) !important;
   transition: background 0.16s ease !important;
 }
 body.workspace .request-line:hover {
-  background: rgba(244, 249, 228, 0.55) !important;
+  background: var(--rdl-surface-hover) !important;
 }
 body.workspace .request-line[aria-pressed="true"],
 body.workspace .dropoff-card.selected,
 body.workspace .new-lead-chip.selected {
-  background: linear-gradient(90deg, rgba(189, 211, 39, 0.2) 0%, rgba(243, 251, 221, 0.65) 100%) !important;
-  box-shadow: inset 3.5px 0 0 #2a3008 !important;
-  border-color: rgba(42, 48, 8, 0.24) !important;
+  background: var(--rdl-lime-wash) !important;
+  box-shadow: inset 3px 0 0 #2f3b07 !important;
+  border-color: rgba(61, 74, 13, 0.2) !important;
 }
 body.workspace .gold-tier-card {
-  background:
-    radial-gradient(220px 160px at 90% 0%, rgba(189, 211, 39, 0.34), transparent 65%),
-    linear-gradient(145deg, #101607 0%, #242d09 100%) !important;
-  border: 1px solid rgba(189, 211, 39, 0.25) !important;
+  background: #161d06 !important;
+  border: 1px solid #161d06 !important;
 }
 body.workspace .gold-tier-card .tier-kicker {
   color: #d9ee3e !important;
-}
-body.workspace .retarget-kpis,
-body.workspace .campaign-kpis,
-body.workspace .detail-kpi-row {
-  overflow: hidden;
 }
 body.workspace .retarget-kpi,
 body.workspace .ckpi-card,
@@ -547,10 +785,10 @@ body.workspace .dkpi-val {
 }
 
 /* =====================================================
-   5. CAMPAIGNS & ANALYTICS
+   5. CAMPAIGNS & ANALYTICS (INCLUDES P0 TREND CHART CONTRAST FIX)
    ===================================================== */
 body.workspace .inventory-head {
-  background: rgba(244, 246, 242, 0.85) !important;
+  background: #f6f7f4 !important;
   border-block: 1px solid var(--rdl-border) !important;
 }
 body.workspace .camp-card {
@@ -559,96 +797,144 @@ body.workspace .camp-card {
   transition: background 0.16s ease !important;
 }
 body.workspace .camp-card:hover {
-  background: rgba(244, 249, 228, 0.55) !important;
+  background: var(--rdl-surface-hover) !important;
 }
 body.workspace .camp-card.selected {
-  background: linear-gradient(90deg, rgba(189, 211, 39, 0.2) 0%, rgba(243, 251, 221, 0.65) 100%) !important;
-  box-shadow: inset 3.5px 0 0 #2a3008 !important;
+  background: var(--rdl-lime-wash) !important;
+  box-shadow: inset 3px 0 0 #2f3b07 !important;
 }
 body.workspace .inventory-name img,
 body.workspace .camp-hero,
 body.workspace .creative-img-wrap {
   border-radius: 12px !important;
-  box-shadow: 0 4px 12px -6px rgba(10, 14, 26, 0.22);
+  box-shadow: none;
 }
 body.workspace .camp-detail-panel {
   position: sticky;
-  top: 88px;
+  top: 24px;
+}
+
+/* P0 Fix: Dark-on-light contrast for Campaign Detail Trend Chart */
+body.workspace .trend-chart-card {
+  color: var(--rdl-ink) !important;
+}
+body.workspace .trend-chart-card h2 {
+  color: var(--rdl-obsidian) !important;
+}
+body.workspace .trend-chart-card .trend-pill-btn {
+  background: #f3f5f0 !important;
+  color: #475569 !important;
+  border: 0 !important;
+}
+body.workspace .trend-chart-card .trend-pill-btn:hover {
+  background: var(--rdl-lime-wash) !important;
+  color: var(--rdl-obsidian) !important;
+}
+body.workspace .trend-chart-card .trend-pill-btn.active {
+  background: #1b2407 !important;
+  color: #ffffff !important;
+}
+body.workspace .trend-chart-card .trend-bars-row {
+  background: repeating-linear-gradient(to bottom, rgba(15, 23, 42, 0.06) 0 1px, transparent 1px 25%) !important;
+}
+body.workspace .trend-chart-card .tbar-col span {
+  color: #64748b !important;
+}
+body.workspace .trend-chart-card .tbar-tip {
+  background: #111809 !important;
+  color: #ffffff !important;
+}
+body.workspace .trend-chart-card .empty-state {
+  color: #64748b !important;
 }
 body.workspace .tbar {
-  background: #dce2da !important;
+  background: #e1e6dc !important;
   border-radius: 8px 8px 0 0 !important;
 }
 body.workspace .tbar-col.active .tbar {
-  background: linear-gradient(180deg, #3d4a0d 0%, #161c05 100%) !important;
-  box-shadow: 0 0 18px rgba(189, 211, 39, 0.28);
+  background: linear-gradient(180deg, #3d4a0d 0%, #1b2407 100%) !important;
+  box-shadow: none;
 }
 body.workspace .fm-track span,
 body.workspace .source-track span {
-  background: linear-gradient(90deg, #3d4a0d 0%, #bdd327 100%) !important;
-  border-radius: 999px !important;
-}
-body.workspace .ckpi-bar {
-  background: rgba(15, 23, 42, 0.08) !important;
-  border-radius: 999px !important;
-}
-body.workspace .ckpi-bar span {
-  background: linear-gradient(90deg, #2a3008 0%, #a3be1f 100%) !important;
+  background: linear-gradient(90deg, #3d4a0d 0%, #a5c320 100%) !important;
   border-radius: 999px !important;
 }
 
 /* =====================================================
-   6. REPORTS, WIZARD, EDITOR, PREVIEW & PROFILE
+   6. REPORTS, WIZARD, EDITOR, PREVIEW & PROFILE (P0 ADMIN HERO FIX)
    ===================================================== */
 body.workspace .template-card {
-  background: transparent !important;
-  transition: background 0.16s ease !important;
+  transition: background 0.16s ease, transform 0.18s ease, border-color 0.18s ease !important;
 }
 body.workspace .template-card:hover {
-  background: rgba(244, 249, 228, 0.55) !important;
+  background: #ffffff !important;
+  border-color: rgba(61, 74, 13, 0.24) !important;
+  transform: translateY(-2px);
 }
+/* Signature Editorial Card Icons (flat, centered, high contrast on desktop & mobile) */
 body.workspace .template-icon {
-  border-radius: 11px !important;
-  background: linear-gradient(145deg, #f3fbdd 0%, #e4f0b7 100%) !important;
+  position: static !important;
+  transform: none !important;
+  scale: 1 !important;
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 0 14px 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  border-radius: 12px !important;
+  background: var(--rdl-lime-wash) !important;
   color: var(--rdl-olive) !important;
+  box-shadow: none !important;
+  border: 1px solid rgba(47, 59, 7, 0.1) !important;
+}
+body.workspace .template-icon::before,
+body.workspace .template-icon::after {
+  content: none !important;
+  display: none !important;
+}
+body.workspace .template-icon svg {
+  width: 22px !important;
+  height: 22px !important;
+  transform: none !important;
+  stroke: currentColor !important;
+}
+body.workspace .template-card:hover .template-icon {
+  transform: translateY(-1px) !important;
 }
 body.workspace .template-card:nth-child(2) .template-icon {
-  color: #ffffff !important;
+  background: #1b2407 !important;
+  border-color: #1b2407 !important;
+  color: #d9ee3e !important;
 }
 body.workspace .template-card:nth-child(2) .template-icon svg {
-  stroke: #ffffff !important;
+  stroke: #d9ee3e !important;
 }
 body.workspace .reports-table th {
-  background: rgba(244, 246, 242, 0.9) !important;
+  background: #f6f7f4 !important;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 body.workspace .reports-table tbody tr:hover {
-  background: rgba(244, 249, 228, 0.5) !important;
+  background: var(--rdl-lime-wash) !important;
 }
 
 body.workspace .editor-col:first-child .editor-card {
-  background: transparent !important;
+  background: #ffffff !important;
   backdrop-filter: none !important;
-  box-shadow: none !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--rdl-border) !important;
-  border-radius: 0 !important;
-}
-body.workspace .editor-col:first-child .editor-card:last-child {
-  border-bottom: 0 !important;
+  box-shadow: var(--rdl-shadow-card) !important;
+  border: 1px solid var(--rdl-border) !important;
+  border-radius: var(--rdl-radius) !important;
 }
 body.workspace .editor-col + .editor-col {
-  top: 88px !important;
+  top: 24px !important;
 }
 body.workspace .summary-budget {
-  background:
-    radial-gradient(180px 100px at 100% 0%, rgba(189, 211, 39, 0.25), transparent 65%),
-    linear-gradient(145deg, #141c07 0%, #263009 100%) !important;
+  background: #161d06 !important;
   color: #ffffff !important;
   border-radius: 12px !important;
   padding: 16px !important;
-  border: 1px solid rgba(189, 211, 39, 0.25) !important;
+  border: 0 !important;
 }
 body.workspace .summary-budget strong {
   color: #d9ee3e !important;
@@ -657,35 +943,48 @@ body.workspace .platform-tile.selected,
 body.workspace .pkg-tile.selected,
 body.workspace .metric-opt.selected,
 body.workspace .format-opt.selected {
-  background: linear-gradient(145deg, rgba(244, 249, 228, 0.95), rgba(255, 255, 255, 0.95)) !important;
-  border: 1.5px solid #2a3008 !important;
-  box-shadow: 0 8px 20px -12px rgba(42, 48, 8, 0.28) !important;
+  background: var(--rdl-lime-wash) !important;
+  border: 1.5px solid #2f3b07 !important;
+  box-shadow: none !important;
 }
 
 body.workspace .phone-stage {
-  background-color: #e9ece6 !important;
-  background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px) !important;
+  background-color: #f0f2ee !important;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px) !important;
   background-size: 20px 20px !important;
 }
 body.workspace .phone-frame {
   border-radius: 38px !important;
-  box-shadow: 0 28px 60px -18px rgba(10, 14, 26, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 24px 52px -18px rgba(10, 14, 26, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
 }
 body.workspace .preview-footer-bar {
-  background: var(--rdl-glass-strong) !important;
-  backdrop-filter: blur(20px) !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
   border: 1px solid var(--rdl-border) !important;
   border-radius: 16px !important;
   box-shadow: var(--rdl-shadow-card) !important;
 }
 
+/* P0 Fix: Dark-on-white contrast for Profile Hero Card on Desktop & Mobile */
+body.workspace .admin-hero {
+  overflow: hidden;
+}
 body.workspace .admin-hero .admin-avatar {
   border: 3px solid #ffffff !important;
-  box-shadow: 0 10px 24px -10px rgba(10, 14, 26, 0.35) !important;
+  box-shadow: 0 8px 20px -10px rgba(10, 14, 26, 0.3) !important;
+}
+body.workspace .admin-hero .admin-name-block h2 {
+  color: var(--rdl-obsidian) !important;
+}
+body.workspace .admin-hero .admin-name-block span {
+  color: #475569 !important;
+}
+body.workspace .admin-hero .verified-seal {
+  color: #16a34a !important;
 }
 body.workspace .switch-btn.on {
-  background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%) !important;
-  box-shadow: 0 0 12px rgba(22, 163, 74, 0.35);
+  background: #16a34a !important;
+  box-shadow: none;
 }
 
 /* =====================================================
@@ -699,7 +998,7 @@ body.workspace .switch-btn.on {
     font-size: 14.5px !important;
   }
   body.workspace .donut-center-text .donut-label {
-    font-size: 9px !important;
+    font-size: 10px !important;
   }
   body.workspace .camp-detail-panel,
   body.workspace .editor-col + .editor-col {

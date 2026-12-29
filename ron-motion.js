@@ -3,12 +3,23 @@
 // Non-destructive layer loaded AFTER app.js -> pages.js -> flows.js
 // Weighted deceleration, rolling counters, cursor spotlight depth,
 // sliding nav indicator, interactive donut slice focus & spatial transitions.
-// Strictly preserves hover-only funnel tooltip & prefers-reduced-motion.
+// Keep keyboard access independent of optional animation.
 // =====================================================
 (function () {
+  function focusQuickSearch() {
+    const search = document.querySelector("#page-campaigns.active #camp-search-input") || document.getElementById("search-input");
+    if (!search?.getClientRects().length || document.querySelector(".modal-backdrop:not(.hidden)")) return false;
+    search.focus();
+    search.select();
+    return true;
+  }
+  document.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k" && focusQuickSearch()) e.preventDefault();
+  });
   const canAnimate = typeof window.gsap !== "undefined" &&
     !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (!canAnimate) return;
+  window.__ronMotionActive = true;
 
   const EASE_OUT = "expo.out";
   const EASE_SOFT = "power3.out";
@@ -146,7 +157,7 @@
     });
   }
 
-  // -------------------- 4. SLIDING NAV INDICATOR --------------------
+  // -------------------- 4. SLIDING NAV INDICATOR (VERTICAL ON DESKTOP RAIL, HORIZONTAL ON MOBILE) --------------------
   let glideEl = null;
   function updateNavGlide(instant = false) {
     const nav = document.querySelector(".navbar-items");
@@ -160,13 +171,24 @@
     }
     const navRect = nav.getBoundingClientRect();
     const actRect = active.getBoundingClientRect();
-    const props = {
-      left: actRect.left - navRect.left,
-      width: actRect.width,
-      opacity: 1,
-    };
+    const isRail = window.matchMedia("(min-width: 1101px)").matches;
+    const props = isRail
+      ? {
+          top: actRect.top - navRect.top + (actRect.height - 26) / 2,
+          height: 26,
+          left: -8,
+          width: 3,
+          opacity: 1,
+        }
+      : {
+          top: "auto",
+          height: 2,
+          left: actRect.left - navRect.left,
+          width: actRect.width,
+          opacity: 1,
+        };
     if (instant) gsap.set(glideEl, props);
-    else gsap.to(glideEl, { ...props, duration: 0.42, ease: EASE_OUT, overwrite: "auto" });
+    else gsap.to(glideEl, { ...props, duration: 0.38, ease: EASE_OUT, overwrite: "auto" });
   }
   window.addEventListener("resize", () => updateNavGlide(true));
 
@@ -209,7 +231,6 @@
         { y: 0, opacity: 1, duration: 0.56, stagger: 0.07, ease: EASE_OUT, clearProps: "transform,opacity" }
       );
     }
-    // 3D funnel bars keep hover-only tooltip untouched — strictly animate bar bodies
     animateDonutPaths();
     animateListCascade("#donut-legend-list .legend-item", { y: 6, stagger: 0.04 });
     animateListCascade("#buyers-tbody tr", { y: 8, stagger: 0.045 });
@@ -242,7 +263,7 @@
         );
       }
       if (page === "requests") {
-        animateListCascade("#page-requests .leads-panel.active .inquiry-card, #page-requests .leads-panel.active .dropoff-card, #page-requests .leads-panel.active .new-lead-chip", { y: 8, stagger: 0.03 });
+        animateListCascade("#page-requests .leads-panel.active .desk-request, #page-requests .leads-panel.active .dropoff-card, #page-requests .leads-panel.active .new-lead-chip", { y: 8, stagger: 0.03 });
       } else if (page === "campaigns") {
         animateListCascade("#campaign-cards-list .camp-card", { y: 10, stagger: 0.04 });
         animateProgressBars(view);
@@ -261,7 +282,7 @@
   }
 
   // Smooth spring entrance for modals & notifications popover
-  const modalIds = ["confirm-overlay", "reject-modal", "renew-modal", "invoice-modal", "delete-modal", "pw-modal", "logout-modal", "changes-modal", "billing-confirm-modal", "dirty-exit-modal"];
+  const modalIds = ["confirm-overlay", "reject-modal", "invoice-modal", "delete-modal", "logout-modal", "changes-modal", "billing-confirm-modal", "dirty-exit-modal"];
   if (typeof MutationObserver !== "undefined") {
     modalIds.forEach((id) => {
       const el = document.getElementById(id);
@@ -296,17 +317,23 @@
     const sub = e.target.closest("[data-req-subtab]");
     if (sub) {
       setTimeout(() => {
-        animateListCascade("#page-requests .leads-panel.active .inquiry-card, #page-requests .leads-panel.active .dropoff-card, #page-requests .leads-panel.active .new-lead-chip", { y: 7, stagger: 0.03 });
+        animateListCascade("#page-requests .leads-panel.active .desk-request, #page-requests .leads-panel.active .dropoff-card, #page-requests .leads-panel.active .new-lead-chip", { y: 7, stagger: 0.03 });
         attachSpotlights(document.getElementById("page-requests"));
       }, 15);
     }
-    const cFilter = e.target.closest("[data-camp-tab], [data-cstatus]");
+    const cFilter = e.target.closest("[data-camp-tab]");
     if (cFilter) {
       setTimeout(() => {
         animateListCascade("#campaign-cards-list .camp-card", { y: 7, stagger: 0.03 });
         animateProgressBars(document.getElementById("page-campaigns"));
       }, 15);
     }
+  });
+  document.getElementById("camp-status-select")?.addEventListener("change", () => {
+    setTimeout(() => animateListCascade("#campaign-cards-list .camp-card", { y: 7, stagger: 0.03 }), 15);
+  });
+  document.getElementById("review-filter")?.addEventListener("change", () => {
+    setTimeout(() => animateListCascade("#requests-list .desk-request", { y: 7, stagger: 0.03 }), 15);
   });
 
   // Boot cleanly after existing DOMContentLoaded listeners settle

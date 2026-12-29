@@ -80,7 +80,7 @@
   transform: translateX(3px);
 }
 
-/* Shared-layout sliding underline indicator matching workspace.css nav */
+/* Shared-layout sliding indicator (horizontal underline mobile, vertical pill accent desktop) */
 .navbar-items {
   position: relative;
 }
@@ -94,6 +94,17 @@
   background: linear-gradient(90deg, #2a3008 0%, #7a951c 100%);
   box-shadow: 0 -1px 8px rgba(122, 149, 28, 0.35);
   transition: opacity 0.2s ease;
+}
+@media (min-width: 1101px) {
+  .ron-nav-glide {
+    bottom: auto;
+    left: -8px !important;
+    width: 3px !important;
+    height: 26px;
+    border-radius: 0 999px 999px 0;
+    background: #2f3b07;
+    box-shadow: none;
+  }
 }
 .nav-item {
   position: relative;

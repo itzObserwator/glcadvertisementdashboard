@@ -1,146 +1,107 @@
-// =====================================================
-// Dashboard Core: GSAP Choreography + 3D Funnel Bars
-// Single boot, timeframe bar-height scaling, live legend shares & real downloads
-// =====================================================
+// Monthly history is sample data aligned to demo date (23 Dec 2026).
+// Conversion view uses the current live CAMPAIGNS collection.
+const monthlySample5 = [
+  ["Aug", 4200, 412, 97],
+  ["Sep", 3400, 338, 81],
+  ["Oct", 2840, 278, 68],
+  ["Nov", 2420, 229, 52],
+  ["Dec", 2100, 201, 44],
+];
+const monthlySample12 = [
+  ["Jan", 3850, 366, 84], ["Feb", 3620, 344, 79], ["Mar", 3940, 378, 88],
+  ["Apr", 4120, 396, 92], ["May", 4350, 418, 99], ["Jun", 4480, 430, 102],
+  ["Jul", 4610, 442, 105], ...monthlySample5,
+];
 
-const FUNNEL_SETS = {
-  "Last 5 months": {
-    mult: [1.0, 1.0, 1.0, 1.0, 1.0],
-    disabled: [],
-    rows: [
-      { month: "JAN", text: "4,210 App Views · 412 Clicks · 94 Buyer Inquiries", cx: 124.3, top: 57.5 },
-      { month: "FEB", text: "3,420 App Views · 340 Clicks · 85 Buyer Inquiries", cx: 292.1, top: 109.2 },
-      { month: "MAR", text: "2,840 App Views · 278 Clicks · 68 Buyer Inquiries", cx: 459.9, top: 145.0 },
-      { month: "APR", text: "2,410 App Views · 224 Clicks · 56 Buyer Inquiries", cx: 627.8, top: 170.4 },
-      { month: "MAY", text: "2,120 App Views · 192 Clicks · 48 Buyer Inquiries", cx: 797.0, top: 188.5 },
-    ],
-  },
-  "Last 3 months": {
-    mult: [1.0, 1.0, 1.0, 1.0, 1.0],
-    disabled: [0, 1],
-    rows: [
-      { month: "JAN", text: "Outside selected 3-month window", cx: 124.3, top: 57.5 },
-      { month: "FEB", text: "Outside selected 3-month window", cx: 292.1, top: 109.2 },
-      { month: "MAR", text: "2,840 App Views · 278 Clicks · 68 Buyer Inquiries", cx: 459.9, top: 145.0 },
-      { month: "APR", text: "2,410 App Views · 224 Clicks · 56 Buyer Inquiries", cx: 627.8, top: 170.4 },
-      { month: "MAY", text: "2,120 App Views · 192 Clicks · 48 Buyer Inquiries", cx: 797.0, top: 188.5 },
-    ],
-  },
-  "This Year": {
-    mult: [1.12, 1.15, 1.22, 1.24, 1.28],
-    disabled: [],
-    rows: [
-      { month: "JAN", text: "4,890 App Views · 490 Clicks · 108 Buyer Inquiries", cx: 124.3, top: 57.5 },
-      { month: "FEB", text: "4,120 App Views · 410 Clicks · 94 Buyer Inquiries", cx: 292.1, top: 109.2 },
-      { month: "MAR", text: "3,650 App Views · 358 Clicks · 82 Buyer Inquiries", cx: 459.9, top: 145.0 },
-      { month: "APR", text: "3,120 App Views · 302 Clicks · 70 Buyer Inquiries", cx: 627.8, top: 170.4 },
-      { month: "MAY", text: "2,780 App Views · 264 Clicks · 62 Buyer Inquiries", cx: 797.0, top: 188.5 },
-    ],
-  },
-};
+function getAppShare(appMode) {
+  if (appMode === "User App") return 0.62;
+  if (appMode === "Agent App") return 0.38;
+  return 1.0;
+}
 
-const DONUT_SCALES = {
-  "Last 5 months": 1.0,
-  "Last 3 months": 0.62,
-  "This Year": 1.85,
-};
+function getFilteredMonthlySeries(tfValue, appMode) {
+  const share = getAppShare(appMode);
+  const scaleRow = ([m, v, c, i]) => [
+    m,
+    Math.round(v * share),
+    Math.round(c * share),
+    Math.round(i * share),
+  ];
 
-let currentFunnelKey = "Last 5 months";
-let FUNNEL_DATA = FUNNEL_SETS[currentFunnelKey].rows;
-let FUNNEL_MULT = FUNNEL_SETS[currentFunnelKey].mult;
-let FUNNEL_DISABLED = FUNNEL_SETS[currentFunnelKey].disabled || [];
+  if (tfValue === "12") {
+    // 5-bar 3D summary shows avg/mo buckets computed strictly from monthlySample12
+    const all12 = monthlySample12.map(scaleRow);
+    const avg = (arr) => [
+      Math.round(arr.reduce((s, r) => s + r[1], 0) / arr.length),
+      Math.round(arr.reduce((s, r) => s + r[2], 0) / arr.length),
+      Math.round(arr.reduce((s, r) => s + r[3], 0) / arr.length),
+    ];
+    const bars5 = [
+      ["Jan–Feb", ...avg(all12.slice(0, 2))],
+      ["Mar–May", ...avg(all12.slice(2, 5))],
+      ["Jun–Aug", ...avg(all12.slice(5, 8))],
+      ["Sep–Oct", ...avg(all12.slice(8, 10))],
+      ["Nov–Dec", ...avg(all12.slice(10, 12))],
+    ];
+    return { bars5, tableRows: all12, disabled: [], label: "Avg/mo · Jan–Dec 2026" };
+  }
+  if (tfValue === "h1") {
+    const bars5 = monthlySample12.slice(0, 5).map(scaleRow);
+    return { bars5, tableRows: bars5, disabled: [], label: "Jan–May 2026" };
+  }
+  const bars5 = monthlySample5.map(scaleRow);
+  if (tfValue === "3") {
+    return { bars5, tableRows: bars5.slice(-3), disabled: [0, 1], label: "Oct–Dec 2026 active (Aug–Sep dimmed)" };
+  }
+  return { bars5, tableRows: bars5, disabled: [], label: "Aug–Dec 2026" };
+}
+
 const SVG_W = 893;
 const SVG_H = 285;
-let pinnedBarIndex = 1;
-let activeBarIndex = 1;
+const BAR_BASELINE = 260;
+const BAR_SLOTS = [
+  { x: 51.0,  w: 146.637, bevelW: 21.363, hitX: 51.0,  hitW: 168 },
+  { x: 218.8, w: 146.637, bevelW: 21.163, hitX: 218.8, hitW: 168 },
+  { x: 386.6, w: 146.637, bevelW: 21.163, hitX: 386.6, hitW: 168 },
+  { x: 554.4, w: 146.811, bevelW: 20.989, hitX: 554.4, hitW: 168 },
+  { x: 722.0, w: 150.0,   bevelW: 21.0,   hitX: 722.0, hitW: 171 },
+];
+
+let FUNNEL_DATA = [];
+let FUNNEL_DISABLED = [];
+let pinnedBarIndex = 4; // default highlight last bar (Dec)
+let activeBarIndex = 4;
 let isFunnelHovered = false;
+
+const viewToggle = document.getElementById("view-toggle");
+const range = document.getElementById("month-count");
+const appFilter = document.getElementById("funnel-range");
+let conversion = false;
 
 const hasGsap = typeof window.gsap !== "undefined";
 const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const shouldAnimate = hasGsap && !prefersReducedMotion;
 window.shouldAnimate = shouldAnimate;
 
-// Shared file download helper (real Blob download)
-window.downloadFile = function (filename, content, mime = "text/csv;charset=utf-8") {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
-
-function animateCount(el, target, { duration = 0.75, delay = 0, format = (v) => String(Math.round(v)) } = {}) {
-  if (!el) return;
-  if (!shouldAnimate) { el.textContent = format(target); return; }
-  const obj = { val: 0 };
-  gsap.to(obj, {
-    val: target, duration, delay, ease: "power2.out",
-    onUpdate: () => { el.textContent = format(obj.val); },
-    onComplete: () => { el.textContent = format(target); },
-  });
-}
-window.animateCount = animateCount;
-
-function showToast(msg, opts = {}) {
-  if (!opts.force && typeof adminProfile !== "undefined" && adminProfile && adminProfile.alertsOn === false) return;
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  clearTimeout(showToast._timer);
-  if (shouldAnimate) {
-    gsap.killTweensOf(el);
-    gsap.fromTo(el, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" });
-  }
-  showToast._timer = setTimeout(() => {
-    if (shouldAnimate) {
-      gsap.to(el, { y: 14, opacity: 0, duration: 0.22, ease: "power2.in", onComplete: () => el.classList.add("hidden") });
-    } else {
-      el.classList.add("hidden");
-    }
-  }, 2400);
-}
-window.showToast = showToast;
-
-window.getDonutScale = function () {
-  const sel = document.getElementById("donut-range");
-  return DONUT_SCALES[sel ? sel.value : "Last 5 months"] || 1.0;
-};
-
-window.getDonutRangeLabel = function () {
-  const sel = document.getElementById("donut-range");
-  const val = sel ? sel.value : "Last 5 months";
-  if (val === "Last 3 months") return "Est. Revenue (0.62× demo)";
-  if (val === "This Year") return "Est. Revenue (1.85× demo)";
-  return "Total Revenue (Paid)";
-};
-
 function positionTooltip(index, instant = false, show = false) {
   const area = document.getElementById("funnel-chart-area");
   const svg = document.getElementById("funnel-svg");
   const tooltip = document.getElementById("funnel-tooltip");
   const textEl = document.getElementById("funnel-tooltip-text");
-  if (!area || !svg || !tooltip || !textEl) return;
-
   const d = FUNNEL_DATA[index];
-  const m = FUNNEL_MULT[index] || 1;
-  textEl.textContent = d.text;
+  if (!area || !svg || !tooltip || !textEl || !d) return;
 
+  textEl.textContent = d.text;
   const areaRect = area.getBoundingClientRect();
   const svgRect = svg.getBoundingClientRect();
+  if (!svgRect.width || !svgRect.height) return;
   const scaleX = svgRect.width / SVG_W;
   const scaleY = svgRect.height / SVG_H;
 
-  const baseline = 228.5;
-  const adjustedTop = baseline - (baseline - d.top) * m;
-
   const rawLeft = svgRect.left - areaRect.left + d.cx * scaleX;
-  const tipHalf = (tooltip.offsetWidth || 310) / 2;
+  const tipHalf = (tooltip.offsetWidth || 290) / 2;
   const clampedLeft = Math.max(tipHalf + 6, Math.min(areaRect.width - tipHalf - 6, rawLeft));
-  const rawTop = Math.max(4, svgRect.top - areaRect.top + adjustedTop * scaleY - 12);
+  const rawTop = Math.max(4, svgRect.top - areaRect.top + d.top * scaleY - 12);
 
   if (!show) {
     if (!shouldAnimate || instant) {
@@ -180,16 +141,19 @@ function hideTooltip(instant = false) {
 }
 
 function setActiveBar(index, { instant = false, showTooltip = false } = {}) {
+  const d = FUNNEL_DATA[index];
+  if (!d) return;
   activeBarIndex = index;
-  document.querySelectorAll(".funnel-bar").forEach((bar) => {
+
+  document.querySelectorAll("#funnel-svg .funnel-bar").forEach((bar) => {
     const idx = Number(bar.dataset.index);
     const isDimmed = FUNNEL_DISABLED.includes(idx);
     const isAct = idx === index && !isDimmed;
     bar.classList.toggle("is-active", isAct);
     bar.classList.toggle("is-dimmed", isDimmed);
+    bar.setAttribute("aria-pressed", isAct ? "true" : "false");
     bar.setAttribute("tabindex", isDimmed ? "-1" : "0");
     bar.setAttribute("aria-disabled", isDimmed ? "true" : "false");
-    const baseMult = FUNNEL_MULT[idx] || 1;
 
     const body = bar.querySelector(".bar-body");
     const faceActive = bar.querySelector(".bar-face-active");
@@ -197,36 +161,169 @@ function setActiveBar(index, { instant = false, showTooltip = false } = {}) {
     const topCap = bar.querySelector(".bar-top-cap");
     const label = bar.querySelector(".bar-label");
 
-    const targetScaleY = isAct ? baseMult * 1.04 : baseMult * 0.985;
+    const targetScaleY = isAct ? 1.04 : 0.985;
     const targetOpacity = isDimmed ? 0.16 : (isAct ? 1 : 0.88);
     if (!shouldAnimate || instant) {
-      gsap.set(body, { scaleY: targetScaleY, opacity: targetOpacity, svgOrigin: `${FUNNEL_DATA[idx].cx} 228.5` });
-      gsap.set(faceActive, { opacity: isAct ? 1 : 0 });
-      gsap.set(bevelActive, { opacity: isAct ? 1 : 0 });
-      gsap.set(topCap, { opacity: isAct ? 1 : 0 });
+      if (hasGsap) {
+        gsap.set(body, { scaleY: targetScaleY, opacity: targetOpacity, svgOrigin: `${FUNNEL_DATA[idx].cx} ${BAR_BASELINE}` });
+        gsap.set(faceActive, { opacity: isAct ? 1 : 0 });
+        gsap.set(bevelActive, { opacity: isAct ? 1 : 0 });
+        gsap.set(topCap, { opacity: isAct ? 1 : 0 });
+      } else {
+        body.style.opacity = String(targetOpacity);
+        faceActive.setAttribute("opacity", isAct ? "1" : "0");
+        bevelActive.setAttribute("opacity", isAct ? "1" : "0");
+        topCap.setAttribute("opacity", isAct ? "1" : "0");
+      }
       if (label) {
-        label.setAttribute("fill", isDimmed ? "#94a3b8" : (isAct ? "#081021" : "#19213D"));
-        label.setAttribute("font-weight", isAct ? "600" : "400");
+        label.setAttribute("fill", isDimmed ? "#94a3b8" : (isAct ? "#081021" : "#465469"));
+        label.setAttribute("font-weight", isAct ? "700" : "500");
       }
       return;
     }
 
-    gsap.to(body, { scaleY: targetScaleY, opacity: targetOpacity, duration: isAct ? 0.34 : 0.26, ease: "power3.out", svgOrigin: `${FUNNEL_DATA[idx].cx} 228.5`, overwrite: "auto" });
+    gsap.to(body, { scaleY: targetScaleY, opacity: targetOpacity, duration: isAct ? 0.34 : 0.26, ease: "power3.out", svgOrigin: `${FUNNEL_DATA[idx].cx} ${BAR_BASELINE}`, overwrite: "auto" });
     gsap.to(faceActive, { opacity: isAct ? 1 : 0, duration: 0.28, ease: "power2.out", overwrite: "auto" });
     gsap.to(bevelActive, { opacity: isAct ? 1 : 0, duration: 0.28, ease: "power2.out", overwrite: "auto" });
     gsap.to(topCap, { opacity: isAct ? 1 : 0, duration: 0.22, ease: "power2.out", overwrite: "auto" });
     if (label) {
       gsap.to(label, { attr: { fill: isDimmed ? "#94a3b8" : (isAct ? "#081021" : "#64748B") }, duration: 0.2 });
-      label.setAttribute("font-weight", isAct ? "600" : "400");
+      label.setAttribute("font-weight", isAct ? "700" : "500");
     }
   });
+
   if (showTooltip && !FUNNEL_DISABLED.includes(index)) {
     positionTooltip(index, instant, true);
   }
 }
 
-function initFunnelInteractions() {
-  const funnelBars = document.querySelectorAll(".funnel-bar");
+function animateFunnelBarsRise() {
+  if (!shouldAnimate) return;
+  const bodies = document.querySelectorAll("#funnel-svg .funnel-bar .bar-body");
+  if (!bodies.length) return;
+  gsap.fromTo(
+    bodies,
+    { scaleY: 0.85, svgOrigin: (i) => `${FUNNEL_DATA[i]?.cx ?? 124.3} ${BAR_BASELINE}` },
+    {
+      scaleY: (i) => (i === pinnedBarIndex && !FUNNEL_DISABLED.includes(i) ? 1.04 : 0.985),
+      opacity: (i) => (FUNNEL_DISABLED.includes(i) ? 0.16 : (i === pinnedBarIndex ? 1 : 0.88)),
+      duration: 0.42,
+      stagger: 0.05,
+      ease: "power3.out",
+      overwrite: "auto",
+    }
+  );
+}
+
+function buildMonthly3DSVG(bars5, disabledIndices) {
+  FUNNEL_DISABLED = disabledIndices;
+  const firstEnabled = [0, 1, 2, 3, 4].find((i) => !FUNNEL_DISABLED.includes(i)) ?? 4;
+  if (FUNNEL_DISABLED.includes(pinnedBarIndex)) pinnedBarIndex = firstEnabled;
+
+  // Dynamic Y-max keeps scaled bars proportional inside 0–5k (or tight when User/Agent selected)
+  const maxVal = Math.max(1000, ...bars5.map((r) => r[1]));
+  const yCeiling = maxVal <= 2000 ? 2500 : maxVal <= 3000 ? 3500 : 5000;
+  const ticks = [0, 1, 2, 3, 4, 5].map((step) => {
+    const v = Math.round((yCeiling * (5 - step)) / 5);
+    return v === 0 ? "0" : v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : String(v);
+  });
+
+  FUNNEL_DATA = bars5.map(([month, views, taps, inq], i) => {
+    const slot = BAR_SLOTS[i];
+    const top = +(BAR_BASELINE - (views / yCeiling) * 250).toFixed(1);
+    const h = +(BAR_BASELINE - top).toFixed(1);
+    const nextViews = bars5[i + 1]?.[1] ?? Math.max(0, Math.round(views * 0.92));
+    const nextTop = +(BAR_BASELINE - (nextViews / yCeiling) * 250).toFixed(1);
+    return {
+      month: month.toUpperCase(),
+      rawMonth: month,
+      views,
+      taps,
+      inq,
+      cx: +(slot.x + slot.w / 2).toFixed(1),
+      top,
+      h,
+      nextTop,
+      text: `${month} · ${views.toLocaleString("en-IN")} views · ${taps} clicks · ${inq} inquiries`,
+    };
+  });
+
+  const barsMarkup = FUNNEL_DATA.map((d, i) => {
+    const slot = BAR_SLOTS[i];
+    const xEnd = +(slot.x + slot.w).toFixed(2);
+    const bEnd = +(xEnd + slot.bevelW).toFixed(2);
+    const bevelPath = `M${xEnd} ${d.top}L${bEnd} ${d.nextTop}V${BAR_BASELINE}H${xEnd}V${d.top}Z`;
+    const isAct = i === pinnedBarIndex && !FUNNEL_DISABLED.includes(i);
+    const isDim = FUNNEL_DISABLED.includes(i);
+    return `
+      <g class="funnel-bar${isAct ? " is-active" : ""}${isDim ? " is-dimmed" : ""}" data-index="${i}" data-month="${d.month}" tabindex="${isDim ? "-1" : "0"}" role="button" aria-pressed="${isAct ? "true" : "false"}" aria-disabled="${isDim ? "true" : "false"}" aria-label="${d.text}">
+        <rect class="bar-hit" x="${slot.hitX}" y="10" width="${slot.hitW}" height="255" fill="transparent" />
+        <g class="bar-body" opacity="${isDim ? "0.16" : (isAct ? "1" : "0.88")}">
+          <rect class="bar-face-base" x="${slot.x}" y="${d.top}" width="${slot.w}" height="${d.h}" fill="url(#funnel-face-inactive)" />
+          <rect class="bar-face-active" x="${slot.x}" y="${d.top}" width="${slot.w}" height="${d.h}" fill="url(#funnel-face-active)" opacity="${isAct ? "1" : "0"}" />
+          <path class="bar-bevel-base" d="${bevelPath}" fill="url(#funnel-bevel)" />
+          <path class="bar-bevel-active" d="${bevelPath}" fill="url(#funnel-bevel-active)" opacity="${isAct ? "1" : "0"}" />
+          <rect class="bar-top-cap" x="${slot.x}" y="${d.top}" width="${slot.w}" height="2.5" fill="#7A951C" opacity="${isAct ? "1" : "0"}" />
+        </g>
+        <text class="bar-label" x="${d.cx}" y="279" text-anchor="middle" fill="${isDim ? "#94a3b8" : (isAct ? "#081021" : "#465469")}" font-size="${d.month.length > 5 ? "11" : "12.5"}" font-weight="${isAct ? "700" : "500"}">${d.month}</text>
+      </g>`;
+  }).join("");
+
+  return `
+    <div class="funnel-chart-area" id="funnel-chart-area">
+      <div class="funnel-tooltip" id="funnel-tooltip" role="tooltip">
+        <span id="funnel-tooltip-text">${FUNNEL_DATA[pinnedBarIndex].text}</span>
+      </div>
+      <svg class="funnel-svg" id="funnel-svg" viewBox="0 0 ${SVG_W} ${SVG_H}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Monthly In-App Trend 3D bar chart">
+        <defs>
+          <linearGradient id="funnel-face-inactive" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#BDD327" stop-opacity="0.5" />
+            <stop offset="50%" stop-color="#BDD327" stop-opacity="0.3" />
+            <stop offset="100%" stop-color="#F3FBDD" stop-opacity="0.2" />
+          </linearGradient>
+          <linearGradient id="funnel-face-active" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9BB424" />
+            <stop offset="50%" stop-color="#9BB424" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#F3FBDD" stop-opacity="0.2" />
+          </linearGradient>
+          <linearGradient id="funnel-bevel" x1="1" y1="0.5" x2="0" y2="0.5">
+            <stop offset="0%" stop-color="#BDD327" />
+            <stop offset="50%" stop-color="#BDD327" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#BDD327" stop-opacity="0.2" />
+          </linearGradient>
+          <linearGradient id="funnel-bevel-active" x1="1" y1="0.5" x2="0" y2="0.5">
+            <stop offset="0%" stop-color="#8FA919" />
+            <stop offset="55%" stop-color="#A6C125" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#BDD327" stop-opacity="0.35" />
+          </linearGradient>
+        </defs>
+        <g class="funnel-grid" stroke="#E1E4ED" stroke-linecap="round">
+          <line x1="36" y1="10" x2="890" y2="10" stroke-dasharray="4 7" />
+          <line x1="36" y1="60" x2="890" y2="60" stroke-dasharray="4 7" />
+          <line x1="36" y1="110" x2="890" y2="110" stroke-dasharray="4 7" />
+          <line x1="36" y1="160" x2="890" y2="160" stroke-dasharray="4 7" />
+          <line x1="36" y1="210" x2="890" y2="210" stroke-dasharray="4 7" />
+          <line x1="36" y1="260" x2="890" y2="260" />
+          <line x1="51" y1="10" x2="51" y2="260" />
+          <line x1="296.3" y1="10" x2="296.3" y2="260" stroke-dasharray="4 7" />
+          <line x1="576" y1="10" x2="576" y2="260" stroke-dasharray="4 7" />
+          <line x1="855.7" y1="10" x2="855.7" y2="260" stroke-dasharray="4 7" />
+        </g>
+        <g class="funnel-y-labels" fill="#475467" font-size="12.5" font-weight="400" text-anchor="end">
+          <text x="29" y="14">${ticks[0]}</text>
+          <text x="29" y="64">${ticks[1]}</text>
+          <text x="29" y="114">${ticks[2]}</text>
+          <text x="29" y="164">${ticks[3]}</text>
+          <text x="29" y="214">${ticks[4]}</text>
+          <text x="29" y="264">${ticks[5]}</text>
+        </g>
+        <g class="funnel-bars" id="funnel-bars">${barsMarkup}</g>
+      </svg>
+    </div>`;
+}
+
+function bindFunnelInteractions() {
+  const funnelBars = document.querySelectorAll("#funnel-svg .funnel-bar");
   const funnelArea = document.getElementById("funnel-chart-area");
   funnelBars.forEach((bar) => {
     const idx = Number(bar.dataset.index);
@@ -251,11 +348,16 @@ function initFunnelInteractions() {
       if (FUNNEL_DISABLED.includes(idx)) return;
       pinnedBarIndex = idx;
       setActiveBar(idx, { showTooltip: isFunnelHovered });
-      showToast(`${FUNNEL_DATA[idx].month} stage pinned`);
+      showToast(`${FUNNEL_DATA[idx].rawMonth} pinned`);
     });
     bar.addEventListener("keydown", (e) => {
       if (FUNNEL_DISABLED.includes(idx)) return;
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pinnedBarIndex = idx; isFunnelHovered = true; setActiveBar(idx, { showTooltip: true }); }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        pinnedBarIndex = idx;
+        isFunnelHovered = true;
+        setActiveBar(idx, { showTooltip: true });
+      }
     });
   });
   if (funnelArea) {
@@ -265,31 +367,121 @@ function initFunnelInteractions() {
       hideTooltip();
     });
   }
-  window.addEventListener("resize", () => positionTooltip(activeBarIndex, true, isFunnelHovered));
 }
 
-let entranceTl = null;
+window.addEventListener("resize", () => {
+  if (!conversion) positionTooltip(activeBarIndex, true, isFunnelHovered);
+});
+
+window.refreshFunnelFromCampaigns = function () {
+  const plot = document.getElementById("performance-plot");
+  const note = document.getElementById("chart-note");
+  range.hidden = conversion;
+  appFilter.hidden = false; // App filter stays available in BOTH Trend and Conversion views
+  document.getElementById("performance-title").textContent = conversion ? "In-app conversion" : "Monthly In-App Trend";
+  viewToggle.textContent = conversion ? "View monthly trend ↗" : "View conversion ↗";
+  plot.className = conversion ? "step-list" : "funnel-svg-wrap";
+  if (conversion) {
+    const stats = window.computeBuyerFunnelStats(appFilter.value);
+    note.textContent = "Lifetime · Includes paused campaigns. Dual-app traffic is estimated. Saves unavailable.";
+    const steps = ["views", "taps", "inquiries", "visits"];
+    plot.innerHTML = steps.map((key, i) => {
+      const count = stats[key], previous = stats[steps[i - 1]];
+      const share = previous ? (count / previous) * 100 : 0;
+      const detail = previous ? share.toFixed(1) + "% of " + steps[i - 1] : "—";
+      return `<div><b>${key}</b><strong>${count.toLocaleString("en-IN")}</strong><span>${i ? detail : "Total views"}</span></div>`;
+    }).join("");
+    return;
+  }
+  const appMode = appFilter.value || "All Apps";
+  const { bars5, disabled, label } = getFilteredMonthlySeries(range.value, appMode);
+  const appNote = appMode === "All Apps" ? "All Apps" : `${appMode} (${Math.round(getAppShare(appMode) * 100)}% est.)`;
+  note.textContent = `Sample views · ${label} · ${appNote} · Hover a bar for details`;
+
+  plot.innerHTML = buildMonthly3DSVG(bars5, disabled);
+  bindFunnelInteractions();
+  setActiveBar(pinnedBarIndex, { instant: true, showTooltip: false });
+  hideTooltip(true);
+  animateFunnelBarsRise();
+};
+
+viewToggle.onclick = () => { conversion = !conversion; window.refreshFunnelFromCampaigns(); };
+range.onchange = appFilter.onchange = window.refreshFunnelFromCampaigns;
+
+// Shared file download helper (real Blob download)
+window.downloadFile = function (filename, content, mime = "text/csv;charset=utf-8") {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function showToast(msg, opts = {}) {
+  if (!opts.force && typeof adminProfile !== "undefined" && adminProfile && adminProfile.alertsOn === false) return;
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._timer);
+  if (shouldAnimate) {
+    gsap.killTweensOf(el);
+    gsap.fromTo(el, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" });
+  }
+  showToast._timer = setTimeout(() => {
+    if (shouldAnimate) {
+      gsap.to(el, { y: 14, opacity: 0, duration: 0.22, ease: "power2.in", onComplete: () => el.classList.add("hidden") });
+    } else {
+      el.classList.add("hidden");
+    }
+  }, 2400);
+}
+window.showToast = showToast;
+
+window.getDonutScale = function () { return 1.0; };
+
+window.getDonutMode = function () {
+  const sel = document.getElementById("donut-range");
+  return sel ? sel.value : "placement";
+};
+
+window.getDonutRangeLabel = function () {
+  return "Collected";
+};
+
+let entranceTl;
 function playEntrance() {
-  if (!shouldAnimate) { setActiveBar(pinnedBarIndex, { instant: true, showTooltip: false }); hideTooltip(true); return; }
+  if (!shouldAnimate) {
+    if (!conversion && document.getElementById("funnel-svg")) {
+      setActiveBar(pinnedBarIndex, { instant: true, showTooltip: false });
+      hideTooltip(true);
+    }
+    return;
+  }
   if (entranceTl) entranceTl.kill();
-  gsap.set("#funnel-tooltip", { opacity: 0, visibility: "hidden", y: 0 });
+  if (document.getElementById("funnel-tooltip")) gsap.set("#funnel-tooltip", { opacity: 0, visibility: "hidden", y: 0 });
   document.querySelectorAll(".kpi-card, .funnel-card, .buyers-card, .donut-card, .brand, .navbar-items, .profile-section, .header-title, .search-container").forEach((el) => {
     el.style.opacity = "1";
   });
 
   entranceTl = gsap.timeline({ defaults: { ease: "power2.out", clearProps: "transform" } });
-  entranceTl
-    .from(".kpi-card", { y: 10, duration: 0.28, stagger: 0.04 })
-    .from(".funnel-card", { y: 10, duration: 0.28 }, "<0.04")
-    .fromTo(".funnel-bar .bar-body",
-      { scaleY: (i) => (FUNNEL_MULT[i] || 1) * 0.85, svgOrigin: (i) => `${FUNNEL_DATA[i].cx} 228.5` },
-      { scaleY: (i) => (i === pinnedBarIndex && !FUNNEL_DISABLED.includes(i) ? (FUNNEL_MULT[i] || 1) * 1.04 : (FUNNEL_MULT[i] || 1) * 0.985), duration: 0.42, stagger: 0.05, ease: "power3.out" },
-      "<"
-    )
-    .add(() => positionTooltip(pinnedBarIndex, true, false), "-=0.05")
-    .from(".buyers-card", { y: 10, duration: 0.28 }, "-=0.3")
-    .from(".donut-card", { y: 10, duration: 0.28 }, "<")
-    .from(".donut-svg", { rotation: -18, scale: 0.94, duration: 0.5, ease: "power3.out" }, "-=0.25");
+  if (!conversion && document.querySelectorAll("#funnel-svg .funnel-bar .bar-body").length) {
+    entranceTl
+      .fromTo("#funnel-svg .funnel-bar .bar-body",
+        { scaleY: 0.85, svgOrigin: (i) => `${FUNNEL_DATA[i]?.cx ?? 124.3} ${BAR_BASELINE}` },
+        { scaleY: (i) => (i === pinnedBarIndex && !FUNNEL_DISABLED.includes(i) ? 1.04 : 0.985), duration: 0.42, stagger: 0.05, ease: "power3.out" }
+      )
+      .add(() => positionTooltip(pinnedBarIndex, true, false), "-=0.05");
+  }
+  // When ron-motion.js is not loaded, animate KPI/chart cards here as fallback
+  if (!window.__ronMotionActive) {
+    entranceTl
+      .from(".kpi-card", { y: 10, duration: 0.28, stagger: 0.04 }, 0)
+      .from(".funnel-card, .donut-card, .buyers-card", { y: 10, duration: 0.28, stagger: 0.04 }, 0.04);
+  }
 }
 window.playEntrance = playEntrance;
 
@@ -329,31 +521,13 @@ document.getElementById("search-input").addEventListener("input", () => {
   if (typeof window.applyActivePageSearch === "function") window.applyActivePageSearch();
 });
 
-// Timeframe dropdowns dynamically scale bar heights & tooltip series
-document.getElementById("funnel-range").addEventListener("change", (e) => {
-  currentFunnelKey = e.target.value;
-  const set = FUNNEL_SETS[currentFunnelKey] || FUNNEL_SETS["Last 5 months"];
-  FUNNEL_DATA = set.rows;
-  FUNNEL_MULT = set.mult;
-  FUNNEL_DISABLED = set.disabled || [];
-  if (FUNNEL_DISABLED.includes(pinnedBarIndex)) pinnedBarIndex = 2;
-  const sub = document.getElementById("funnel-subtitle");
-  if (sub) {
-    if (currentFunnelKey === "Last 3 months") sub.textContent = "Sample monthly app views (MAR–MAY active; JAN–FEB outside window)";
-    else if (currentFunnelKey === "This Year") sub.textContent = "Sample YTD monthly app views (projected JAN–MAY) · Hover for details";
-    else sub.textContent = "Sample monthly app views (JAN–MAY) · Hover a bar for clicks & inquiries";
-  }
-  setActiveBar(pinnedBarIndex, { instant: !shouldAnimate, showTooltip: isFunnelHovered });
-  if (isFunnelHovered) positionTooltip(pinnedBarIndex, false, true);
-  showToast(`Monthly In-App Trend: ${e.target.value}`);
-});
-
 document.getElementById("donut-range").addEventListener("change", (e) => {
   if (typeof window.syncDynamicCounts === "function") window.syncDynamicCounts();
   if (shouldAnimate) {
-    gsap.fromTo("#donut-svg-host", { rotation: -35, scale: 0.9, opacity: 0.6 }, { rotation: 0, scale: 1, opacity: 1, duration: 0.72, ease: "power3.out" });
+    gsap.fromTo("#donut-svg-host", { rotation: -24, scale: 0.92, opacity: 0.7 }, { rotation: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" });
   }
-  showToast(`App Revenue Distribution: ${e.target.value}`);
+  const label = e.target.options[e.target.selectedIndex]?.text || e.target.value;
+  showToast(`Billing mix: ${label}`);
 });
 
 document.getElementById("notif-btn").addEventListener("click", (e) => {
@@ -371,12 +545,20 @@ document.getElementById("notif-btn").addEventListener("click", (e) => {
 // Single clean boot — restores initial URL hash route cleanly
 window.addEventListener("DOMContentLoaded", () => {
   if (typeof window.loadPersistedState === "function") window.loadPersistedState();
-  initFunnelInteractions();
+
   if (typeof window.syncDynamicCounts === "function") window.syncDynamicCounts();
-  const initialHash = (window.location.hash || "").slice(1);
-  const validRoutes = new Set(["requests", "campaigns", "reports"]);
+  const [initialHash,subtab] = (window.location.hash || "").slice(1).split("/");
+  const validRoutes = new Set(["requests", "campaigns", "reports","profile","report-wizard"]);
+  if (initialHash==="campaign-detail") {
+    const campaign = CAMPAIGNS.find(c=>c.id===history.state?.campaignId);
+    if (campaign) return window.switchPage("campaign-detail",{fromHistory:true,campaign});
+  }
+  if (initialHash.startsWith("campaign-")) {
+    history.replaceState({page:"campaigns"},"","#campaigns");
+    return window.switchPage("campaigns",{fromHistory:true});
+  }
   if (validRoutes.has(initialHash) && typeof window.switchPage === "function") {
-    window.switchPage(initialHash, { fromHistory: true });
+    window.switchPage(initialHash, { fromHistory: true,subtab });
   } else {
     playEntrance();
   }

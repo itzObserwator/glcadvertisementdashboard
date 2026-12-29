@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/dashboard.test.cjs"
   },
   "keywords": [],
   "author": "",
@@ -14,6 +14,7 @@
     "gsap": "^3.15.1"
   },
   "devDependencies": {
-    "@hugeicons/core-free-icons": "^4.5.1"
+    "@hugeicons/core-free-icons": "^4.5.1",
+    "playwright-core": "^1.66.1"
   }
 }

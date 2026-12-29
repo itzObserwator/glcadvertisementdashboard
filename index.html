@@ -10,29 +10,33 @@
   <link rel="stylesheet" href="./flows.css" />
   <link rel="stylesheet" href="./audit-fixes.css" />
   <link rel="stylesheet" href="./workspace.css" />
-  <link rel="stylesheet" href="./ron-theme.css" />
-  <link rel="stylesheet" href="./ron-motion.css" />
+  <link rel="stylesheet" href="./ron-theme.css?v=20261229x" />
+  <link rel="stylesheet" href="./ron-motion.css?v=20261229i" />
+  <link rel="stylesheet" href="./review.css?v=20261229v">
+  <link rel="stylesheet" href="./operations.css?v=20261229x">
 </head>
 <body class="workspace">
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="dashboard-canvas">
-    <!-- Persistent Top Navbar -->
+    <!-- Persistent Top Navbar (Mobile) / Expanded Floating Sidebar (Desktop) -->
     <header class="navbar">
       <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="Green Land Capital">
-        <img src="./assets/glc-logo.png" alt="Green Land Capital — Soul of Soil" />
+        <span class="brand-emblem">
+          <img src="./assets/glc-logo.png" alt="Green Land Capital — Soul of Soil" />
+        </span>
       </a>
 
       <nav class="navbar-items" aria-label="Primary">
-        <button class="nav-item active" data-nav="dashboard" type="button" aria-current="page"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="DashboardSquare01Icon" aria-hidden="true"><path d="M3 6.5C3 5.56936 3 5.10404 3.12236 4.72746C3.36965 3.96636 3.96636 3.36965 4.72746 3.12236C5.10404 3 5.56936 3 6.5 3C7.43064 3 7.89596 3 8.27254 3.12236C9.03364 3.36965 9.63035 3.96636 9.87764 4.72746C10 5.10404 10 5.56936 10 6.5C10 7.43064 10 7.89596 9.87764 8.27254C9.63035 9.03364 9.03364 9.63035 8.27254 9.87764C7.89596 10 7.43064 10 6.5 10C5.56936 10 5.10404 10 4.72746 9.87764C3.96636 9.63035 3.36965 9.03364 3.12236 8.27254C3 7.89596 3 7.43064 3 6.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/><path d="M14 6.5C14 5.56936 14 5.10404 14.1224 4.72746C14.3697 3.96636 14.9664 3.36965 15.7275 3.12236C16.104 3 16.5694 3 17.5 3C18.4306 3 18.896 3 19.2725 3.12236C20.0336 3.36965 20.6303 3.96636 20.8776 4.72746C21 5.10404 21 5.56936 21 6.5C21 7.43064 21 7.89596 20.8776 8.27254C20.6303 9.03364 20.0336 9.63035 19.2725 9.87764C18.896 10 18.4306 10 17.5 10C16.5694 10 16.104 10 15.7275 9.87764C14.9664 9.63035 14.3697 9.03364 14.1224 8.27254C14 7.89596 14 7.43064 14 6.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/><path d="M3 17.5C3 16.5694 3 16.104 3.12236 15.7275C3.36965 14.9664 3.96636 14.3697 4.72746 14.1224C5.10404 14 5.56936 14 6.5 14C7.43064 14 7.89596 14 8.27254 14.1224C9.03364 14.3697 9.63035 14.9664 9.87764 15.7275C10 16.104 10 16.5694 10 17.5C10 18.4306 10 18.896 9.87764 19.2725C9.63035 20.0336 9.03364 20.6303 8.27254 20.8776C7.89596 21 7.43064 21 6.5 21C5.56936 21 5.10404 21 4.72746 20.8776C3.96636 20.6303 3.36965 20.0336 3.12236 19.2725C3 18.896 3 18.4306 3 17.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/><path d="M14 17.5C14 16.5694 14 16.104 14.1224 15.7275C14.3697 14.9664 14.9664 14.3697 15.7275 14.1224C16.104 14 16.5694 14 17.5 14C18.4306 14 18.896 14 19.2725 14.1224C20.0336 14.3697 20.6303 14.9664 20.8776 15.7275C21 16.104 21 16.5694 21 17.5C21 18.4306 21 18.896 20.8776 19.2725C20.6303 20.0336 20.0336 20.6303 19.2725 20.8776C18.896 21 18.4306 21 17.5 21C16.5694 21 16.104 21 15.7275 20.8776C14.9664 20.6303 14.3697 20.0336 14.1224 19.2725C14 18.896 14 18.4306 14 17.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/></svg>Dashboard</button>
-        <button class="nav-item" data-nav="requests" type="button"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="InboxIcon" aria-hidden="true"><path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M21.5 13.5H16.5743C15.7322 13.5 15.0706 14.2036 14.6995 14.9472C14.2963 15.7551 13.4889 16.5 12 16.5C10.5111 16.5 9.70373 15.7551 9.30054 14.9472C8.92942 14.2036 8.26777 13.5 7.42566 13.5H2.5" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/></svg>Requests</button>
-        <button class="nav-item" data-nav="campaigns" type="button"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Megaphone01Icon" aria-hidden="true"><path d="M9 6V14H6C5.07003 14 4.60504 14 4.22354 13.8978C3.18827 13.6204 2.37962 12.8117 2.10222 11.7765C2 11.395 2 10.93 2 10C2 9.07003 2 8.60504 2.10222 8.22354C2.37962 7.18827 3.18827 6.37962 4.22354 6.10222C4.60504 6 5.07003 6 6 6H9Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M9 14L9.96466 18.8233C9.98816 18.9408 10 19.0604 10 19.1802V19.3411C10 20.2573 9.25728 21 8.34109 21C7.55885 21 6.8829 20.4536 6.719 19.6887L5.5 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M9 6H10C11.2982 6 12.5614 5.57893 13.6 4.8L15.747 3.18974C15.9112 3.06658 16.111 3 16.3162 3C16.7246 3 17.0909 3.25961 17.2088 3.65054C17.5537 4.79327 18 6.72718 18 10C18 13.2728 17.5537 15.2067 17.2088 16.3495C17.0909 16.7404 16.7246 17 16.3162 17C16.111 17 15.9112 16.9334 15.747 16.8103L13.6 15.2C12.5614 14.4211 11.2982 14 10 14H9V6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M21 9.99996H22M20.5 6.00109L21.5 5.40637M20.5 14L21.5 14.6481" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/></svg>Campaigns</button>
-        <button class="nav-item" data-nav="reports" type="button"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ChartBarLineIcon" aria-hidden="true"><path d="M4 15L4 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M12 9L12 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M22 22L2 22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M20 13L20 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M5.60009 8.79993C5.23521 8.31419 4.6543 8 4 8C2.89543 8 2 8.89543 2 10C2 11.1046 2.89543 12 4 12C5.10457 12 6 11.1046 6 10C6 9.54973 5.8512 9.13421 5.60009 8.79993ZM5.60009 8.79993L10.3999 5.20007M13.7892 4.89462C13.9241 4.62543 14 4.32158 14 4C14 2.89543 13.1046 2 12 2C10.8954 2 10 2.89543 10 4C10 4.45027 10.1488 4.86579 10.3999 5.20007C10.7648 5.68581 11.3457 6 12 6C12.783 6 13.4609 5.55006 13.7892 4.89462ZM13.7892 4.89462L18.2108 7.10538M18.2108 7.10538C18.0759 7.37457 18 7.67842 18 8C18 9.10457 18.8954 10 20 10C21.1046 10 22 9.10457 22 8C22 6.89543 21.1046 6 20 6C19.217 6 18.5391 6.44994 18.2108 7.10538Z" stroke="currentColor" stroke-width="1.65"/></svg>Reports</button>
+        <button class="nav-item active" data-nav="dashboard" type="button" aria-current="page"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="DashboardSquare01Icon" aria-hidden="true"><path d="M3 6.5C3 5.56936 3 5.10404 3.12236 4.72746C3.36965 3.96636 3.96636 3.36965 4.72746 3.12236C5.10404 3 5.56936 3 6.5 3C7.43064 3 7.89596 3 8.27254 3.12236C9.03364 3.36965 9.63035 3.96636 9.87764 4.72746C10 5.10404 10 5.56936 10 6.5C10 7.43064 10 7.89596 9.87764 8.27254C9.63035 9.03364 9.03364 9.63035 8.27254 9.87764C7.89596 10 7.43064 10 6.5 10C5.56936 10 5.10404 10 4.72746 9.87764C3.96636 9.63035 3.36965 9.03364 3.12236 8.27254C3 7.89596 3 7.43064 3 6.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/><path d="M14 6.5C14 5.56936 14 5.10404 14.1224 4.72746C14.3697 3.96636 14.9664 3.36965 15.7275 3.12236C16.104 3 16.5694 3 17.5 3C18.4306 3 18.896 3 19.2725 3.12236C20.0336 3.36965 20.6303 3.96636 20.8776 4.72746C21 5.10404 21 5.56936 21 6.5C21 7.43064 21 7.89596 20.8776 8.27254C20.6303 9.03364 20.0336 9.63035 19.2725 9.87764C18.896 10 18.4306 10 17.5 10C16.5694 10 16.104 10 15.7275 9.87764C14.9664 9.63035 14.3697 9.03364 14.1224 8.27254C14 7.89596 14 7.43064 14 6.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/><path d="M3 17.5C3 16.5694 3 16.104 3.12236 15.7275C3.36965 14.9664 3.96636 14.3697 4.72746 14.1224C5.10404 14 5.56936 14 6.5 14C7.43064 14 7.89596 14 8.27254 14.1224C9.03364 14.3697 9.63035 14.9664 9.87764 15.7275C10 16.104 10 16.5694 10 17.5C10 18.4306 10 18.896 9.87764 19.2725C9.63035 20.0336 9.03364 20.6303 8.27254 20.8776C7.89596 21 7.43064 21 6.5 21C5.56936 21 5.10404 21 4.72746 20.8776C3.96636 20.6303 3.36965 20.0336 3.12236 19.2725C3 18.896 3 18.4306 3 17.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/><path d="M14 17.5C14 16.5694 14 16.104 14.1224 15.7275C14.3697 14.9664 14.9664 14.3697 15.7275 14.1224C16.104 14 16.5694 14 17.5 14C18.4306 14 18.896 14 19.2725 14.1224C20.0336 14.3697 20.6303 14.9664 20.8776 15.7275C21 16.104 21 16.5694 21 17.5C21 18.4306 21 18.896 20.8776 19.2725C20.6303 20.0336 20.0336 20.6303 19.2725 20.8776C18.896 21 18.4306 21 17.5 21C16.5694 21 16.104 21 15.7275 20.8776C14.9664 20.6303 14.3697 20.0336 14.1224 19.2725C14 18.896 14 18.4306 14 17.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/></svg><span class="nav-label">Dashboard</span></button>
+        <button class="nav-item" data-nav="requests" type="button"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="InboxIcon" aria-hidden="true"><path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M21.5 13.5H16.5743C15.7322 13.5 15.0706 14.2036 14.6995 14.9472C14.2963 15.7551 13.4889 16.5 12 16.5C10.5111 16.5 9.70373 15.7551 9.30054 14.9472C8.92942 14.2036 8.26777 13.5 7.42566 13.5H2.5" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65"/></svg><span class="nav-label">Requests</span></button>
+        <button class="nav-item" data-nav="campaigns" type="button"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Megaphone01Icon" aria-hidden="true"><path d="M9 6V14H6C5.07003 14 4.60504 14 4.22354 13.8978C3.18827 13.6204 2.37962 12.8117 2.10222 11.7765C2 11.395 2 10.93 2 10C2 9.07003 2 8.60504 2.10222 8.22354C2.37962 7.18827 3.18827 6.37962 4.22354 6.10222C4.60504 6 5.07003 6 6 6H9Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M9 14L9.96466 18.8233C9.98816 18.9408 10 19.0604 10 19.1802V19.3411C10 20.2573 9.25728 21 8.34109 21C7.55885 21 6.8829 20.4536 6.719 19.6887L5.5 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M9 6H10C11.2982 6 12.5614 5.57893 13.6 4.8L15.747 3.18974C15.9112 3.06658 16.111 3 16.3162 3C16.7246 3 17.0909 3.25961 17.2088 3.65054C17.5537 4.79327 18 6.72718 18 10C18 13.2728 17.5537 15.2067 17.2088 16.3495C17.0909 16.7404 16.7246 17 16.3162 17C16.111 17 15.9112 16.9334 15.747 16.8103L13.6 15.2C12.5614 14.4211 11.2982 14 10 14H9V6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M21 9.99996H22M20.5 6.00109L21.5 5.40637M20.5 14L21.5 14.6481" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/></svg><span class="nav-label">Campaigns</span></button>
+        <button class="nav-item" data-nav="reports" type="button"><svg class="rail-icon" style="display:none" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ChartBarLineIcon" aria-hidden="true"><path d="M4 15L4 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M12 9L12 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M22 22L2 22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M20 13L20 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/><path d="M5.60009 8.79993C5.23521 8.31419 4.6543 8 4 8C2.89543 8 2 8.89543 2 10C2 11.1046 2.89543 12 4 12C5.10457 12 6 11.1046 6 10C6 9.54973 5.8512 9.13421 5.60009 8.79993ZM5.60009 8.79993L10.3999 5.20007M13.7892 4.89462C13.9241 4.62543 14 4.32158 14 4C14 2.89543 13.1046 2 12 2C10.8954 2 10 2.89543 10 4C10 4.45027 10.1488 4.86579 10.3999 5.20007C10.7648 5.68581 11.3457 6 12 6C12.783 6 13.4609 5.55006 13.7892 4.89462ZM13.7892 4.89462L18.2108 7.10538M18.2108 7.10538C18.0759 7.37457 18 7.67842 18 8C18 9.10457 18.8954 10 20 10C21.1046 10 22 9.10457 22 8C22 6.89543 21.1046 6 20 6C19.217 6 18.5391 6.44994 18.2108 7.10538Z" stroke="currentColor" stroke-width="1.65"/></svg><span class="nav-label">Reports</span></button>
       </nav>
 
       <div class="profile-section">
         <div class="notif-wrap">
-          <button class="notif-btn" id="notif-btn" type="button" aria-label="Notifications (2 unread)">
-            <img src="./assets/icon-bell.svg" alt="" width="21" height="21" />
+          <button class="notif-btn" id="notif-btn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notif-popover">
+            <img src="./assets/icon-bell.svg" alt="" width="20" height="20" />
             <span class="notif-badge" id="notif-badge">2</span>
           </button>
 
@@ -52,7 +56,9 @@
         </div>
 
         <button class="profile-info" type="button" title="Open advertising profile">
-          <img class="profile-avatar" src="./assets/avatar.jpg" alt="Yashwant Singh" />
+          <span class="sb-avatar-wrap">
+            <img class="profile-avatar" src="./assets/avatar.jpg" alt="Yashwant Singh" />
+          </span>
           <div class="profile-desc">
             <span class="profile-name">Yashwant Singh</span>
             <span class="profile-email">yashwant.singh@glc.in</span>
@@ -65,7 +71,7 @@
     <main class="main-content" id="main-content" tabindex="-1">
       <!-- Header Content -->
       <div class="header-content" id="main-header-bar">
-        <h1 class="header-title">Dashboard</h1>
+        <div><h1 class="header-title">Dashboard</h1><small class="demo-date">Demo · 23 Dec 2026</small> <button type="button" id="advertiser-demo">Advertiser demo ↗</button></div>
 
         <label class="search-container" id="header-search-wrap">
           <img src="./assets/icon-search.svg" alt="" width="22" height="22" />
@@ -73,7 +79,7 @@
         </label>
 
         <div class="header-campaigns-actions hidden" id="header-campaigns-actions">
-          <button class="btn-outline-pill" type="button" id="open-create-camp">+ New campaign</button>
+          <button class="btn-outline-pill" type="button" id="open-create-camp">+ Internal campaign</button>
           <div class="campaign-toggle" role="tablist" aria-label="Filter by target app">
             <button class="toggle-btn active" type="button" role="tab" aria-selected="true" data-camp-tab="all">All Apps</button>
             <button class="toggle-btn" type="button" role="tab" aria-selected="false" data-camp-tab="user">User App</button>
@@ -87,166 +93,59 @@
            ===================================================== -->
       <div class="page-view active" id="page-dashboard">
         <div class="overview-totals">
-          <button type="button" class="kpi-card" data-overview="rev">
-            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Wallet01Icon" aria-hidden="true"><path d="M5 3H14C14.93 3 15.395 3 15.7765 3.10222C16.8117 3.37962 17.6204 4.18827 17.8978 5.22354C18 5.60504 18 6.07003 18 7H5C3.89543 7 3 6.10457 3 5C3 3.89543 3.89543 3 5 3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M3 5V15C3 17.8284 3 19.2426 3.87868 20.1213C4.75736 21 6.17157 21 9 21H15C17.8284 21 19.2426 21 20.1213 20.1213C21 19.2426 21 17.8284 21 15V13C21 10.1716 21 8.75736 20.1213 7.87868C19.2426 7 17.8284 7 15 7H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M21 12H19C18.535 12 18.3025 12 18.1118 12.0511C17.5941 12.1898 17.1898 12.5941 17.0511 13.1118C17 13.3025 17 13.535 17 14C17 14.465 17 14.6975 17.0511 14.8882C17.1898 15.4059 17.5941 15.8102 18.1118 15.9489C18.3025 16 18.535 16 19 16H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>Promotion revenue<span class="kpi-open" aria-hidden="true">↗</span></span>
+          <button type="button" class="kpi-card" data-overview="rev" title="Open Reports">
+            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Wallet01Icon" aria-hidden="true"><path d="M5 3H14C14.93 3 15.395 3 15.7765 3.10222C16.8117 3.37962 17.6204 4.18827 17.8978 5.22354C18 5.60504 18 6.07003 18 7H5C3.89543 7 3 6.10457 3 5C3 3.89543 3.89543 3 5 3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M3 5V15C3 17.8284 3 19.2426 3.87868 20.1213C4.75736 21 6.17157 21 9 21H15C17.8284 21 19.2426 21 20.1213 20.1213C21 19.2426 21 17.8284 21 15V13C21 10.1716 21 8.75736 20.1213 7.87868C19.2426 7 17.8284 7 15 7H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M21 12H19C18.535 12 18.3025 12 18.1118 12.0511C17.5941 12.1898 17.1898 12.5941 17.0511 13.1118C17 13.3025 17 13.535 17 14C17 14.465 17 14.6975 17.0511 14.8882C17.1898 15.4059 17.5941 15.8102 18.1118 15.9489C18.3025 16 18.535 16 19 16H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>Promotion revenue<span class="kpi-open" aria-hidden="true"><span class="kpi-dest">Reports </span>↗</span></span>
             <strong class="kpi-value" id="dash-kpi-rev"></strong>
             <span class="kpi-footer" id="dash-kpi-rev-delta"></span>
           </button>
-          <button type="button" class="kpi-card" data-overview="active">
-            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Megaphone01Icon" aria-hidden="true"><path d="M9 6V14H6C5.07003 14 4.60504 14 4.22354 13.8978C3.18827 13.6204 2.37962 12.8117 2.10222 11.7765C2 11.395 2 10.93 2 10C2 9.07003 2 8.60504 2.10222 8.22354C2.37962 7.18827 3.18827 6.37962 4.22354 6.10222C4.60504 6 5.07003 6 6 6H9Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M9 14L9.96466 18.8233C9.98816 18.9408 10 19.0604 10 19.1802V19.3411C10 20.2573 9.25728 21 8.34109 21C7.55885 21 6.8829 20.4536 6.719 19.6887L5.5 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M9 6H10C11.2982 6 12.5614 5.57893 13.6 4.8L15.747 3.18974C15.9112 3.06658 16.111 3 16.3162 3C16.7246 3 17.0909 3.25961 17.2088 3.65054C17.5537 4.79327 18 6.72718 18 10C18 13.2728 17.5537 15.2067 17.2088 16.3495C17.0909 16.7404 16.7246 17 16.3162 17C16.111 17 15.9112 16.9334 15.747 16.8103L13.6 15.2C12.5614 14.4211 11.2982 14 10 14H9V6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M21 9.99996H22M20.5 6.00109L21.5 5.40637M20.5 14L21.5 14.6481" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>Active promotions<span class="kpi-open" aria-hidden="true">↗</span></span>
+          <button type="button" class="kpi-card" data-overview="active" title="View active campaigns">
+            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Megaphone01Icon" aria-hidden="true"><path d="M9 6V14H6C5.07003 14 4.60504 14 4.22354 13.8978C3.18827 13.6204 2.37962 12.8117 2.10222 11.7765C2 11.395 2 10.93 2 10C2 9.07003 2 8.60504 2.10222 8.22354C2.37962 7.18827 3.18827 6.37962 4.22354 6.10222C4.60504 6 5.07003 6 6 6H9Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M9 14L9.96466 18.8233C9.98816 18.9408 10 19.0604 10 19.1802V19.3411C10 20.2573 9.25728 21 8.34109 21C7.55885 21 6.8829 20.4536 6.719 19.6887L5.5 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M9 6H10C11.2982 6 12.5614 5.57893 13.6 4.8L15.747 3.18974C15.9112 3.06658 16.111 3 16.3162 3C16.7246 3 17.0909 3.25961 17.2088 3.65054C17.5537 4.79327 18 6.72718 18 10C18 13.2728 17.5537 15.2067 17.2088 16.3495C17.0909 16.7404 16.7246 17 16.3162 17C16.111 17 15.9112 16.9334 15.747 16.8103L13.6 15.2C12.5614 14.4211 11.2982 14 10 14H9V6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M21 9.99996H22M20.5 6.00109L21.5 5.40637M20.5 14L21.5 14.6481" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>Active campaigns<span class="kpi-open" aria-hidden="true"><span class="kpi-dest">Campaigns </span>↗</span></span>
             <strong class="kpi-value" id="dash-kpi-active"></strong>
             <span class="kpi-footer" id="dash-kpi-active-note"></span>
           </button>
-          <button type="button" class="kpi-card" data-overview="conv">
-            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="FilterIcon" aria-hidden="true"><path d="M8.85746 12.5061C6.36901 10.6456 4.59564 8.59915 3.62734 7.44867C3.3276 7.09253 3.22938 6.8319 3.17033 6.3728C2.96811 4.8008 2.86701 4.0148 3.32795 3.5074C3.7889 3 4.60404 3 6.23433 3H17.7657C19.396 3 20.2111 3 20.672 3.5074C21.133 4.0148 21.0319 4.8008 20.8297 6.37281C20.7706 6.83191 20.6724 7.09254 20.3726 7.44867C19.403 8.60062 17.6261 10.6507 15.1326 12.5135C14.907 12.6821 14.7583 12.9567 14.7307 13.2614C14.4837 15.992 14.2559 17.4876 14.1141 18.2442C13.8853 19.4657 12.1532 20.2006 11.226 20.8563C10.6741 21.2466 10.0043 20.782 9.93278 20.1778C9.79643 19.0261 9.53961 16.6864 9.25927 13.2614C9.23409 12.9539 9.08486 12.6761 8.85746 12.5061Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>In-app conversion<span class="kpi-open" aria-hidden="true">↗</span></span>
+          <button type="button" class="kpi-card" data-overview="conv" title="Open buyer inquiries">
+            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="FilterIcon" aria-hidden="true"><path d="M8.85746 12.5061C6.36901 10.6456 4.59564 8.59915 3.62734 7.44867C3.3276 7.09253 3.22938 6.8319 3.17033 6.3728C2.96811 4.8008 2.86701 4.0148 3.32795 3.5074C3.7889 3 4.60404 3 6.23433 3H17.7657C19.396 3 20.2111 3 20.672 3.5074C21.133 4.0148 21.0319 4.8008 20.8297 6.37281C20.7706 6.83191 20.6724 7.09254 20.3726 7.44867C19.403 8.60062 17.6261 10.6507 15.1326 12.5135C14.907 12.6821 14.7583 12.9567 14.7307 13.2614C14.4837 15.992 14.2559 17.4876 14.1141 18.2442C13.8853 19.4657 12.1532 20.2006 11.226 20.8563C10.6741 21.2466 10.0043 20.782 9.93278 20.1778C9.79643 19.0261 9.53961 16.6864 9.25927 13.2614C9.23409 12.9539 9.08486 12.6761 8.85746 12.5061Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>In-app conversion<span class="kpi-open" aria-hidden="true"><span class="kpi-dest">Inquiries </span>↗</span></span>
             <strong class="kpi-value" id="dash-kpi-conv"></strong>
             <span class="kpi-footer" id="dash-kpi-conv-delta"></span>
           </button>
-          <button type="button" class="kpi-card" data-overview="pending">
-            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Invoice01Icon" aria-hidden="true"><path d="M4 18.6458V8.05426C4 5.20025 4 3.77325 4.87868 2.88663C5.75736 2 7.17157 2 10 2H14C16.8284 2 18.2426 2 19.1213 2.88663C20 3.77325 20 5.20025 20 8.05426V18.6458C20 20.1575 20 20.9133 19.538 21.2108C18.7831 21.6971 17.6161 20.6774 17.0291 20.3073C16.5441 20.0014 16.3017 19.8485 16.0325 19.8397C15.7417 19.8301 15.4949 19.9768 14.9709 20.3073L13.06 21.5124C12.5445 21.8374 12.2868 22 12 22C11.7132 22 11.4555 21.8374 10.94 21.5124L9.02913 20.3073C8.54415 20.0014 8.30166 19.8485 8.03253 19.8397C7.74172 19.8301 7.49493 19.9768 6.97087 20.3073C6.38395 20.6774 5.21687 21.6971 4.46195 21.2108C4 20.9133 4 20.1575 4 18.6458Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M11 11H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M14 7L8 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>Pending payments<span class="kpi-open" aria-hidden="true">↗</span></span>
+          <button type="button" class="kpi-card" data-overview="pending" title="View extension receipts">
+            <span class="kpi-head"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Invoice01Icon" aria-hidden="true"><path d="M4 18.6458V8.05426C4 5.20025 4 3.77325 4.87868 2.88663C5.75736 2 7.17157 2 10 2H14C16.8284 2 18.2426 2 19.1213 2.88663C20 3.77325 20 5.20025 20 8.05426V18.6458C20 20.1575 20 20.9133 19.538 21.2108C18.7831 21.6971 17.6161 20.6774 17.0291 20.3073C16.5441 20.0014 16.3017 19.8485 16.0325 19.8397C15.7417 19.8301 15.4949 19.9768 14.9709 20.3073L13.06 21.5124C12.5445 21.8374 12.2868 22 12 22C11.7132 22 11.4555 21.8374 10.94 21.5124L9.02913 20.3073C8.54415 20.0014 8.30166 19.8485 8.03253 19.8397C7.74172 19.8301 7.49493 19.9768 6.97087 20.3073C6.38395 20.6774 5.21687 21.6971 4.46195 21.2108C4 20.9133 4 20.1575 4 18.6458Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M11 11H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/><path d="M14 7L8 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>Extension revenue<span class="kpi-open" aria-hidden="true"><span class="kpi-dest">Receipts </span>↗</span></span>
             <strong class="kpi-value" id="dash-kpi-pending"></strong>
             <span class="kpi-footer" id="dash-kpi-pending-count"></span>
           </button>
         </div>
         <div class="overview-charts">
-            <!-- Monthly In-App Promotion Trend (Exact 3D bars + GSAP hover) -->
-            <section class="panel-card funnel-card">
-              <div class="panel-header">
-                <div>
-                  <h2 class="panel-title">Monthly In-App Trend</h2>
-                  <p class="panel-subtitle" id="funnel-subtitle">Sample monthly app views (JAN–MAY) · Hover a bar for clicks &amp; inquiries</p>
-                </div>
-                <div class="dropdown-wrap">
-                  <select id="funnel-range" aria-label="Funnel timeframe">
-                    <option>Last 5 months</option>
-                    <option>Last 3 months</option>
-                    <option>This Year</option>
+            <section class="panel-card funnel-card" id="performance">
+              <div class="chart-controls">
+                <h2 class="panel-title" id="performance-title">Monthly In-App Trend</h2>
+                <button type="button" id="view-toggle" class="link-btn">View conversion ↗</button>
+              </div>
+              <div class="chart-controls">
+                <p id="chart-note"></p>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <select id="month-count" aria-label="Trend timeframe">
+                    <option value="5">Last 5 months</option>
+                    <option value="3">Last 3 months</option>
+                    <option value="h1">H1 2026 (Jan–May)</option>
+                    <option value="12">Full Year (Jan–Dec)</option>
                   </select>
-                  <svg class="dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ArrowDown01Icon" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="#475569" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                  <select id="funnel-range" aria-label="Filter by target app">
+                    <option value="All Apps">All Apps</option>
+                    <option value="User App">User App</option>
+                    <option value="Agent App">Agent App</option>
+                  </select>
                 </div>
               </div>
-
-              <div class="funnel-chart-area" id="funnel-chart-area">
-                <div class="funnel-tooltip" id="funnel-tooltip" role="tooltip">
-                  <span id="funnel-tooltip-text">3,420 App Views · 340 Clicks · 85 Buyer Inquiries</span>
-                </div>
-
-                <svg class="funnel-svg" id="funnel-svg" viewBox="0 0 893 285" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="In-App Promotion Funnel interactive 3D chart">
-                  <defs>
-                    <linearGradient id="funnel-face-inactive" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#BDD327" stop-opacity="0.5" />
-                      <stop offset="50%" stop-color="#BDD327" stop-opacity="0.3" />
-                      <stop offset="100%" stop-color="#F3FBDD" stop-opacity="0.2" />
-                    </linearGradient>
-                    <linearGradient id="funnel-face-active" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#9BB424" />
-                      <stop offset="50%" stop-color="#9BB424" stop-opacity="0.6" />
-                      <stop offset="100%" stop-color="#F3F0FF" stop-opacity="0.2" />
-                    </linearGradient>
-                    <linearGradient id="funnel-bevel" x1="1" y1="0.5" x2="0" y2="0.5">
-                      <stop offset="0%" stop-color="#BDD327" />
-                      <stop offset="50%" stop-color="#BDD327" stop-opacity="0.45" />
-                      <stop offset="100%" stop-color="#BDD327" stop-opacity="0.2" />
-                    </linearGradient>
-                    <linearGradient id="funnel-bevel-active" x1="1" y1="0.5" x2="0" y2="0.5">
-                      <stop offset="0%" stop-color="#8FA919" />
-                      <stop offset="55%" stop-color="#A6C125" stop-opacity="0.7" />
-                      <stop offset="100%" stop-color="#BDD327" stop-opacity="0.35" />
-                    </linearGradient>
-                  </defs>
-
-                  <g class="funnel-grid" stroke="#E1E4ED" stroke-linecap="round">
-                    <line x1="36" y1="0.5" x2="890" y2="0.5" stroke-dasharray="4 7" />
-                    <line x1="36" y1="73.5" x2="890" y2="73.5" stroke-dasharray="4 7" />
-                    <line x1="36" y1="135.5" x2="890" y2="135.5" stroke-dasharray="4 7" />
-                    <line x1="36" y1="197.5" x2="890" y2="197.5" stroke-dasharray="4 7" />
-                    <line x1="36" y1="259.5" x2="890" y2="259.5" stroke-dasharray="4 7" />
-                    <line x1="51" y1="0.5" x2="51" y2="258.5" />
-                    <line x1="296.3" y1="0.5" x2="296.3" y2="276.5" stroke-dasharray="4 7" />
-                    <line x1="576" y1="0.5" x2="576" y2="276.5" stroke-dasharray="4 7" />
-                    <line x1="855.7" y1="0.5" x2="855.7" y2="276.5" stroke-dasharray="4 7" />
-                  </g>
-
-                  <g class="funnel-y-labels" fill="#19213D" font-size="14" font-weight="400" text-anchor="end">
-                    <text x="26" y="15">5k</text>
-                    <text x="26" y="78">4k</text>
-                    <text x="26" y="140">3k</text>
-                    <text x="26" y="202">2k</text>
-                    <text x="26" y="264">0</text>
-                  </g>
-
-                  <g class="funnel-bars" id="funnel-bars">
-                    <g class="funnel-bar" data-index="0" data-month="JAN" tabindex="0" role="button">
-                      <rect class="bar-hit" x="51" y="10" width="168" height="255" fill="transparent" />
-                      <g class="bar-body">
-                        <rect class="bar-face-base" x="51" y="57.5" width="146.637" height="171" fill="url(#funnel-face-inactive)" />
-                        <rect class="bar-face-active" x="51" y="57.5" width="146.637" height="171" fill="url(#funnel-face-active)" opacity="0" />
-                        <path class="bar-bevel-base" d="M197 57.5L219 109.282V228.5H197V57.5Z" fill="url(#funnel-bevel)" />
-                        <path class="bar-bevel-active" d="M197 57.5L219 109.282V228.5H197V57.5Z" fill="url(#funnel-bevel-active)" opacity="0" />
-                        <rect class="bar-top-cap" x="51" y="57.5" width="146.637" height="2.5" fill="#7A951C" opacity="0" />
-                      </g>
-                      <text class="bar-label" x="124.3" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">JAN</text>
-                    </g>
-
-                    <g class="funnel-bar is-active" data-index="1" data-month="FEB" tabindex="0" role="button">
-                      <rect class="bar-hit" x="218.8" y="10" width="168" height="255" fill="transparent" />
-                      <g class="bar-body">
-                        <rect class="bar-face-base" x="218.8" y="109.197" width="146.637" height="119.302" fill="url(#funnel-face-inactive)" />
-                        <rect class="bar-face-active" x="218.8" y="109.197" width="146.637" height="119.302" fill="url(#funnel-face-active)" opacity="1" />
-                        <path class="bar-bevel-base" d="M365.437 109.197L386.599 145.324V228.5H365.437V109.197Z" fill="url(#funnel-bevel)" />
-                        <path class="bar-bevel-active" d="M365.437 109.197L386.599 145.324V228.5H365.437V109.197Z" fill="url(#funnel-bevel-active)" opacity="1" />
-                        <rect class="bar-top-cap" x="218.8" y="109.197" width="146.637" height="2.5" fill="#7A951C" opacity="1" />
-                      </g>
-                      <text class="bar-label" x="292.1" y="276" text-anchor="middle" fill="#081021" font-size="13" font-weight="600">FEB</text>
-                    </g>
-
-                    <g class="funnel-bar" data-index="2" data-month="MAR" tabindex="0" role="button">
-                      <rect class="bar-hit" x="386.6" y="10" width="168" height="255" fill="transparent" />
-                      <g class="bar-body">
-                        <rect class="bar-face-base" x="386.6" y="144.988" width="146.637" height="83.5116" fill="url(#funnel-face-inactive)" />
-                        <rect class="bar-face-active" x="386.6" y="144.988" width="146.637" height="83.5116" fill="url(#funnel-face-active)" opacity="0" />
-                        <path class="bar-bevel-base" d="M533.237 144.988L554.4 170.277V228.5H533.237V144.988Z" fill="url(#funnel-bevel)" />
-                        <path class="bar-bevel-active" d="M533.237 144.988L554.4 170.277V228.5H533.237V144.988Z" fill="url(#funnel-bevel-active)" opacity="0" />
-                        <rect class="bar-top-cap" x="386.6" y="144.988" width="146.637" height="2.5" fill="#7A951C" opacity="0" />
-                      </g>
-                      <text class="bar-label" x="459.9" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">MAR</text>
-                    </g>
-
-                    <g class="funnel-bar" data-index="3" data-month="APR" tabindex="0" role="button">
-                      <rect class="bar-hit" x="554.4" y="10" width="168" height="255" fill="transparent" />
-                      <g class="bar-body">
-                        <rect class="bar-face-base" x="554.4" y="170.439" width="146.811" height="58" fill="url(#funnel-face-inactive)" />
-                        <rect class="bar-face-active" x="554.4" y="170.439" width="146.811" height="58" fill="url(#funnel-face-active)" opacity="0" />
-                        <path class="bar-bevel-base" d="M701.213 170.439L722.401 188.003V228.439H701.213V170.439Z" fill="url(#funnel-bevel)" />
-                        <path class="bar-bevel-active" d="M701.213 170.439L722.401 188.003V228.439H701.213V170.439Z" fill="url(#funnel-bevel-active)" opacity="0" />
-                        <rect class="bar-top-cap" x="554.4" y="170.439" width="146.811" height="2.5" fill="#7A951C" opacity="0" />
-                      </g>
-                      <text class="bar-label" x="627.8" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">APR</text>
-                    </g>
-
-                    <g class="funnel-bar" data-index="4" data-month="MAY" tabindex="0" role="button">
-                      <rect class="bar-hit" x="722" y="10" width="171" height="255" fill="transparent" />
-                      <g class="bar-body">
-                        <rect class="bar-face-base" x="722" y="188.5" width="150" height="40" fill="url(#funnel-face-inactive)" />
-                        <rect class="bar-face-active" x="722" y="188.5" width="150" height="40" fill="url(#funnel-face-active)" opacity="0" />
-                        <path class="bar-bevel-base" d="M872 188.5L893 200.613V228.5H872V188.5Z" fill="url(#funnel-bevel)" />
-                        <path class="bar-bevel-active" d="M872 188.5L893 200.613V228.5H872V188.5Z" fill="url(#funnel-bevel-active)" opacity="0" />
-                        <rect class="bar-top-cap" x="722" y="188.5" width="150" height="2.5" fill="#7A951C" opacity="0" />
-                      </g>
-                      <text class="bar-label" x="797.0" y="276" text-anchor="middle" fill="#19213D" font-size="13" font-weight="400">MAY</text>
-                    </g>
-                  </g>
-                </svg>
-              </div>
+              <div id="performance-plot"></div>
             </section>
             <section class="panel-card donut-card">
               <div class="panel-header">
-                <h2 class="panel-title">Revenue mix</h2>
+                <h2 class="panel-title">Billing mix</h2>
                 <div class="dropdown-wrap">
-                  <select id="donut-range" aria-label="Revenue distribution timeframe">
-                    <option>Last 5 months</option>
-                    <option>Last 3 months</option>
-                    <option>This Year</option>
+                  <select id="donut-range" aria-label="Filter billing breakdown">
+                    <option value="placement">By Placement</option>
+                    <option value="payment">By receipt type</option>
+                    <option value="app">By App</option>
                   </select>
                   <svg class="dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ArrowDown01Icon" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="#475569" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
                 </div>
@@ -255,37 +154,12 @@
               <div class="donut-visual">
                 <div id="donut-svg-host"></div>
                 <div class="donut-center-text">
-                  <span class="donut-label" id="donut-range-label">Total Revenue (Paid)</span>
-                  <strong class="donut-total" id="donut-total-val">₹53,100</strong>
+                  <span class="donut-label" id="donut-range-label">Collected</span>
+                  <strong class="donut-total" id="donut-total-val">—</strong>
                 </div>
               </div>
 
-              <div class="donut-legend" id="donut-legend-list">
-                <div class="legend-item">
-                  <span class="legend-dot" style="background: #b8d327;"></span>
-                  <span class="legend-name">User banner</span>
-                  <span class="legend-dots"></span>
-                  <strong class="legend-pct">45%</strong>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-dot" style="background: #3d4a0d;"></span>
-                  <span class="legend-name">Agent placements</span>
-                  <span class="legend-dots"></span>
-                  <strong class="legend-pct">18%</strong>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-dot" style="background: #7a951c;"></span>
-                  <span class="legend-name">User featured</span>
-                  <span class="legend-dots"></span>
-                  <strong class="legend-pct">25%</strong>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-dot" style="background: #dce994;"></span>
-                  <span class="legend-name">Both apps</span>
-                  <span class="legend-dots"></span>
-                  <strong class="legend-pct">12%</strong>
-                </div>
-              </div>
+              <div class="donut-legend" id="donut-legend-list" aria-live="polite"></div>
             </section>
         </div>
         <section class="panel-card buyers-card">
@@ -307,54 +181,56 @@
       </div><!-- /#page-dashboard -->
 
       <!-- =====================================================
-           PAGE 2: PROMOTION REQUESTS (+ Pending Payment + Buyer Inquiries)
+           PAGE 2: PROMOTION REQUESTS (+ Receipts + Buyer Inquiries)
            ===================================================== -->
       <div class="page-view" id="page-requests">
-        <div class="leads-subnav four-col" role="tablist" aria-label="Requests tabs">
-          <button class="leads-subtab active" type="button" role="tab" aria-selected="true" data-req-subtab="review">
-            <span class="subtab-dot dark"></span>
-            Promotions
-            <span class="subtab-count" id="req-count-review">4</span>
+        <div class="desk-overview" role="tablist" aria-label="Request queues">
+          <button type="button" role="tab" class="desk-tab active" data-req-subtab="review" aria-selected="true" aria-controls="req-panel-review">
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18v14H3z M3 13h5l2 3h4l2-3h5 M8 9h8"/></svg>Promotions</span>
+            <strong id="req-count-review">0</strong>
+            <small id="scope-review"></small>
           </button>
-          <button class="leads-subtab" type="button" role="tab" aria-selected="false" data-req-subtab="payment">
-            <span class="subtab-dot blue"></span>
-            Payments
-            <span class="subtab-count" id="req-count-payment">4</span>
+          <button type="button" role="tab" class="desk-tab" data-req-subtab="payment" aria-selected="false" aria-controls="req-panel-payment">
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h3"/></svg>Receipts</span>
+            <strong id="req-count-payment">0</strong>
+            <small id="scope-payment"></small>
           </button>
-          <button class="leads-subtab" type="button" role="tab" aria-selected="false" data-req-subtab="inquiries">
-            <span class="subtab-dot green"></span>
-            Inquiries
-            <span class="subtab-count" id="req-count-inquiries">3</span>
+          <button type="button" role="tab" class="desk-tab" data-req-subtab="inquiries" aria-selected="false" aria-controls="req-panel-inquiries">
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z M8 9h8 M8 13h5"/></svg>Inquiries</span>
+            <strong id="req-count-inquiries">0</strong>
+            <small id="scope-inquiries"></small>
           </button>
-          <button class="leads-subtab" type="button" role="tab" aria-selected="false" data-req-subtab="rejected">
-            <span class="subtab-dot" style="background:#dc2626;"></span>
-            Rejected
-            <span class="subtab-count" id="req-count-rejected">0</span>
+          <button type="button" role="tab" class="desk-tab" data-req-subtab="rejected" aria-selected="false" aria-controls="req-panel-rejected">
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18H5z M9 9l6 6m0-6-6 6"/></svg>Rejected</span>
+            <strong id="req-count-rejected">0</strong>
+            <small id="scope-rejected"></small>
           </button>
         </div>
 
+        <button id="clear-queue" class="link-btn" type="button" hidden>Clear search</button>
         <!-- Sub-panel: Promotion Requests Queue -->
         <div class="leads-panel active" id="req-panel-review">
           <div class="leads-all-grid">
-            <div class="inquiry-list" id="requests-list"></div>
-            <aside class="lead-detail-card" id="request-detail-panel"></aside>
+            <section class="desk-sheet">
+              <header class="desk-tools">
+                <h2>Promotion requests <span id="review-total"></span></h2>
+                <select id="review-filter" aria-label="Filter promotion requests"><option value="">All requests</option><option>Under review</option><option>Changes Requested</option><option>Draft saved</option></select>
+              </header>
+              <div class="review-columns" aria-hidden="true"><span>Property</span><span>Placement</span><span>Fee incl. GST</span><span>Payment</span></div>
+              <div id="requests-list"></div>
+            </section>
+            <aside class="desk-detail" id="request-detail-panel"></aside>
           </div>
         </div>
 
-        <!-- Sub-panel: Pending Payment -->
+        <!-- Sub-panel: Receipts -->
         <div class="leads-panel" id="req-panel-payment">
-          <div class="retarget-kpis">
-            <div class="retarget-kpi"><strong id="pay-kpi-total">₹61,950</strong><span>Total unpaid</span></div>
-            <div class="retarget-kpi"><strong id="pay-kpi-count">4</strong><span>Awaiting payment</span></div>
-            <div class="retarget-kpi pending"><strong>18%</strong><span>GST included</span></div>
-          </div>
           <div class="retarget-grid">
             <div class="white-card">
-              <h2 style="font-size:20px;font-weight:600;">Unpaid Invoices</h2>
-              <p class="buyers-subtitle">Requests approved &amp; quoted — awaiting landowner payment</p>
+              <header class="desk-tools"><h2>Paid receipts <span id="pay-kpi-count"></span></h2><strong id="pay-kpi-total"></strong></header>
               <div id="payment-queue-list"></div>
             </div>
-            <div class="white-card" id="payment-detail-panel"></div>
+            <div class="desk-detail" id="payment-detail-panel"></div>
           </div>
         </div>
 
@@ -368,11 +244,11 @@
               <button type="button" class="mini-filter-pill" data-inq-filter="Agent App">Agent App</button>
             </div>
           </div>
-          <div class="new-leads-strip" id="inquiries-strip"></div>
+          <p class="buyers-subtitle" id="inquiry-scope"></p><div class="new-leads-strip" id="inquiries-strip"></div>
           <div class="new-lead-detail-grid" id="inquiry-detail-grid"></div>
           <div class="new-lead-actions">
             <button class="btn-olive-pill" type="button" id="assign-buyer-btn">Assign to sales team</button>
-            <button class="btn-outline-pill" type="button" data-goto="dashboard">Cancel</button>
+
           </div>
         </div>
 
@@ -391,51 +267,54 @@
            ===================================================== -->
       <div class="page-view" id="page-campaigns">
         
-        <div class="campaign-kpis">
-          <div class="ckpi-card">
-            <span class="ckpi-top">Live campaigns</span>
-            <strong class="ckpi-val" id="ckpi-live-count"></strong>
-            <small id="ckpi-app-split"></small>
-            <div class="live-gauge" aria-hidden="true"><span></span></div>
-          </div>
-          <div class="ckpi-card">
-            <span class="ckpi-top">Revenue collected</span>
-            <strong class="ckpi-val" id="ckpi-rev"></strong>
+        <div class="summary-context">All campaigns · Both apps <span>Filters apply to the list below</span></div>
+        <div class="desk-overview" aria-label="Campaign summaries">
+          <button type="button" class="desk-tab" data-summary="reports" title="Open reports">
+            <span class="visually-clipped">Open reports</span>
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h17v14H3z M3 6l13-3v3 M20 11h-6v4h6"/></svg>Revenue collected</span>
+            <strong id="ckpi-rev"></strong>
             <small id="ckpi-pct-sub"></small>
-            <div class="billing-gauge" aria-hidden="true"><span id="ckpi-rev-bar"></span></div>
-          </div>
-          <div class="ckpi-card">
-            <span class="ckpi-top">Expiring soon</span>
-            <strong class="ckpi-val" id="ckpi-expiring"></strong>
-            <small>Next 7 days</small>
-            <button type="button" id="expiring-filter" aria-label="Show expiring campaigns">↗</button>
-          </div>
+          </button>
+          <button type="button" class="desk-tab" data-summary="active" title="Show active campaigns">
+            <span class="visually-clipped">Show active campaigns</span>
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11l14-6v14L3 13z M6 15l2 5h3l-2-5 M21 10v4"/></svg>Active campaigns</span>
+            <strong id="ckpi-live-count"></strong>
+            <small id="ckpi-app-split"></small>
+          </button>
+          <button type="button" class="desk-tab" data-summary="expiry" title="Filter active campaigns ending within two days">
+            <span class="visually-clipped">Filter active campaigns ending within two days</span>
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v15H4z M4 10h16 M8 3v4m8-4v4 M9 14h6 M12 14v3"/></svg>Ending in 2 days or less</span>
+            <strong id="ckpi-expiring"></strong>
+            <small id="ckpi-expiry-note"></small>
+          </button>
+          <button type="button" class="desk-tab" data-summary="all" title="Show all campaigns sorted by views, highest first">
+            <span class="visually-clipped">Show all campaigns sorted by views, highest first</span>
+            <span class="desk-label"><svg class="desk-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16 M6 15v-4m6 4V5m6 10V8"/></svg>In-app views</span>
+            <strong id="ckpi-views"></strong>
+            <small id="ckpi-taps"></small>
+          </button>
         </div>
-
-            <div class="campaigns-layout">
-          <div class="campaigns-left">
-            <div class="camp-toolbar">
-              <div class="mini-filter-row" id="camp-status-filters">
-                <button type="button" class="mini-filter-pill active" data-cstatus="all">All statuses</button>
-                <button type="button" class="mini-filter-pill" data-cstatus="Live">Live</button>
-                <button type="button" class="mini-filter-pill" data-cstatus="Paused">Paused</button>
-                <button type="button" class="mini-filter-pill" data-cstatus="Scheduled">Scheduled</button>
-                <button type="button" class="mini-filter-pill" data-cstatus="Expiring Soon">Expiring Soon</button>
-                <button type="button" class="mini-filter-pill" data-cstatus="Draft">Draft</button>
-                <button type="button" class="mini-filter-pill" data-cstatus="inactive">Inactive</button>
+        <div class="campaigns-layout">
+          <section class="desk-sheet">
+            <header class="desk-tools">
+              <h2>Campaigns <span id="inventory-total"></span></h2>
+              <div class="desk-filters">
+                <input type="search" id="camp-search-input" placeholder="Search campaigns" aria-label="Search campaigns or land ID">
+                <select id="camp-status-select" aria-label="Campaign status">
+                  <option value="all">All statuses</option><option value="Live">Active</option><option>Expiring Soon</option><option>Paused</option><option>Scheduled</option><option>Draft</option><option>Ended</option><option value="inactive">All inactive</option>
+                </select>
               </div>
-              <input type="search" class="camp-search-input" id="camp-search-input" placeholder="Search campaigns, land ID..." aria-label="Search campaigns" />
-            </div>
-
+            </header>
+            <div class="inventory-context"><span id="inventory-scope" role="status"></span><button class="link-btn" type="button" id="export-inventory">Export list ↓</button></div>
+            <label class="mobile-sort">Sort by <select id="inventory-sort"></select></label>
             <div class="inventory-head">
-              <button data-sort="name">Campaign</button><button data-sort="fee">Fee</button>
+              <button data-sort="name">Property</button><button data-sort="fee">Fee</button>
               <button data-sort="viewsNum">Views</button><button data-sort="inquiries">Inquiries</button>
               <button data-sort="status">Status</button>
             </div>
             <div class="campaign-cards-list" id="campaign-cards-list"></div>
-          </div>
-
-          <aside class="camp-detail-panel" id="camp-detail-panel"></aside>
+          </section>
+          <aside class="desk-detail" id="camp-detail-panel"></aside>
         </div>
       </div><!-- /#page-campaigns -->
 
@@ -452,7 +331,7 @@
             <div>
               <span class="template-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="AnalyticsUpIcon" aria-hidden="true"><path d="M12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M13 9H16C16.4714 9 16.7071 9 16.8536 9.14645C17 9.29289 17 9.5286 17 10V13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M16 10L13 13C12.7274 13.2726 12.5911 13.4089 12.444 13.4818C12.1642 13.6204 11.8358 13.6204 11.556 13.4818C11.4089 13.4089 11.2726 13.2726 11 13C10.7274 12.7274 10.5911 12.5911 10.444 12.5182C10.1642 12.3796 9.83576 12.3796 9.55598 12.5182C9.40894 12.5911 9.27262 12.7274 9 13L7 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></span>
               <h3>Revenue &amp; invoices</h3>
-              <p>Total fees charged to landowners, GST collected, pending dues, and refunds.</p>
+              <p>Total fees charged to landowners, GST collected, extensions, and refunds.</p>
             </div>
             <button class="template-dl" type="button" data-template-dl="promotion-revenue-invoices.csv">Download CSV</button>
           </div>
@@ -469,21 +348,21 @@
           <div class="template-card">
             <div>
               <span class="template-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Clock01Icon" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path d="M12 8V12L14 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></span>
-              <h3>Expiring campaigns</h3>
-              <p>Paid land promotions ending in the next 7 days and renewal pipeline.</p>
+              <h3>Paid campaigns · Next 7 days</h3>
+              <p>Ending today through day seven, including paused paid placements.</p>
             </div>
             <button class="template-dl" type="button" data-template-dl="expiring-promotions.csv">Download CSV</button>
           </div>
         </div>
 
-        <h2 class="reports-section-title">Export history</h2>
+        <h2 class="reports-section-title">Report configurations</h2><p class="buyers-subtitle">Generate a fresh file from current data. Scheduled delivery is simulated.</p>
         <div class="reports-table-wrap">
           <table class="reports-table">
             <thead>
               <tr>
                 <th>REPORT NAME</th>
                 <th>FORMAT</th>
-                <th>REQUESTED ON</th>
+                <th>SAVED / FREQUENCY</th>
                 <th>STATUS</th>
                 <th>ACTIONS</th>
               </tr>
@@ -551,16 +430,13 @@
             <div class="admin-form-grid">
               <div class="admin-field"><label for="prof-first">First name</label><div class="admin-input-wrap"><input id="prof-first" type="text" value="Yashwant" /></div></div>
               <div class="admin-field"><label for="prof-last">Last name</label><div class="admin-input-wrap"><input id="prof-last" type="text" value="Singh" /></div></div>
-              <div class="admin-field"><label for="prof-dob">Date Of Birth (DD/MM/YYYY)</label><div class="admin-input-wrap"><input id="prof-dob" type="text" placeholder="DD/MM/YYYY" value="03/09/1996" /></div></div>
+              <div class="admin-field"><label for="prof-dob">Date Of Birth</label><div class="admin-input-wrap"><input id="prof-dob" type="date" value="1996-09-03" /></div></div>
               <div class="admin-field"><label for="prof-phone">Phone number</label><div class="admin-input-wrap"><input id="prof-phone" type="text" value="+91 992 325 7593" /></div></div>
               <div class="admin-field"><label for="prof-email">Email</label><div class="admin-input-wrap"><input id="prof-email" type="email" value="yashwant.singh@glc.in" /></div></div>
               <div class="admin-field">
-                <label for="prof-password-masked">Password</label>
+                <label for="prof-password-masked">Password unavailable in demo</label>
                 <div class="admin-input-wrap">
-                  <input id="prof-password-masked" type="password" value="XXXXXXXXXXX" readonly aria-label="Password (use edit button to change)" />
-                  <button type="button" class="admin-pw-edit" id="admin-pw-btn" aria-label="Change password">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="PencilEdit02Icon" aria-hidden="true"><path d="M16.4249 4.60509L17.4149 3.6151C18.2351 2.79497 19.5648 2.79497 20.3849 3.6151C21.205 4.43524 21.205 5.76493 20.3849 6.58507L19.3949 7.57506M16.4249 4.60509L9.76558 11.2644C9.25807 11.772 8.89804 12.4078 8.72397 13.1041L8 16L10.8959 15.276C11.5922 15.102 12.228 14.7419 12.7356 14.2344L19.3949 7.57506M16.4249 4.60509L19.3949 7.57506" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/><path d="M18.9999 13.5C18.9999 16.7875 18.9999 18.4312 18.092 19.5376C17.9258 19.7401 17.7401 19.9258 17.5375 20.092C16.4312 21 14.7874 21 11.4999 21H11C7.22876 21 5.34316 21 4.17159 19.8284C3.00003 18.6569 3 16.7712 3 13V12.5C3 9.21252 3 7.56879 3.90794 6.46244C4.07417 6.2599 4.2599 6.07417 4.46244 5.90794C5.56879 5 7.21252 5 10.5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
-                  </button>
+                  <input id="prof-password-masked" type="password" value="XXXXXXXXXXX" readonly aria-label="Password unavailable in demo" />
                 </div>
               </div>
             </div>
@@ -586,7 +462,7 @@
             </div>
             <div class="logout-row">
               <strong>Session</strong>
-              <button type="button" class="btn-logout" id="admin-logout-btn">Log out</button>
+              <button type="button" class="btn-logout" id="admin-logout-btn">Demo logout · Return to dashboard</button>
             </div>
           </div>
         </div>
@@ -606,16 +482,16 @@
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn-pill-sm outline" id="cd-invoice-btn">Invoice</button>
-            <button type="button" class="btn-pill-sm outline" id="cd-renew-btn">Renew</button>
             <button type="button" class="btn-pill-sm olive" id="cd-edit-btn">Edit</button>
             <button type="button" class="btn-pill-sm olive" id="cd-pause-btn">Pause</button>
             <button type="button" class="btn-pill-sm outline" id="cd-delete-btn">Delete</button>
           </div>
         </div>
 
+        <div id="receipt-list" hidden></div>
         <div class="detail-kpi-row">
           <div class="dkpi-card">
-            <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="RupeeIcon" aria-hidden="true"><path d="M6 3H9C11.7614 3 14 5.23858 14 8C14 10.7614 11.7614 13 9 13H6L15 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path d="M6 3H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path d="M6 8H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></span>Fee charged</div>
+            <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="RupeeIcon" aria-hidden="true"><path d="M6 3H9C11.7614 3 14 5.23858 14 8C14 10.7614 11.7614 13 9 13H6L15 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path d="M6 3H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path d="M6 8H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></span><span id="campaign-fee-label">Fee charged</span></div>
             <div class="dkpi-val" id="cd-fee">₹23,600</div>
             <div class="dkpi-sub" id="cd-pay-note">Paid · INV-2026-0412</div>
           </div>
@@ -627,7 +503,7 @@
           <div class="dkpi-card">
             <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Message01Icon" aria-hidden="true"><path d="M21.9598 12.9919C21.6856 17.2342 18.3536 20.6134 14.1706 20.8915C13.4574 20.9389 12.7285 21.001 12 21.001C10.4054 21.001 8.95127 20.8637 7.44544 20.2902C7.44544 20.2902 5.56108 21.7589 3.69962 21.4587C3.31009 21.3959 3.11532 21.3644 3.00091 21.1343C2.8865 20.9042 3.00788 20.6756 3.25063 20.2185C3.65964 19.4483 3.92248 18.6737 3.80076 17.8306C3.73703 17.3892 3.50433 16.9974 3.27644 16.6136L3.26529 16.5948C2.62637 15.5188 2.12462 14.2975 2.04024 12.9919C1.98659 12.1617 1.98659 11.3019 2.04024 10.4717C2.31441 6.22935 5.64639 2.85011 9.8294 2.57205C11.2536 2.47738 12.7435 2.47719 14.1706 2.57205C18.3536 2.85011 21.6856 6.22935 21.9598 10.4717C22.0134 11.3019 22.0134 12.1617 21.9598 12.9919Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M8.75 14.501H15.25M8.75 9.50098H12.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></span>Buyer inquiries</div>
             <div class="dkpi-val" id="cd-inquiries">42</div>
-            <div class="dkpi-sub">from active placements</div>
+            <div class="dkpi-sub">campaign lifetime</div>
           </div>
           <div class="dkpi-card">
             <div class="dkpi-head"><span class="dkpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Calendar03Icon" aria-hidden="true"><path d="M16 2V6M8 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M3 10H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M12.1258 14H12.0008M12.1258 18H12.0008M7.625 14H7.5M7.625 18H7.5M16.625 14H16.5M12.2508 14C12.2508 14.1381 12.1389 14.25 12.0008 14.25C11.8628 14.25 11.7508 14.1381 11.7508 14C11.7508 13.8619 11.8628 13.75 12.0008 13.75C12.1389 13.75 12.2508 13.8619 12.2508 14ZM12.2508 18C12.2508 18.1381 12.1389 18.25 12.0008 18.25C11.8628 18.25 11.7508 18.1381 11.7508 18C11.7508 17.8619 11.8628 17.75 12.0008 17.75C12.1389 17.75 12.2508 17.8619 12.2508 18ZM7.75 14C7.75 14.1381 7.63807 14.25 7.5 14.25C7.36193 14.25 7.25 14.1381 7.25 14C7.25 13.8619 7.36193 13.75 7.5 13.75C7.63807 13.75 7.75 13.8619 7.75 14ZM7.75 18C7.75 18.1381 7.63807 18.25 7.5 18.25C7.36193 18.25 7.25 18.1381 7.25 18C7.25 17.8619 7.36193 17.75 7.5 17.75C7.63807 17.75 7.75 17.8619 7.75 18ZM16.75 14C16.75 14.1381 16.6381 14.25 16.5 14.25C16.3619 14.25 16.25 14.1381 16.25 14C16.25 13.8619 16.3619 13.75 16.5 13.75C16.6381 13.75 16.75 13.8619 16.75 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></span>Duration</div>
@@ -645,7 +521,7 @@
                 <button type="button" class="trend-pill-btn" data-trend-mode="weekly">Weekly</button>
               </div>
             </div>
-            <div class="trend-bars-row" id="cd-trend-bars"></div>
+            <p id="trend-period" class="buyers-subtitle"></p><div class="trend-bars-row" id="cd-trend-bars"></div>
           </div>
 
           <div class="sources-card">
@@ -664,15 +540,17 @@
             </div>
             <small class="detail-section-label">LINKED PROPERTY</small>
             <div id="cd-creative-name" style="font-size:16px;font-weight:600;margin-top:4px;">Medchal Farm Plot (GLC-LAND-4092)</div>
-            <div class="creative-stats">
+            <div class="creative-stats" style="grid-template-columns:repeat(3,minmax(0,1fr));">
               <div class="cs-box"><small>TAP RATE (CTR)</small><strong id="cd-ctr">4.2%</strong></div>
-              <div class="cs-box"><small>INQUIRY RATE</small><strong id="cd-inq-rate">5.4%</strong></div>
+              <div class="cs-box"><small>INQUIRIES / TAPS</small><strong id="cd-inq-rate">5.4%</strong></div>
+              <div class="cs-box"><small>COST / INQUIRY</small><strong id="cd-cpi">₹562</strong></div>
             </div>
           </div>
 
           <div class="white-card">
-            <h2 style="font-size:20px;font-weight:600;margin-bottom:10px;">Recent inquiries</h2>
-            <div class="ri-row" style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:0.05em;">
+            <h2 style="font-size:20px;font-weight:600;margin-bottom:4px;">Recent inquiries</h2>
+            <p class="buyers-subtitle" id="cd-inq-note" style="margin-bottom:10px;"></p>
+            <div class="ri-row" style="font-size:11.5px;font-weight:700;color:#475569;letter-spacing:0.04em;">
               <span>BUYER</span><span>APP</span><span style="text-align:center;">STATUS</span>
             </div>
             <div id="cd-recent-inquiries"></div>
@@ -716,14 +594,14 @@
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="SmartPhone01Icon" aria-hidden="true"><path d="M13.5 2H10.5C8.14298 2 6.96447 2 6.23223 2.73223C5.5 3.46447 5.5 4.64298 5.5 7V17C5.5 19.357 5.5 20.5355 6.23223 21.2678C6.96447 22 8.14298 22 10.5 22H13.5C15.857 22 17.0355 22 17.7678 21.2678C18.5 20.5355 18.5 19.357 18.5 17V7C18.5 4.64298 18.5 3.46447 17.7678 2.73223C17.0355 2 15.857 2 13.5 2Z" stroke="#3d4a0d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M12.125 19H12M12.25 19C12.25 19.1381 12.1381 19.25 12 19.25C11.8619 19.25 11.75 19.1381 11.75 19C11.75 18.8619 11.8619 18.75 12 18.75C12.1381 18.75 12.25 18.8619 12.25 19Z" stroke="#3d4a0d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
                   <div>
                     <div>GLC User App</div>
-                    <small style="font-weight:400;color:#64748b;font-size:11px;">Reach buyers &amp; investors browsing plots</small>
+                    <small style="font-weight:400;color:#475569;font-size:12px;">Reach buyers &amp; investors browsing plots</small>
                   </div>
                 </button>
                 <button type="button" class="platform-tile selected" data-app-target="Agent App">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="UserGroupIcon" aria-hidden="true"><path d="M18.4995 20.5C18.2663 17.5685 15.8417 15.2477 12.808 15.0521L11.9995 15C11.7107 15.0076 11.4416 15.0178 11.1877 15.0298C8.18075 15.1723 5.7304 17.5974 5.49951 20.5" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M15.2495 9.25C15.2495 11.0449 13.7944 12.5 11.9995 12.5C10.2046 12.5 8.74952 11.0449 8.74952 9.25C8.74952 7.45507 10.2046 6 11.9995 6C13.7944 6 15.2495 7.45507 15.2495 9.25Z" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M5.50249 8.5C5.17908 7.99485 4.99158 7.39432 4.99158 6.75C4.99158 4.95507 6.44665 3.5 8.24157 3.5C8.68752 3.5 9.1125 3.58982 9.49939 3.75235" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M18.4963 8.5C18.8197 7.99485 19.0072 7.39432 19.0072 6.75C19.0072 4.95507 17.5521 3.5 15.7572 3.5C15.3113 3.5 14.8863 3.58982 14.4994 3.75235" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M22.0007 17.9996C21.8208 15.7374 19.9995 13.5 17.9995 13" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M1.99927 17.9996C2.17923 15.7374 4.00049 13.5 6.00049 13" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
                   <div>
                     <div>GLC Agent App</div>
-                    <small style="font-weight:400;color:#64748b;font-size:11px;">Reach agents actively closing land deals</small>
+                    <small style="font-weight:400;color:#475569;font-size:12px;">Reach agents actively closing land deals</small>
                   </div>
                 </button>
               </div>
@@ -760,24 +638,18 @@
             <!-- Promotion Package, Fee (INR) & Landowner Payment Status -->
             <div class="editor-card">
               <h2>Pricing and schedule</h2>
-              <div class="pkg-grid" id="pkg-grid">
-                <button type="button" class="pkg-tile" data-pkg-price="10000" data-pkg-days="7"><strong>Starter</strong><span>₹10,000</span><small>7 days</small></button>
-                <button type="button" class="pkg-tile selected" data-pkg-price="18000" data-pkg-days="14"><strong>Growth</strong><span>₹18,000</span><small>14 days</small></button>
-                <button type="button" class="pkg-tile" data-pkg-price="30000" data-pkg-days="30"><strong>Spotlight</strong><span>₹30,000</span><small>30 days</small></button>
-                <button type="button" class="pkg-tile" data-pkg-price="25000" data-pkg-days="14"><strong>Custom</strong><span>Quote</span><small>Flexible</small></button>
-              </div>
               <div class="editor-grid-3">
                 <div class="efield"><label for="ed-budget">Base Fee (INR ₹)</label><input type="number" id="ed-budget" value="18000" min="0" /></div>
-                <div class="efield"><label for="ed-start">Start Date</label><input type="date" id="ed-start" value="2026-12-23" /></div>
-                <div class="efield"><label for="ed-end">End Date</label><input type="date" id="ed-end" value="2027-01-06" /></div>
+                <div class="efield"><label for="ed-start">Start date · Demo 23 Dec 2026</label><input type="date" id="ed-start" value="2026-12-23" /></div>
+                <div class="efield"><label for="ed-end">End date (inclusive)</label><input type="date" id="ed-end" value="2027-01-06" /></div>
               </div>
-              <div class="field-error hidden" id="ed-date-error">End date must be after start date.</div>
+              <p id="fee-notice" class="buyers-subtitle" aria-live="polite"></p>
+              <div class="field-error hidden" id="ed-date-error" aria-live="polite"></div>
               <div class="editor-grid-2">
                 <div class="efield">
                   <label for="ed-pay-status">Landowner Payment Status</label>
                   <select id="ed-pay-status">
                     <option value="Paid">Paid</option>
-                    <option value="Pending Payment">Pending Payment</option>
                     <option value="Waived (Internal)">Waived (GLC Internal)</option>
                   </select>
                 </div>
@@ -797,10 +669,10 @@
               <div class="efield"><label for="ed-headline">Headline Copy (shown in User &amp; Agent App)</label><input type="text" id="ed-headline" value="Own clear-title farmland in Medchal from ₹5 Lakhs" /></div>
               <img class="editor-creative-thumb" id="ed-creative-thumb" src="./assets/creative-sunset.png" alt="Creative preview" />
               <label class="dropzone" style="cursor:pointer;">
-                <input type="file" id="ed-file-input" accept="image/*" hidden />
+                <input type="file" id="ed-file-input" accept="image/png,image/jpeg,image/webp" class="upload-input" />
                 <span class="dropzone-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Upload01Icon" aria-hidden="true"><path d="M2.99994 17C2.99994 17.93 2.99994 18.395 3.10216 18.7765C3.37956 19.8117 4.18821 20.6204 5.22348 20.8978C5.60498 21 6.06997 21 6.99994 21L16.9999 21C17.9299 21 18.3949 21 18.7764 20.8978C19.8117 20.6204 20.6203 19.8117 20.8977 18.7765C20.9999 18.395 20.9999 17.93 20.9999 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M16.5 7.49993C16.5 7.49993 13.1858 2.99997 12 2.99996C10.8141 2.99995 7.50002 7.49996 7.50002 7.49996M12 3.99996V16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></span>
                 <strong style="font-size:14px;" id="ed-upload-label">Upload Banner or Listing Photo</strong>
-                <small style="font-size:11px;color:#64748b;">Recommended: 1080×540 (Banner) or 1080×1080 (Feed Card), JPG/PNG</small>
+                <small style="font-size:12px;color:#475569;">JPG, PNG or WebP · Up to 1.5 MB · Banner 1080×540 · Listing 1080×720 · Feed 1080×1080</small>
               </label>
             </div>
           </div>
@@ -837,14 +709,14 @@
             <h1>Campaign preview</h1>
           </div>
           <div class="preview-app-toggle" role="tablist" aria-label="Preview target app">
-            <button type="button" role="tab" aria-selected="true" class="active" data-pv-mode="both">Side by Side</button>
+            <button type="button" role="tab" aria-selected="true" class="active" data-pv-mode="both">All selected apps</button>
             <button type="button" role="tab" aria-selected="false" data-pv-mode="user">User App</button>
             <button type="button" role="tab" aria-selected="false" data-pv-mode="agent">Agent App</button>
           </div>
         </div>
 
         <div class="preview-stage">
-          <div class="preview-stage-head">Placement preview</div>
+          <div class="preview-stage-head">Placement preview · Sample actions</div>
           <div class="phone-stage" id="phone-stage"></div>
         </div>
 
@@ -865,6 +737,7 @@
 
           <div class="white-card">
             <span class="detail-section-label">FEE &amp; PAYMENT (INR)</span>
+            <p id="pv-settlement" class="buyers-subtitle"></p>
             <div class="preview-budget-box" style="margin-top:12px;"><small>TOTAL FEE (INCL. 18% GST)</small><strong id="pv-budget">₹21,240</strong></div>
             <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
               <span class="buyers-subtitle">Status</span>
@@ -923,24 +796,10 @@
     </form>
   </div>
 
-  <!-- Renew Campaign Modal -->
-  <div class="modal-backdrop hidden" id="renew-modal" role="dialog" aria-modal="true" aria-labelledby="renew-modal-title">
-    <form class="modal-card" id="renew-form">
-      <h3 id="renew-modal-title">Renew Promotion</h3>
-      <p class="buyers-subtitle" id="renew-subtitle">Extend campaign run on GLC User App &amp; Agent App.</p>
-      <label>Extension Duration
-        <select name="days" id="renew-days">
-          <option value="7">7 Days — ₹10,000 + GST</option>
-          <option value="14" selected>14 Days — ₹18,000 + GST</option>
-          <option value="30">30 Days — ₹30,000 + GST</option>
-        </select>
-      </label>
-      <div class="modal-actions">
-        <button type="button" class="btn-outline-pill" style="height:40px;" id="renew-cancel">Cancel</button>
-        <button type="submit" class="btn-olive-pill" style="width:auto;height:40px;padding:0 22px;">Send Renewal Quote</button>
-      </div>
-    </form>
-  </div>
+  <dialog id="advertiser" aria-labelledby="ad-title">
+    <div class="ad-top"><span>Advertiser · Demo</span><button id="ad-close" aria-label="Close advertiser demo">×</button></div>
+    <div id="ad-screen"></div>
+  </dialog>
 
   <!-- Invoice Preview Modal -->
   <div class="modal-backdrop hidden" id="invoice-modal" role="dialog" aria-modal="true" aria-labelledby="inv-title">
@@ -970,21 +829,6 @@
         <button type="button" class="btn-danger-outline" style="padding:0 22px;" id="delete-confirm">Delete Permanently</button>
       </div>
     </div>
-  </div>
-
-  <!-- Password Change Modal -->
-  <div class="modal-backdrop hidden" id="pw-modal" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title">
-    <form class="modal-card" id="pw-form">
-      <h3 id="pw-modal-title">Change Password</h3>
-      <label>Current Password <input type="password" id="pw-cur" required minlength="6" /></label>
-      <label>New Password <input type="password" id="pw-new" required minlength="8" /></label>
-      <label>Confirm New Password <input type="password" id="pw-confirm" required minlength="8" /></label>
-      <div class="field-error hidden" id="pw-error" role="alert"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn-outline-pill" style="height:40px;" id="pw-cancel">Cancel</button>
-        <button type="submit" class="btn-olive-pill" style="width:auto;height:40px;padding:0 22px;">Update Password</button>
-      </div>
-    </form>
   </div>
 
   <!-- Logout Confirmation Modal -->
@@ -1027,6 +871,7 @@
   <div class="modal-backdrop hidden" id="billing-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="billing-confirm-title">
     <form class="modal-card" id="billing-confirm-form">
       <h3 id="billing-confirm-title">Confirm Payment Receipt</h3>
+      <strong id="billing-invoice"></strong>
       <p class="buyers-subtitle" id="billing-confirm-summary"></p>
       <label for="billing-ref-input">Transaction / UTR Reference (optional)
         <input type="text" id="billing-ref-input" placeholder="e.g., UPI-4358921094" />
@@ -1060,13 +905,23 @@
     <button type="button" class="btn-outline-pill" style="height:30px;padding:0 12px;font-size:12px;" id="persist-retry-btn">Retry Save</button>
   </div>
 
+  <dialog id="profile-exit" aria-labelledby="profile-exit-heading">
+    <form method="dialog">
+      <h3 id="profile-exit-heading">Save profile changes?</h3>
+      <p>Save your changes before leaving or discard this edit.</p>
+      <button value="save" class="btn-olive-pill">Save and leave</button>
+      <button value="discard" class="btn-outline-pill">Discard changes</button>
+      <button value="stay" class="link-btn">Keep editing</button>
+    </form>
+  </dialog>
   <!-- Toast -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./node_modules/gsap/dist/gsap.min.js"></script>
-  <script src="./app.js"></script>
-  <script src="./pages.js"></script>
-  <script src="./flows.js"></script>
-  <script src="./ron-motion.js"></script>
+  <script src="./app.js?v=20261229v"></script>
+  <script src="./pages.js?v=20261229z"></script>
+  <script src="./flows.js?v=20261229z"></script>
+  <script src="./advertiser.js?v=20261229x"></script>
+  <script src="./ron-motion.js?v=20261229v"></script>
 </body>
 </html>
