@@ -46,6 +46,7 @@ let lastFocusedEl = null;
 function openModal(id) {
   lastFocusedEl = document.activeElement;
   const el = document.getElementById(id);
+  el.querySelector(".save-error")?.remove();
   el.classList.remove("hidden");
   const focusable = Array.from(el.querySelectorAll("button, input, textarea, select, [tabindex='0']")).find(node=>!node.disabled && node.getClientRects().length);
   if (focusable) focusable.focus();
@@ -78,7 +79,12 @@ function closeAllOverlays() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { closeAllOverlays(); return; }
+  if (e.key === "Escape") {
+    const inNotifications=document.getElementById("notif-popover").contains(document.activeElement);
+    closeAllOverlays();
+    if (inNotifications) document.getElementById("notif-btn").focus();
+    return;
+  }
   if (e.key === "Tab") {
     const open = ["confirm-overlay", "reject-modal", "invoice-modal", "delete-modal", "logout-modal", "changes-modal", "billing-confirm-modal", "dirty-exit-modal"]
       .map((id) => document.getElementById(id)).find((el) => el && !el.classList.contains("hidden"));
@@ -116,6 +122,7 @@ const STANDALONE_TITLES = {
 
 const _baseSwitch = window.switchPage;
 window.switchPage = function (page, opts = {}) {
+  if (page==="campaign-editor" && opts.campaign?.status==="Ended") return;
   if (pageState.currentPage==="profile" && page!=="profile" && flowState.profileDirty) {
     return guardProfileExit(()=>window.switchPage(page,opts));
   }
@@ -163,6 +170,7 @@ window.switchPage = function (page, opts = {}) {
 };
 
 window.prefillAndOpenEditor = function (req) {
+  if (req.status==="Changes Requested") return;
   const saved = draftForRequest(req);
   if (saved) return window.switchPage("campaign-editor",{mode:"edit",campaign:saved,returnTo:"requests"});
   flowState.sourceRequestId = req.id;
@@ -193,8 +201,9 @@ window.openReportWizardForEdit = function (idx, rep) {
     flowState.wizardFormat = "HTML";
     flowState.wizardEmail = adminProfile.email;
     flowState.wizardMetrics = new Set(["Total Revenue (INR)", "User App Views"]);
-    flowState.wizardStart = "2026-12-01";
-    flowState.wizardEnd = "2026-12-31";
+    flowState.wizardStart = TODAY_ISO.slice(0,7)+"-01";
+    const [year,month]=TODAY_ISO.split("-").map(Number);
+    flowState.wizardEnd = new Date(Date.UTC(year,month,0)).toISOString().slice(0,10);
   }
   const endParts = flowState.wizardEnd.split("-").map(Number);
   if (endParts.length === 3 && endParts[0]) {
@@ -210,8 +219,17 @@ window.toggleCampaignPause = function (c) {
     window.showToast(`Cannot pause/resume a ${c.status} campaign.`);
     return;
   }
+  const before = {status:c.status,daysLeft:c.daysLeft,pausedDays:c.pausedDays,pauseStart:c.pauseStart};
   const resuming = c.status === "Paused";
+  if (resuming && CAMPAIGNS.some(other=>other!==c && !approvedOverlap(c,other) && reservesSlot(other) && other.slot===c.slot &&
+      other.apps.some(a=>c.apps.includes(a)) && datesOverlap(c.startDate,c.endDate,other.startDate,other.endDate))) {
+    window.showToast("Another campaign occupies this slot. Resolve the overlap before resuming.");
+    return;
+  }
   if (resuming) {
+    // A resumed day counts as active. Only full paused calendar days accrue.
+    if (c.pauseStart) c.pausedDays=(c.pausedDays || 0)+Math.max(0,(Date.parse(TODAY_ISO)-Date.parse(c.pauseStart))/86400000);
+    c.pauseStart=null;
     if (c.startDate > window.TODAY_ISO) {
       c.status = "Scheduled";
       c.daysLeft = `Starts ${c.startDate}`;
@@ -220,14 +238,15 @@ window.toggleCampaignPause = function (c) {
       c.daysLeft = `Active (ends ${c.endDate})`;
     }
   } else {
+    c.pauseStart=TODAY_ISO;
     c.status = "Paused";
     c.daysLeft = `Paused (ends ${c.endDate})`;
   }
-  if (!window.persistState()) return;
+  if (!window.persistState()) {Object.assign(c,before);return;}
   window.syncDynamicCounts();
   const actionLabel = resuming ? "Resumed" : "Paused";
   window.pushNotification({ title: `Campaign ${actionLabel}`, tag: c.landId, body: `"${c.name}" is now ${c.status}.`, nav: "campaigns", ref: c.id });
-  window.showToast(`${c.name} ${resuming ? "resumed" : "paused"} (${c.status})`);
+  window.showToast(`${c.name} ${resuming ? "resumed" : "paused · Prepaid dates continue and the slot stays reserved"}`);
 };
 
 // -------------------- MODALS --------------------
@@ -272,8 +291,8 @@ document.getElementById("changes-form").onsubmit = (e) => {
   const reason = document.getElementById("changes-reason").value;
   const note = document.getElementById("changes-note").value.trim();
   if (!note) return;
+  if (changesCb && changesCb(reason,note)===false) return;
   closeModal("changes-modal");
-  if (changesCb) changesCb(reason, note);
 };
 
 let billingCb = null;
@@ -293,11 +312,11 @@ document.getElementById("billing-confirm-cancel").onclick = () => closeModal("bi
 document.getElementById("billing-confirm-form").onsubmit = (e) => {
   e.preventDefault();
   const ref = document.getElementById("billing-ref-input").value.trim();
-  const by = document.getElementById("billing-by-input").value.trim() || "Admin";
-  const confirm = billingCb;
+  const by = document.getElementById("billing-by-input").value.trim();
+  if (!billingCb || billingCb(ref,by)===false) return;
   billingCb = null;
   closeModal("billing-confirm-modal");
-  if (confirm) confirm(ref, by);
+
 };
 
 let deleteCb = null;
@@ -329,37 +348,53 @@ document.getElementById("reject-cancel").onclick = () => closeModal("reject-moda
 document.getElementById("reject-form").onsubmit = (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
+  if (rejectCb && rejectCb(String(fd.get("reason")), String(fd.get("note")).trim())===false) return;
   closeModal("reject-modal");
-  if (rejectCb) rejectCb(String(fd.get("reason")), String(fd.get("note")).trim());
   e.target.reset();
   window.showToast("Request rejected & recorded in Rejected tab");
 };
 
 let activeInvoice = null;
+function invoiceDetails(inv) {
+  const row=billingRows().find(p=>p.invoice===inv.invoice);
+  if (row) inv={
+    changes:listingChanges(row),invoice:row.invoice,owner:row.owner,property:row.name+" · "+row.landId,
+    pkg:[row.slot,row.apps.join(" + "),row.days && dayCount(row.days)].filter(Boolean).join(" · "),
+    base:row.baseFee,gst:row.fee-row.baseFee,total:row.fee,date:row.date,txnRef:row.txnRef,
+    period:row.period,status:row.refund?.refundStatus || "Paid",refundRef:row.refund?.refundRef
+  };
+  return inv;
+}
 window.openInvoiceModal = function (inv) {
-  activeInvoice = inv;
+  activeInvoice = inv = invoiceDetails(inv);
   document.getElementById("inv-title").textContent = inv.invoice;
   const st = document.getElementById("inv-status");
   st.textContent = inv.status;
   st.className = `pay-status-pill ${inv.status === "Paid" ? "paid" : "internal"}`;
-  const esc = typeof window.htmlText === "function" ? window.htmlText : (v) => String(v ?? "");
-  document.getElementById("inv-table").innerHTML = `
+  document.getElementById("inv-table").innerHTML=invoiceTable(inv);
+  openModal("invoice-modal");
+};
+function invoiceTable(inv) {
+  const esc=window.htmlText;
+  return `
+    <tr><td>Paid on</td><td>${esc(displayDate(inv.date))}</td></tr>
+    ${inv.period?`<tr><td>Run</td><td>${esc(inv.period)}</td></tr>`:""}
+    <tr><td>Reference</td><td>${esc(inv.txnRef==="—"?"Unavailable in demo":inv.txnRef)}</td></tr>
+    ${inv.refundRef?`<tr><td>Refund reference</td><td>${esc(inv.refundRef)}</td></tr>`:""}
     <tr><td>Landowner</td><td style="text-align:right;"><strong>${esc(inv.owner)}</strong></td></tr>
-    <tr><td>Property</td><td style="text-align:right;">${esc(inv.property)}</td></tr>
+    <tr><td>Property</td><td style="text-align:right;">${esc(inv.property)}${inv.changes || ""}</td></tr>
     <tr><td>Package</td><td style="text-align:right;">${esc(inv.pkg)}</td></tr>
     <tr><td>Base Fee</td><td style="text-align:right;">₹${Math.round(inv.base).toLocaleString("en-IN")}</td></tr>
     <tr><td>GST (18%)</td><td style="text-align:right;">₹${Math.round(inv.gst).toLocaleString("en-IN")}</td></tr>
     <tr class="total"><td>Total Amount</td><td style="text-align:right;">₹${Math.round(inv.total).toLocaleString("en-IN")}</td></tr>
   `;
-  openModal("invoice-modal");
-};
+}
 document.getElementById("inv-close").onclick = () => closeModal("invoice-modal");
-document.getElementById("inv-download-btn").onclick = () => {
+document.getElementById("inv-download-btn").onclick = () => downloadReceipt(activeInvoice);
+function downloadReceipt(activeInvoice) {
   if (!activeInvoice) return;
   const esc = typeof window.htmlText === "function" ? window.htmlText : (v) => String(v ?? "");
-  const inr = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
-  const dateRow = activeInvoice.date ? `<tr><td>Date</td><td>${esc(displayDate(activeInvoice.date))}</td></tr>` : "";
-  const html = `<!doctype html><html><head><title>${esc(activeInvoice.invoice)}</title><style>body{font-family:sans-serif;padding:32px}table{width:100%;max-width:520px;border-collapse:collapse}td{padding:10px 8px;border-bottom:1px solid #ddd}td:last-child{text-align:right}</style></head><body><h1>${esc(activeInvoice.invoice)}</h1><p>Green Land Capital · Promotion Invoice</p><table><tr><td>Landowner</td><td>${esc(activeInvoice.owner)}</td></tr><tr><td>Property</td><td>${esc(activeInvoice.property)}</td></tr><tr><td>Package</td><td>${esc(activeInvoice.pkg)}</td></tr>${dateRow}<tr><td>Status</td><td>${esc(activeInvoice.status || "Paid")}</td></tr><tr><td>Base Fee</td><td>${inr(activeInvoice.base)}</td></tr><tr><td>GST (18%)</td><td>${inr(activeInvoice.gst)}</td></tr><tr><td><strong>Total</strong></td><td><strong>${inr(activeInvoice.total)}</strong></td></tr></table></body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(activeInvoice.invoice)}</title><style>body{font-family:sans-serif;padding:32px}td{padding:10px;border-bottom:1px solid #ddd}</style></head><body><h1>${esc(activeInvoice.invoice)}</h1><p>Green Land Capital · ${esc(activeInvoice.status)}</p><table>${invoiceTable(activeInvoice)}</table></body></html>`;
   window.downloadFile(`${activeInvoice.invoice}.html`, html, "text/html;charset=utf-8");
   window.showToast(`Downloaded ${activeInvoice.invoice}`);
 };
@@ -373,7 +408,7 @@ function buildTrendSeries(c,mode) {
   const dates = Array.from({length:14},(_,i)=>shiftIso(end,i-13));
   const sample = [2,1,3,2,3,1,2,1,4,2,5,1,3,2];
   const daily = Array.isArray(c.dailyInquiries)
-    ? dates.map(date=>c.dailyInquiries.filter(d=>d.date===date).reduce((sum,d)=>sum+d.count,0))
+    ? dates.map(date=>c.dailyInquiries.filter(d=>d.date===date && date>=c.startDate).reduce((sum,d)=>sum+d.count,0))
     : sample;
   const sum = values=>values.reduce((a,b)=>a+b,0);
   const values = weekly ? [sum(daily.slice(0,7)),sum(daily.slice(7))] : daily.slice(7);
@@ -388,8 +423,21 @@ function renderCampaignDetail(camp) {
   const c = camp || CAMPAIGNS[0];
   if (!c) { window.switchPage("campaigns"); return; }
   if (typeof window.computeCampaignDaysLeft === "function") c.daysLeft = window.computeCampaignDaysLeft(c);
+  flowState.showSample=false;
   flowState.detailCampaign = c;
   const draft = c.status==="Draft";
+  const shared=campaignHistory().filter(peer=>peer!==c && approvedOverlap(c,peer));
+  const sharing=document.getElementById("cd-overlap");
+  sharing.hidden=!shared.length;
+  sharing.textContent=shared.map(peer=>"Shared placement · "+overlapLabel(peer)+" · "+approvedOverlap(c,peer)).join(" / ");
+  const run=currentRunStats(c);
+  const through=c.startDate && c.endDate?displayDate(c.startDate)+" – "+displayDate(c.endDate):"Dates pending";
+  document.getElementById("run-scope").textContent=(isArchived(c)?"Archived · ":draft?"Draft · ":"Current run · ")+through;
+  const lifetime=document.getElementById("lifetime-stats");
+  lifetime.hidden=draft;
+  const archived=document.getElementById("old-edits");
+  archived.hidden=!c.archivedEdits?.length;
+  archived.innerHTML="<summary>Archived drafts · Read only</summary>"+(c.archivedEdits || []).map(d=>`<p>${htmlText(d.runInvoice || c.invoice)} · ${htmlText(d.headline)}</p>`).join("");
   document.getElementById("cd-title").textContent = c.name + (draft ? " · Draft" : " Analytics");
   document.getElementById("campaign-fee-label").textContent = draft ? "Estimated fee" : c.termInvoice ? "Extension fee" : "Campaign fee";
   const invoiceButton = document.getElementById("cd-invoice-btn");
@@ -398,28 +446,33 @@ function renderCampaignDetail(camp) {
   invoiceButton.hidden = invoiceButton.disabled;
   const receipts = document.getElementById("receipt-list");
   receipts.replaceChildren();
-  const adjustments = paidInvoices.filter(p=>(p.adjustmentFor===c.invoice || p.renewDays) && p.campaignId===c.id);
-  receipts.hidden = draft || !adjustments.length;
+  const adjustments = campaignAdjustments(c);
+  receipts.hidden = invoiceButton.disabled;
+  receipts.open=false;
+  const summary=document.createElement("summary");
+  summary.textContent="Receipts ("+(adjustments.length+1)+")";
+  receipts.append(summary);
+  adjustments.sort((a,b)=>(b.date || "").localeCompare(a.date || ""));
   for (const a of adjustments) {
     const btn = document.createElement("button");
     btn.className = "btn-outline-pill";
-    btn.textContent = (a.renewDays ? "+"+a.renewDays+" days" : "Adjustment")+" · ₹"+a.total.toLocaleString("en-IN")+" ↗";
+    btn.textContent = displayDate(a.start || a.date)+" · "+(a.renewDays ? "+"+a.renewDays+" days" : "Adjustment")+" · ₹"+a.total.toLocaleString("en-IN")+" ↗";
     btn.onclick = () => window.openInvoiceModal({invoice:a.invoice,owner:a.owner,property:a.land,pkg:a.renewDays ? a.renewDays+" day extension" : "Adjustment to "+a.adjustmentFor,base:a.base,gst:a.total-a.base,total:a.total,status:"Paid"});
     receipts.append(btn);
   }
+  const original=c.originalReceipt || campaignReceipt(c);
+  invoiceButton.textContent=displayDate(original.start || original.date)+" · Original invoice · "+money(original.total || 0);
+  receipts.append(invoiceButton);
   document.getElementById("cd-subtitle").textContent = `Landowner: ${c.owner} · Listing: ${c.landId} · ${c.apps.join(" & ")}`;
   document.getElementById("cd-fee").textContent = c.fee ? `₹${c.fee.toLocaleString("en-IN")}` : "Internal";
-  const allRunsTotal = (c.originalReceipt?.total ?? (draft ? 0 : c.fee || 0)) + adjustments.reduce((sum, a) => sum + (a.total || 0), 0);
-  document.getElementById("cd-pay-note").textContent = draft
-    ? "Draft estimate only"
-    : adjustments.length
-      ? `${c.payStatus} · ${c.termInvoice || c.invoice} · All runs: ₹${allRunsTotal.toLocaleString("en-IN")}`
-      : `${c.payStatus} · ${c.termInvoice || c.invoice}`;
-  document.getElementById("detail-targets").textContent = c.apps.join(" + ");
-  document.getElementById("cd-views").textContent = c.viewsNum.toLocaleString("en-IN");
-  document.getElementById("cd-inquiries").textContent = String(c.inquiries);
+  const allRunsTotal = lifetimeSpend(c);
+  document.getElementById("cd-pay-note").textContent=draft?"Draft estimate only":c.payStatus+" · "+(c.termInvoice || c.invoice);
+  lifetime.textContent="Lifetime · "+money(allRunsTotal)+" spent · "+c.viewsNum.toLocaleString("en-IN")+" views · "+c.tapsNum.toLocaleString("en-IN")+" clicks · "+c.inquiries+" leads";
+  document.getElementById("detail-targets").textContent=c.apps.join(" + ");
+  document.getElementById("cd-views").textContent=run?.viewsNum.toLocaleString("en-IN") ?? "—";
+  document.getElementById("cd-inquiries").textContent=run?.inquiries ?? "—";
   document.getElementById("cd-duration").textContent = c.duration;
-  document.getElementById("cd-days-left").textContent = c.daysLeft;
+  document.getElementById("cd-days-left").textContent = c.daysLeft+(c.status==="Paused" ? " · Slot reserved, dates unchanged" : "");
   document.getElementById("cd-edit-btn").hidden = c.status==="Ended";
   document.getElementById("cd-placement-badge").textContent = c.slot.toUpperCase();
   document.getElementById("cd-creative-img").src = c.hero;
@@ -432,10 +485,10 @@ function renderCampaignDetail(camp) {
   document.getElementById("cd-inq-rate").textContent = `${inqRate}%`;
   if (cpiEl) {
     cpiEl.textContent = c.inquiries > 0 && c.fee > 0
-      ? `₹${Math.round(c.fee / c.inquiries).toLocaleString("en-IN")}`
+      ? money(Math.round(allRunsTotal / c.inquiries))
       : c.fee === 0 ? "Internal" : "—";
   }
-  document.getElementById("cd-app-breakdown-sub").textContent = c.inquiries ? `Estimated split across ${c.inquiries} buyer inquiries (sample data)` : "No buyer inquiries recorded yet";
+  document.getElementById("cd-app-breakdown-sub").textContent = c.inquiries ? `Sample lifetime split across ${c.inquiries} buyer inquiries (sample data)` : "No buyer inquiries recorded yet";
   const escCd = typeof window.htmlText === "function" ? window.htmlText : (v) => String(v ?? "");
   document.getElementById("cd-app-breakdown").innerHTML = c.appSplit.map((s) => `<div style="margin-bottom:18px;"><div class="source-row-top"><span>${escCd(s.app)}</span><span>${s.count} (${s.pct}%)</span></div><div class="source-track"><span style="width:${s.pct}%;background:${escCd(s.color)};"></span></div></div>`).join("");
 
@@ -448,7 +501,7 @@ function renderCampaignDetail(camp) {
   }
   const cdInqEl = document.getElementById("cd-recent-inquiries");
   cdInqEl.innerHTML = matched.length
-    ? matched.map((m) => `<div class="ri-row clickable-row" data-cd-inq="${escCd(m.id)}" tabindex="0" role="button"><div class="ri-lead"><span class="ri-avatar" style="background:#e9f4d5;">${escCd(m.initials)}</span><div><strong>${escCd(m.name)}</strong><div class="buyers-subtitle">${escCd(m.email)}</div></div></div><span class="app-pill ${m.app === "User App" ? "user" : "agent"}">${escCd(m.app)}</span><span class="ri-verified">${escCd(m.tier.split(" ")[0])}</span></div>`).join("")
+    ? matched.map((m) => `<div class="ri-row clickable-row" data-cd-inq="${escCd(m.id)}" tabindex="0" role="button"><div class="ri-lead"><span class="ri-avatar" style="background:#e9f4d5;">${escCd(m.initials)}</span><div><strong>${escCd(m.name)}</strong><div class="buyers-subtitle">${escCd(m.email)}</div><small>${escCd(m.runInvoice || (c.invoice==="INTERNAL"?"Internal campaign":c.invoice))}</small></div></div><span class="app-pill ${m.app === "User App" ? "user" : "agent"}">${escCd(m.app)}</span><span class="ri-verified">${escCd(m.tier.split(" ")[0])}</span></div>`).join("")
     : `<div class="empty-state" style="margin-top:12px;">No buyer inquiries logged for this campaign yet.</div>`;
   cdInqEl.querySelectorAll("[data-cd-inq]").forEach((row) => {
     const go = () => {
@@ -474,12 +527,17 @@ function renderCampaignDetail(camp) {
     window.toggleCampaignPause(c);
     renderCampaignDetail(c);
   };
+  const remove=document.getElementById("cd-delete-btn");
+  remove.hidden=isArchived(c);
+  remove.disabled=protectedTerm(c);
+  remove.textContent=protectedTerm(c)?"Protected through "+displayDate(c.endDate):c.status==="Ended"?"Archive":"Delete";
   document.getElementById("cd-delete-btn").onclick = () => {
+    if (protectedTerm(c)) return window.showToast("Prepaid through "+displayDate(c.endDate)+". Deletion is available after expiry.");
     window.openDeleteModal(c.name, () => {
       if (!window.deleteCampaignById(c.id)) return false;
-      window.showToast(`Deleted "${c.name}"`);
+      window.showToast((isArchived(c)?"Archived ":"Deleted ")+c.name);
       window.switchPage("campaigns");
-    });
+    },removalOptions(c));
   };
   document.getElementById("cd-view-all-inq").onclick = () => {
     pageState.inqAppFilter="all";
@@ -492,15 +550,21 @@ function renderTrendBars() {
   const c = flowState.detailCampaign || CAMPAIGNS[0];
   const el = document.getElementById("cd-trend-bars");
   const period = document.getElementById("trend-period");
-  const actual = Array.isArray(c?.dailyInquiries);
+  const actual = c?.dailyInquiries?.some(d=>d.date>=c.startDate && d.date<=c.endDate) || false;
   const mode=flowState.detailTrendMode;
-  if (!c || (!actual && !c.inquiries)) {
+  const sample=document.getElementById("trend-sample");
+  const empty=!actual && !flowState.showSample;
+  el.closest(".trend-chart-card").classList.toggle("no-records",empty);
+  sample.hidden=actual || !c;
+  sample.textContent=flowState.showSample?"Hide sample trend":"Show sample trend";
+  sample.onclick=()=>{flowState.showSample=!flowState.showSample;renderTrendBars();};
+  if (!c || (!actual && !flowState.showSample)) {
     period.textContent="";
     el.style.gridTemplateColumns="1fr";
-    el.innerHTML='<div class="empty-state">No dated inquiries available.</div>';
+    el.innerHTML='<div class="empty-state">No daily inquiry data for this run.</div>';
     return;
   }
-  const data = buildTrendSeries(c,mode);
+  const data = buildTrendSeries(actual?c:{...c,dailyInquiries:null},mode);
   const end = c.endDate && c.endDate<TODAY_ISO ? c.endDate : TODAY_ISO;
   const start = shiftIso(end,mode==="daily"?-6:-13);
   period.textContent=(actual ? "Recorded" : "Illustration only · Campaign has no daily records")+
@@ -508,7 +572,7 @@ function renderTrendBars() {
   if (flowState.detailActiveBar >= data.length) flowState.detailActiveBar = data.length - 1;
   el.style.gridTemplateColumns = `repeat(${data.length}, 1fr)`;
   el.innerHTML = data.map((d, i) => `
-    <div class="tbar-col ${i === flowState.detailActiveBar ? "active" : ""}" data-tbar="${i}" tabindex="0" role="button" aria-label="${d.label}: ${d.val} ${actual ? "" : "sample "}inquiries" aria-describedby="trend-period">
+    <div class="tbar-col ${i === flowState.detailActiveBar ? "active" : ""}" data-tbar="${i}" tabindex="0" role="button" aria-description="${actual ? "Leads" : "Sample leads"}" aria-describedby="trend-period">
       <div class="tbar-tip" aria-hidden="true">${d.val} ${actual?"":"sample "}inquiries</div>
       <div class="tbar" style="height:${d.h}%;">${d.val}</div><span>${d.label}</span>
     </div>`).join("");
@@ -531,16 +595,27 @@ document.querySelectorAll("[data-trend-mode]").forEach((btn) => {
 // -------------------- CREATE / EDIT CAMPAIGN --------------------
 function datesOverlap(s1, e1, s2, e2) { return Boolean(s1 && e1 && s2 && e2 && s1 <= e2 && s2 <= e1); }
 
+// An approval is valid only for a specific pair of runs and their placement.
+function runKey(c) {
+  return JSON.stringify([c.id,c.termInvoice || c.invoice,c.startDate,c.endDate,c.slot,[...c.apps].sort()]);
+}
+function approvedOverlap(a,b) {
+  const matches=(x,y)=>x.overlaps?.find(entry=>entry.run===runKey(x) && entry.peer===runKey(y))?.reason;
+  return matches(a,b) || matches(b,a);
+}
 function findSlotConflict() {
-  const slot = document.getElementById("ed-slot").value;
-  const s = document.getElementById("ed-start").value;
-  const e = document.getElementById("ed-end").value;
-  if (!s || !e || e < s) return { incomplete: true, conflict: null };
-  const conflict = CAMPAIGNS.find((c) => {
-    if (flowState.editCampaign && c.id === flowState.editCampaign.id) return false;
-    return c.slot === slot && ["Live", "Expiring Soon", "Scheduled"].includes(c.status) && c.apps.some((a) => flowState.draft.apps.includes(a)) && datesOverlap(s, e, c.startDate, c.endDate);
-  });
-  return { incomplete: false, conflict };
+  const slot=document.getElementById("ed-slot").value;
+  const startDate=document.getElementById("ed-start").value;
+  const endDate=document.getElementById("ed-end").value;
+  if (!startDate || !endDate || endDate<startDate) return {incomplete:true,conflict:null,conflicts:[]};
+  const record={...flowState.editCampaign,slot,startDate,endDate,apps:flowState.draft.apps};
+  const conflicts=CAMPAIGNS.filter(c=>c.id!==record.id && reservesSlot(c) && c.slot===slot &&
+    c.apps.some(app=>record.apps.includes(app)) && datesOverlap(startDate,endDate,c.startDate,c.endDate) &&
+    !approvedOverlap(c,record));
+  return {incomplete:false,conflict:conflicts[0],conflicts};
+}
+function overlapLabel(c) {
+  return c.name+" · "+displayDate(c.startDate)+" – "+displayDate(c.endDate);
 }
 
 function settledCampaign() {
@@ -557,13 +632,27 @@ function prepaidTermsValid(d) {
   if (d.type!=="Landowner Paid" || d.payStatus!=="Paid" || d.invoice!==terms.invoice ||
       d.baseFee!==terms.baseFee || d.owner!==terms.owner || d.landId!==terms.landId ||
       d.slot!==terms.slot || d.apps.join()!==terms.apps.join()) return false;
+  if (d.needsChoice) return false;
   if (camp) return camp.endDate>=TODAY_ISO && d.startDate===camp.startDate && d.endDate===camp.endDate;
-  return req.payStatus==="Paid" && d.startDate>=TODAY_ISO && d.endDate===shiftIso(d.startDate,req.days-1)
+  return req.status!=="Changes Requested" && req.payStatus==="Paid" && d.startDate>=TODAY_ISO && d.endDate===shiftIso(d.startDate,req.days-1)
     && paidInvoices.some(p=>p.invoice===req.invoice && p.total===req.totalFee);
 }
 
 function validateEditorForm(live=false) {
   const err = document.getElementById("ed-form-error");
+  if (flowState.draft.needsChoice) {
+    const box=document.getElementById("revision-compare");
+    box.hidden=false;
+    box.querySelector("button")?.focus();
+    window.showToast("Confirm the advertiser update first.");
+    return false;
+  }
+  const draft=flowState.draft;
+  const image=document.getElementById("ed-creative-thumb");
+  if (draft.creativeImg?.startsWith("data:") && creativeError(image,document.getElementById("ed-slot").value)) {
+    window.showToast(creativeError(image,document.getElementById("ed-slot").value));
+    return false;
+  }
   const name = document.getElementById("ed-name").value.trim();
   const landId = document.getElementById("ed-land-id").value.trim();
   const owner = document.getElementById("ed-owner").value.trim();
@@ -615,7 +704,9 @@ function validateEditorForm(live=false) {
   err.textContent = errors.map(x=>x.message).join(" ");
   err.classList.toggle("hidden",!errors.length);
   if (!live && errors.length) {
-    errors[0].el.focus();
+    const firstVisible = errors.find(x => x.el && x.el.getClientRects().length);
+    if (firstVisible) firstVisible.el.focus();
+    else { err.setAttribute("tabindex", "-1"); err.focus({ preventScroll: true }); }
     window.showToast(err.textContent);
   }
   return !errors.length;
@@ -640,7 +731,7 @@ function checkSlotConflict() {
     ovReason.classList.add("hidden");
   } else if (conflict) {
     banner.className = "slot-status-banner warn";
-    banner.textContent = `⚠ "${conflict.name}" (${conflict.status}) overlaps ${slot} (${displayDate(conflict.startDate)} → ${displayDate(conflict.endDate)}).`;
+    banner.textContent = slot+" overlaps "+findSlotConflict().conflicts.map(c=>overlapLabel(c)+" ("+c.status+")").join(", ")+". ";
     const next = document.createElement("button");
     next.type = "button";
     next.className = "link-btn";
@@ -660,10 +751,6 @@ function checkSlotConflict() {
     };
     if (settledCampaign()) { ovWrap.classList.remove("hidden"); ovReason.classList.toggle("hidden", !ovCheck.checked); return; }
     banner.append(" ",next);
-    const suggestion = next.cloneNode(true);
-    suggestion.onclick = next.onclick;
-    schedule.append("Placement overlaps ",conflict.name,". ",suggestion);
-    schedule.classList.remove("hidden");
     ovWrap.classList.remove("hidden");
     ovReason.classList.toggle("hidden", !ovCheck.checked);
   } else {
@@ -687,6 +774,10 @@ function updateEditorSummary() {
   const settled = settledCampaign();
   const req = PROMO_REQUESTS.find(r=>r.id===flowState.sourceRequestId);
   const terms = req || settled;
+  document.getElementById("page-campaign-editor").classList.toggle("prepaid-editor",Boolean(terms));
+  const summary=document.getElementById("paid-terms");
+  summary.hidden=!terms;
+  if (terms) summary.textContent=[terms.owner,terms.landId,terms.slot,terms.apps.join(" + "),terms.termInvoice || terms.invoice,money(terms.totalFee ?? terms.fee)+" paid"].join(" · ");
   for (const id of ["ed-type","ed-budget","ed-pay-status","ed-invoice"]) {
     const inp = document.getElementById(id);
     inp.disabled = true;
@@ -710,7 +801,7 @@ function updateEditorSummary() {
   const base = isInternal ? 0 : Math.max(0, Number(budgetEl.value) || 0);
   const gst = isInternal ? 0 : Math.round(base * 0.18);
   const total = isInternal ? 0 : base + gst;
-  document.getElementById("fee-notice").textContent = req ? req.days+" days prepaid · Choose the start date. The end date updates automatically."
+  document.getElementById("fee-notice").textContent = req ? dayCount(req.days)+" prepaid · Choose the start date. The end date updates automatically."
     : settled ? "Prepaid dates are fixed. Only the advertiser can extend after the campaign ends." : "Internal placements have no promotion fee.";
   document.getElementById("ed-sum-apps").textContent = flowState.draft.apps.join(", ") || "None";
   document.getElementById("ed-sum-slot").textContent = document.getElementById("ed-slot").value;
@@ -736,7 +827,7 @@ function renderCampaignEditor(mode, camp, resetDraft = false, returnTo = null, k
         name: camp.name, landId: camp.landId, owner: camp.owner, type: camp.type,
         apps: [...camp.apps], slot: camp.slot, zone: camp.zone, baseFee: camp.baseFee != null ? camp.baseFee : Math.round(camp.fee / 1.18),
         startDate: camp.startDate, endDate: camp.endDate, payStatus: camp.payStatus,
-        invoice: camp.invoice, headline: camp.headline, creativeImg: camp.hero, isCustomImg: camp.hero.startsWith("data:"),
+        revision:camp.revision, invoice: camp.invoice, headline: camp.headline, creativeImg: camp.hero, isCustomImg: camp.hero.startsWith("data:"),
       };
     }
     flowState.editorDirty = false;
@@ -749,6 +840,38 @@ function renderCampaignEditor(mode, camp, resetDraft = false, returnTo = null, k
   }
   document.getElementById("editor-heading").textContent = camp?.savedEdit ? "Resume saved edits" : mode === "edit" ? "Edit campaign" : "New campaign";
   const d = flowState.draft;
+  const source=PROMO_REQUESTS.find(r=>r.id===flowState.sourceRequestId);
+  if (source?.status==="Changes Requested") {
+    window.switchPage("requests",{subtab:"review",reqId:source.id});
+    return;
+  }
+  if (source) document.getElementById("editor-heading").textContent="Review prepaid campaign";
+  document.getElementById("identity-title").textContent=source || settledCampaign() ? "Property" : "Property and landowner";
+  document.getElementById("placement-title").textContent=source || settledCampaign() ? "Target location" : "Apps and placement";
+  const conflictBox=document.getElementById("revision-compare");
+  conflictBox.hidden=true;
+  if (source && !keepDraft) {
+    const revision=source.revision || 0;
+    const zone=source.zone.endsWith(" Zone") ? source.zone : source.zone+" Zone";
+    if (camp && revision>(camp.revision || 0)) {
+      const original={headline:d.headline,creativeImg:d.creativeImg,zone:d.zone};
+      const revised={headline:source.headline,creativeImg:source.creativeImg,zone};
+      Object.assign(d,revised);
+      conflictBox.hidden=false;
+      conflictBox.innerHTML=`<h2>Review the resubmission</h2><p>The advertiser updated this request after the draft was saved. Confirm the latest version to proceed. The earlier draft is shown for reference.</p>
+        ${[revised,original].map((item,i)=>`<button type="button" ${i?"disabled":""}><img alt="" src="${htmlText(item.creativeImg)}"><span><strong>${i?"Saved draft":"Advertiser update"}</strong>${htmlText(item.headline)} · ${htmlText(item.zone)}</span></button>`).join("")}`;
+      d.needsChoice=true;
+      conflictBox.querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>{
+        if (i) return;
+        Object.assign(d,revised);
+        d.needsChoice=false;
+        d.isCustomImg=d.creativeImg.startsWith("data:");
+        flowState.editorDirty=true;
+        renderCampaignEditor(mode,camp,false,returnTo,true);
+      });
+    }
+    d.revision=revision;
+  }
   const terms = settledCampaign() || PROMO_REQUESTS.find(r=>r.id===flowState.sourceRequestId);
   if (terms) {
     Object.assign(d,{owner:terms.owner,landId:terms.landId,slot:terms.slot,apps:[...terms.apps],type:"Landowner Paid",payStatus:"Paid",invoice:terms.invoice,baseFee:terms.baseFee});
@@ -833,16 +956,23 @@ function computeTargetStatusForSave() {
 function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
   const d = flowState.draft;
   const existing = flowState.editCampaign;
+  if (d.needsChoice) return validateEditorForm();
   if (!prepaidTermsValid(d) && (!isPartialDraft || settledCampaign())) {
     window.showToast("Check the prepaid terms and dates before publishing.");
     return false;
   }
   if (isPartialDraft && existing && existing.status !== "Draft") {
     const previous = existing.savedEdit;
-    existing.savedEdit = clone(d);
+    existing.savedEdit = {...clone(d),runInvoice:existing.termInvoice || existing.invoice};
     if (!window.persistState()) { existing.savedEdit = previous; return false; }
     flowState.editorDirty = false;
     return true;
+  }
+  const {conflicts}=findSlotConflict();
+  const reason=document.getElementById("ed-conflict-reason").value.trim();
+  if (!isPartialDraft && conflicts.length && (!reason || !document.getElementById("ed-conflict-override").checked)) {
+    window.showToast("Review the overlapping dates before publishing.",{force:true});
+    return false;
   }
   // Work on copies so failed saves can be retried without mutating the open record.
   const before = { campaigns:CAMPAIGNS, paid:paidInvoices, requests:PROMO_REQUESTS };
@@ -856,13 +986,14 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
   if (!isPartialDraft && flowState.sourceRequestId) paidInvoices = paidInvoices.filter(p=>p.invoice!==invVal);
 
   if (edited) {
+    if (settledCampaign() && !edited.originalReceipt) edited.originalReceipt=campaignReceipt(existing);
     Object.assign(edited, {
       name: d.name || "Untitled Draft", landId: d.landId, owner: d.owner, type: d.type, apps: [...d.apps], slot: d.slot,
       zone: d.zone, baseFee: d.baseFee, fee: total, payStatus: d.payStatus, invoice: invVal,
       startDate: d.startDate, endDate: d.endDate, duration: `${diffDays} ${diffDays===1?"Day":"Days"}`,
       daysLeft: targetStatus === "Paused" ? `Paused (ends ${d.endDate})` : targetStatus === "Scheduled" ? `Starts ${d.startDate}` : `${diffDays} days remaining`,
       headline: d.headline, hero: d.creativeImg, thumb: d.creativeImg, status: targetStatus,
-      appSplit: window.computeAppSplit(d.apps, flowState.editCampaign.inquiries || 0),
+      appSplit: edited.appSplit ?? window.computeAppSplit(d.apps, edited.inquiries || 0),
     });
   } else {
     CAMPAIGNS.unshift({
@@ -876,12 +1007,23 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
     });
   }
   const saved = edited || CAMPAIGNS[0];
+  saved.revision=d.revision || 0;
+  const source=PROMO_REQUESTS.find(req=>req.id===flowState.sourceRequestId);
+  if (source) {
+    saved.checkoutLandId=source.checkoutLandId || source.landId;
+    saved.amendments=(source.amendments || []).map(a=>isPartialDraft?a:{...a,reviewer:adminProfile.first+" "+adminProfile.last});
+  }
+  if (!isPartialDraft) {
+    const run=runKey(saved);
+    saved.overlaps=[...(saved.overlaps || []).filter(a=>a.run===run),
+      ...conflicts.map(peer=>({run,peer:runKey(peer),reason}))];
+  }
   const receipt = before.paid.find(p=>p.invoice===invVal);
   if (receipt && !isPartialDraft) {
     saved.confirmedBy = receipt.confirmedBy;
     saved.txnRef = receipt.txnRef;
     saved.paidDays = diffDays;
-    saved.originalReceipt = {...receipt,land:receipt.land || saved.name,days:diffDays};
+    saved.originalReceipt = {...receipt,land:receipt.land || saved.name,days:diffDays,estimated:false,start:d.startDate,end:d.endDate};
   }
   saved.billingDate = receipt?.date || (existing && existing.status!=="Draft" && existing.payStatus===d.payStatus ? existing.billingDate || existing.startDate : TODAY_ISO);
   if (isPartialDraft) saved.sourceRequestId = flowState.sourceRequestId;
@@ -895,7 +1037,7 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
     CAMPAIGNS = before.campaigns;
     paidInvoices = before.paid;
     PROMO_REQUESTS = before.requests;
-    window.showToast("Could not save. Your edits are still here. Free space and retry.");
+
     return false;
   }
   if (!isPartialDraft && flowState.sourceRequestId) {
@@ -907,6 +1049,7 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
     if (flowState.detailCampaign === existing) flowState.detailCampaign = edited;
   }
   flowState.editorDirty = false;
+  pageState.selectedCampaignId=saved.id;
   window.syncDynamicCounts();
   return true;
 }
@@ -924,6 +1067,15 @@ function validateImageFile(file) {
   return true;
 }
 
+function creativeHeight(slot) {
+  return slot==="Home Banner"?540:slot==="Featured Listing"?720:1080;
+}
+function creativeError(image,slot) {
+  const h=creativeHeight(slot);
+  if (image.naturalWidth<1080 || image.naturalHeight<h || Math.abs(image.naturalWidth/image.naturalHeight-1080/h)>0.01)
+    return "Use a 1080 × "+h+" px image or larger with the same proportions for "+slot+" (uploaded: "+image.naturalWidth+" × "+image.naturalHeight+" px).";
+  return "";
+}
 document.getElementById("ed-file-input").addEventListener("change", (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
@@ -937,15 +1089,20 @@ document.getElementById("ed-file-input").addEventListener("change", (e) => {
     try { await image.decode(); } catch { window.showToast("Choose a readable JPG, PNG or WebP."); return; }
     if (draft !== flowState.draft || !document.querySelector("#page-campaign-editor.active") || e.target.files[0]!==file) return;
     flowState.editorDirty = true;
-    const ratio = draft.slot==="Home Banner"?2:draft.slot==="Featured Listing"?1.5:1;
-    const crop = Math.abs(image.width/image.height-ratio)>0.05;
+    const error=creativeError(image,document.getElementById("ed-slot").value);
+    if (error) {
+      e.target.value="";
+      document.getElementById("ed-upload-label").textContent=error;
+      window.showToast(error);
+      return;
+    }
     flowState.draft.creativeImg = reader.result;
     flowState.draft.isCustomImg = true;
     document.getElementById("ed-creative-thumb").src = reader.result;
-    document.getElementById("ed-upload-label").textContent = `${image.width} × ${image.height} · ${file.name}${crop ? " · Check the crop in preview" : ""}`;
+    document.getElementById("ed-upload-label").textContent = `${image.width} × ${image.height} · ${file.name}`;
     document.getElementById("ed-remove-creative").classList.remove("hidden");
     updateEditorSummary();
-    window.showToast(crop ? "Image loaded. Check the crop in preview." : "Image loaded.");
+    window.showToast("Image loaded.");
   };
   reader.readAsDataURL(file);
 });
@@ -1028,10 +1185,14 @@ function renderCampaignPreview() {
   if (flowState.previewMode === "user" && !d.apps.includes("User App")) flowState.previewMode = "both";
   if (flowState.previewMode === "agent" && !d.apps.includes("Agent App")) flowState.previewMode = "both";
   const total = d.type === "GLC Internal" ? 0 : Math.round(d.baseFee * 1.18);
-  document.getElementById("pv-name").textContent = d.name;
+  document.getElementById("pv-name").textContent = d.name+(d.revision?" · Revision "+d.revision:"");
   document.getElementById("pv-land-id").textContent = d.landId;
   document.getElementById("pv-owner").textContent = d.owner;
   document.getElementById("pv-apps").innerHTML = d.apps.map((a) => `<span class="app-pill ${a === "User App" ? "user" : "agent"}">${a}</span>`).join("");
+  const overlap=document.getElementById("pv-overlap");
+  const peers=findSlotConflict().conflicts;
+  overlap.hidden=!peers.length;
+  overlap.textContent=peers.length?"Shared placement with "+peers.map(overlapLabel).join(", ")+" · "+document.getElementById("ed-conflict-reason").value.trim():"";
   document.getElementById("pv-slot").textContent = `${d.slot} · ${d.zone}`;
   document.getElementById("pv-dates").textContent = `${displayDate(d.startDate)} → ${displayDate(d.endDate)}`;
   document.getElementById("pv-budget").textContent = `₹${total.toLocaleString("en-IN")}`;
@@ -1079,18 +1240,20 @@ function publishCampaign() {
     launchBtn.disabled = false;
     return;
   }
-  window.pushNotification({ title: wasEdit ? "Campaign Updated" : "Campaign Published", tag: flowState.draft.landId, body: `"${flowState.draft.name}" saved as ${newStatus}.`, nav: "campaigns" });
+  window.pushNotification({ title: wasEdit ? "Campaign Updated" : "Campaign Published", tag: flowState.draft.landId, body: `"${flowState.draft.name}" saved as ${newStatus}.`, nav: "campaigns",ref:pageState.selectedCampaignId });
   window.openConfirmation({
     title: wasEdit ? "Campaign Updated!" : newStatus === "Live" ? "Published to GLC Apps!" : "Campaign saved",
-    message: `"${flowState.draft.name}" is now ${newStatus} for ${flowState.draft.apps.join(" & ")} (${displayDate(flowState.draft.startDate)} → ${displayDate(flowState.draft.endDate)}).`,
-    onDone: () => window.switchPage("campaigns"),
+    message: `"${flowState.draft.name}"${flowState.draft.revision?" (revision "+flowState.draft.revision+")":""} is now ${newStatus} for ${flowState.draft.apps.join(" & ")} (${displayDate(flowState.draft.startDate)} → ${displayDate(flowState.draft.endDate)}).`,
+    onDone: () => revealCampaign(pageState.selectedCampaignId),
   });
 };
 
 // -------------------- 3-STEP REPORT WIZARD (Full Validation + Preset Dates + Edit Mode) --------------------
 const METRIC_GROUPS = [
-  { title: "Revenue & Billing", items: [{ id: "Total Revenue (INR)", desc: "Promotion fees collected from landowners" }, { id: "GST Collected", desc: "18% tax summary per invoice" }, { id: "Refunds", desc: "Pending and completed refunds for rejected requests" }] },
-  { title: "App Performance", items: [{ id: "User App Views", desc: "Estimated User App views" }, { id: "Agent App Views", desc: "Estimated Agent App views" }, { id: "Buyer Inquiries", desc: "In-app callback & site visit leads" }] },
+  { title: "Revenue & Billing", items: [{ id: "Total Revenue (INR)", desc: "Promotion fees collected from landowners" }, { id: "GST Collected", desc: "Gross GST before refunds · No tax adjustments" }, { id: "Refunds", desc: "Pending and completed refunds for rejected requests" }] },
+  { title: "App Performance", items: [{ id: "User App Views", desc: "Estimated User App views" }, { id: "Agent App Views", desc: "Estimated Agent App views" }, { id: "Buyer Inquiries", desc: "In-app callback & site visit leads" },
+    {id:"Clicks",desc:"Clicks per run"}, {id:"CTR",desc:"Clicks as a percentage of views"},
+    {id:"Click to lead",desc:"Leads as a percentage of clicks"}, {id:"Cost per lead",desc:"Run fee including GST divided by leads so far"}] },
   { title: "Placement Slots", items: [{ id: "Home Banner", desc: "Active on the demo date · Yes or No" }, { id: "Featured Listing", desc: "Active on the demo date · Yes or No" }, { id: "In-App Feed Card", desc: "Active on the demo date · Yes or No" }] },
 ];
 
@@ -1121,6 +1284,7 @@ function setWizardError(msg) {
 function renderReportWizard() {
   setWizardError("");
   const step = flowState.wizardStep;
+  const focusId=document.activeElement.closest(".mini-cal,.mini-filter-row") ? document.activeElement.id : "";
   const focusedOption = document.activeElement.closest("[data-metric],[data-fmt],[data-cal-day],[data-lens]");
   const focusKey = focusedOption?.getAttributeNames().find(name => name.startsWith("data-"));
   document.querySelectorAll("[data-wstep]").forEach((el) => {
@@ -1140,7 +1304,7 @@ function renderReportWizard() {
     const blanks = Array.from({ length: firstDay }, () => "<span></span>").join("");
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
     body.innerHTML = `
-      <h2 style="font-size:26px;font-weight:700;">Reporting period</h2><p class="buyers-subtitle">Demo · ${displayDate(TODAY_ISO)}. Billing uses invoice or payment dates. Sample records without dates use campaign start or the demo date. Performance includes lifetime totals for overlapping campaigns.</p>
+      <h2 style="font-size:26px;font-weight:700;">Reporting period</h2><p class="buyers-subtitle">Demo · ${displayDate(TODAY_ISO)}. ${reportScope}</p>
       <div class="lens-tabs">
         <button class="lens-tab ${flowState.wizardLens === "7d" ? "active" : ""}" data-lens="7d">Last 7 Days</button>
         <button class="lens-tab ${flowState.wizardLens === "30d" ? "active" : ""}" data-lens="30d">Last 30 Days</button>
@@ -1152,8 +1316,8 @@ function renderReportWizard() {
       </div>
       <div class="mini-filter-row" style="margin-top:12px;">
         <span class="buyers-subtitle">Calendar edits:</span>
-        <button type="button" class="mini-filter-pill ${flowState.wizardCalTarget === "start" ? "active" : ""}" id="cal-target-start">Start Date</button>
-        <button type="button" class="mini-filter-pill ${flowState.wizardCalTarget === "end" ? "active" : ""}" id="cal-target-end">End Date</button>
+        <button type="button" class="mini-filter-pill ${flowState.wizardCalTarget === "start" ? "active" : ""}" id="cal-target-start" aria-pressed="${flowState.wizardCalTarget==="start"}">Start Date</button>
+        <button type="button" class="mini-filter-pill ${flowState.wizardCalTarget === "end" ? "active" : ""}" id="cal-target-end" aria-pressed="${flowState.wizardCalTarget==="end"}">End Date</button>
       </div>
       <div class="mini-cal">
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;">
@@ -1166,7 +1330,7 @@ function renderReportWizard() {
           const iso = `${flowState.wizardYear}-${String(flowState.wizardMonthIdx + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
           const inRange = flowState.wizardStart && flowState.wizardEnd && iso >= flowState.wizardStart && iso <= flowState.wizardEnd;
           const isEdge = iso === flowState.wizardStart || iso === flowState.wizardEnd;
-          return `<button type="button" class="cal-day ${isEdge ? "selected" : inRange ? "in-range" : ""}" style="${!isEdge && inRange ? "background:#eef6d6;color:#2f3b07;" : ""}" data-cal-day="${d}">${d}</button>`;
+          return `<button type="button" class="cal-day ${isEdge ? "selected" : inRange ? "in-range" : ""}" style="${!isEdge && inRange ? "background:#eef6d6;color:#2f3b07;" : ""}" data-cal-day="${d}" aria-label="${displayDate(iso)}${isEdge?", selected endpoint":""}" aria-pressed="${Boolean(inRange)}">${d}</button>`;
         }).join("")}</div>
       </div>`;
     document.getElementById("cal-target-start").onclick = () => { flowState.wizardCalTarget = "start"; renderReportWizard(); };
@@ -1208,7 +1372,7 @@ function renderReportWizard() {
       el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
     });
   } else {
-    nextBtn.textContent = flowState.wizardEditIdx != null ? "Save schedule" : "Save report";
+    nextBtn.textContent = flowState.wizardEditIdx != null ? "Save changes" : "Save report";
     const fmts = [
       { id: "HTML", badge: "HTML", title: "Printable HTML Report (.html)", desc: "Formatted executive report ready for browser Print → Save as PDF." },
       { id: "CSV", badge: "CSV", title: "CSV Data Export (.csv)", desc: "Raw promotion & app performance data for spreadsheets." },
@@ -1217,6 +1381,8 @@ function renderReportWizard() {
     const previewData = typeof window.buildFilteredReportRows === "function"
       ? window.buildFilteredReportRows({ metrics: [...flowState.wizardMetrics], startDate: flowState.wizardStart, endDate: flowState.wizardEnd })
       : { cols: [], rows: [] };
+    const samples=previewData.rows.filter((row,i,rows)=>i===rows.findIndex(r=>r.record===row.record));
+    const missing=previewData.rows.filter(r=>r.record==="Campaign" && r.viewsNum==null).length;
     body.innerHTML = `
       <h2 style="font-size:20px;font-weight:700;">Report setup</h2>
       <div class="efield"><label for="report-name">Report name</label><input id="report-name" maxlength="80" autocomplete="off"></div>
@@ -1225,19 +1391,24 @@ function renderReportWizard() {
       </div>
       <section class="wizard-export-summary">
         <strong>${displayDate(flowState.wizardStart)} – ${displayDate(flowState.wizardEnd)}</strong>
-        <p>${previewData.rows.filter(r=>r.record==="Campaign").length} campaigns · ${previewData.rows.filter(r=>r.record!=="Campaign").length} billing records</p>
-        <p>Billing by transaction date. Performance shows lifetime totals for campaigns overlapping this period.</p>
-        <details><summary>Preview ${previewData.cols.length} columns and first row</summary>
-        <dl>${previewData.cols.map(col=>`<div><dt>${col.key}</dt><dd>${previewData.rows.length ? htmlText(col.fn(previewData.rows[0])) : "—"}</dd></div>`).join("")}</dl></details>
+        <p>${previewData.rows.filter(r=>r.record==="Campaign").length} campaign runs · ${previewData.rows.filter(r=>r.record!=="Campaign").length} billing records</p>
+        <p>${reportScope}</p>
+        ${flowState.wizardMetrics.has("GST Collected")?`<p>${gstScope}</p>`:""}
+        ${missing?`<p>${missing} ${missing===1?"run":"runs"} with unavailable performance</p>`:""}
+        ${samples.length?`<details><summary>Preview each record type · ${previewData.cols.length} columns</summary>
+          ${samples.map(row=>`<h3>${htmlText(row.record)}</h3><dl>${previewData.cols.map(col=>`<div><dt>${htmlText(col.key)}</dt><dd>${htmlText(col.fn(row))}</dd></div>`).join("")}</dl>`).join("")}
+        </details>`:"<p>No records match these dates.</p>"}
       </section>
       <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:14px;padding:16px 20px;margin-top:20px;gap:12px;flex-wrap:wrap;">
-        <div><small style="display:block;font-size:12px;color:#334155;">Deliver to <span class="demo-pill-tag">Demo config only</span></small>${flowState.editingEmail ? `<input type="email" class="inline-email-input" id="wiz-email-input" aria-label="Delivery email address" value="${htmlText(flowState.wizardEmail)}" />` : `<strong>${htmlText(flowState.wizardEmail)}</strong>`}</div>
+        <div><small style="display:block;font-size:12px;color:#334155;">Demo recipient <span class="demo-pill-tag">Demo config only</span></small>${flowState.editingEmail ? `<input type="email" class="inline-email-input" id="wiz-email-input" aria-label="Delivery email address" value="${htmlText(flowState.wizardEmail)}" />` : `<strong>${htmlText(flowState.wizardEmail)}</strong>`}</div>
         <button type="button" class="btn-outline-pill" style="height:36px;padding:0 16px;font-size:12px;" id="wiz-edit-email">${flowState.editingEmail ? "Save" : "Edit"}</button>
       </div>`;
     const name = document.getElementById("report-name");
     name.placeholder = "Optional · Auto-name by metrics";
     name.value = flowState.wizardName || "";
     name.oninput = () => {flowState.wizardName=name.value;};
+    const recipient=document.getElementById("wiz-email-input");
+    if (recipient) recipient.oninput=()=>{flowState.wizardEmail=recipient.value;};
     const fmtCards = [...body.querySelectorAll("[data-fmt]")];
     fmtCards.forEach((el, i) => {
       el.onclick = () => { flowState.wizardFormat = el.dataset.fmt; renderReportWizard(); };
@@ -1264,6 +1435,9 @@ function renderReportWizard() {
       renderReportWizard();
     };
   }
+  const announce=document.getElementById("calendar-announcement");
+  announce.textContent=step===1 ? [MONTH_NAMES[flowState.wizardMonthIdx],flowState.wizardYear,"Editing "+flowState.wizardCalTarget+" date",flowState.wizardStart,flowState.wizardEnd].join(" · ") : "";
+  if (focusId) document.getElementById(focusId)?.focus({preventScroll:true});
   if (focusKey) {
     const value = CSS.escape(focusedOption.getAttribute(focusKey));
     body.querySelector(`[${focusKey}="${value}"]`)?.focus({ preventScroll: true });
@@ -1332,6 +1506,11 @@ document.getElementById("wizard-next-btn").onclick = () => {
     const label = flowState.wizardName?.trim() || defaultReportName();
     const idx = flowState.wizardEditIdx;
     const prior = reportsList;
+    if (prior.some((item,i)=>i!==idx && item.name.trim().toLowerCase()===label.toLowerCase())) {
+      setWizardError("This report name is already in use. Edit the existing report or choose another name.");
+      document.getElementById("report-name").focus();
+      return;
+    }
     const rep = {
       ...(idx!=null ? prior[idx] : {status:"Saved",statusColor:"#166534",icon:"download"}),
       name:label, format:flowState.wizardFormat, email:flowState.wizardEmail, metrics:[...flowState.wizardMetrics],
@@ -1345,7 +1524,8 @@ document.getElementById("wizard-next-btn").onclick = () => {
       return;
     }
     pageState.searchByPage.reports="";
-    window.showToast(idx!=null?"Demo schedule saved":"Report saved. Generate a file from Reports.");
+    window.showToast(idx!=null?"Changes saved":"Report saved. Generate a file from Reports.");
+    history.replaceState({page:"reports"},"","#reports");
     flowState.wizardStep = 1; flowState.wizardEditIdx = null;
     window.switchPage("reports");
   }
@@ -1362,21 +1542,34 @@ window.renderNotifications = function () {
   document.getElementById("notif-btn").setAttribute("aria-label", `${unreadCount} unread notifications`);
 
   const esc = typeof window.htmlText === "function" ? window.htmlText : (v) => String(v ?? "");
-  listEl.innerHTML = NOTIFICATIONS.map((n, i) => `
-    <div class="notif-pop-item" data-nidx="${i}" tabindex="0">
-      <div class="notif-pop-title-row">
+  listEl.innerHTML = NOTIFICATIONS.map((event, i) => {
+    const n={...event};
+    const day=n.eventDay || (n.date==="Yesterday"?"2026-12-22":n.date==="Today"?"2026-12-23":null);
+    n.date=!day?"Earlier":day===TODAY_ISO?"Today":day===shiftIso(TODAY_ISO,-1)?"Yesterday":displayDate(day);
+    const expiry=n.expiry || (n.ref==="chevella" && n.title==="Campaign Expiring Soon"?"2026-12-24":null);
+    if (expiry) {
+      const camp=CAMPAIGNS.find(c=>c.id===n.ref);
+      const resolved=expiry<TODAY_ISO || camp?.endDate!==expiry;
+      n.title=resolved?"Expiry notice resolved":"Campaign expiring soon";
+      n.body=(camp?.name || "Campaign")+" · "+(resolved?"Original expiry ":"Ends ")+displayDate(expiry);
+    }
+    return `
+    <button type="button" class="notif-pop-item" data-nidx="${i}">
+      <span class="visually-clipped">${n.unread?"Unread":"Read"}, </span>
+      <span class="notif-pop-title-row">
         <span><strong>${esc(n.title)}</strong><span class="notif-pop-date">${esc(n.date)}</span></span>
         ${n.unread ? `<span class="notif-blue-dot"></span>` : ""}
-      </div>
-      <div class="notif-pop-tag">• ${esc(n.tag)}</div>
-      <div class="notif-pop-body"><p>${esc(n.body)}</p><span class="notif-pop-time">${esc(n.time)}</span></div>
-    </div>`).join("");
+      </span>
+      <span class="notif-pop-tag">• ${esc(n.tag)}</span>
+      <span class="notif-pop-body"><span class="notice-copy">${esc(n.body)}</span><span class="notif-pop-time">${esc(n.time)}</span></span>
+    </button>`;}).join("");
 
   listEl.querySelectorAll("[data-nidx]").forEach((item) => {
     const go = () => {
       const n = NOTIFICATIONS[Number(item.dataset.nidx)];
+      const unread=n.unread;
       n.unread = false;
-      window.persistState();
+      if (!window.persistState()) n.unread=unread;
       window.renderNotifications();
       document.getElementById("notif-popover").classList.add("hidden");
       document.getElementById("notif-btn").setAttribute("aria-expanded", "false");
@@ -1384,11 +1577,14 @@ window.renderNotifications = function () {
         const subtab = n.subtab || "review";
         const reqId = subtab === "review" && PROMO_REQUESTS.some(r => r.id === n.ref) ? n.ref : undefined;
         if (subtab === "review" && n.ref && !reqId) window.showToast(`Request ${n.ref} was already processed`);
-        window.switchPage("requests", { subtab, reqId, query: "" });
+        const inquiryId=subtab==="inquiries"?(n.ref || n.tag):undefined;
+        if (inquiryId && !IN_APP_INQUIRIES.some(i=>i.id===inquiryId)) return window.showToast("Inquiry unavailable");
+        window.switchPage("requests", { subtab, reqId,inquiryId, query: "" });
       } else if (n.nav === "campaigns") {
         if (n.ref) {
-          if (CAMPAIGNS.some((c) => c.id === n.ref)) pageState.selectedCampaignId = n.ref;
-          else window.showToast("That campaign is no longer available");
+          if (!historyCampaign(n.ref)) return window.showToast("That campaign is no longer available");
+          revealCampaign(n.ref);
+          return;
         }
         window.switchPage("campaigns");
       } else {
@@ -1396,7 +1592,7 @@ window.renderNotifications = function () {
       }
     };
     item.addEventListener("click", go);
-    item.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+
   });
 };
 
@@ -1407,6 +1603,7 @@ notifBtnEl.addEventListener("click", (e) => {
   const isHidden = notifPopEl.classList.toggle("hidden");
   notifBtnEl.setAttribute("aria-expanded", String(!isHidden));
   if (!isHidden) {
+    window.renderNotifications();
     if (window.shouldAnimate) gsap.fromTo(notifPopEl, { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22 });
     const first = notifPopEl.querySelector("button, [tabindex='0']");
     if (first) first.focus({ preventScroll: true });
@@ -1426,8 +1623,9 @@ document.getElementById("notif-refresh-btn").onclick = (e) => {
 };
 document.getElementById("notif-mark-all-btn").onclick = (e) => {
   e.stopPropagation();
-  NOTIFICATIONS.forEach((n) => { n.unread = false; });
-  window.persistState();
+  const prior=NOTIFICATIONS;
+  NOTIFICATIONS=prior.map(n=>({...n,unread:false}));
+  if (!window.persistState()) { NOTIFICATIONS=prior;return; }
   window.renderNotifications();
   window.showToast("All notifications marked as read");
 };
@@ -1509,7 +1707,7 @@ const profAvatarBtn = document.getElementById("prof-avatar-btn");
 if (profAvatarBtn) profAvatarBtn.onclick = () => document.getElementById("prof-avatar-input").click();
 
 const persistRetryBtn = document.getElementById("persist-retry-btn");
-if (persistRetryBtn) persistRetryBtn.onclick = () => { if (window.persistState()) window.showToast("Saved to browser storage"); };
+if (persistRetryBtn) persistRetryBtn.onclick = () => document.getElementById("persist-error-banner").classList.add("hidden");
 
 document.getElementById("prof-save-btn").onclick = () => {
   const first = document.getElementById("prof-first").value.trim();
@@ -1542,8 +1740,13 @@ document.getElementById("admin-alerts-toggle").onclick = (e) => {
   e.currentTarget.classList.toggle("on");
   adminProfile.alertsOn = e.currentTarget.classList.contains("on");
   e.currentTarget.setAttribute("aria-checked", adminProfile.alertsOn ? "true" : "false");
-  if (!window.persistState()) return;
-  window.showToast(adminProfile.alertsOn ? "Toast pop-up alerts enabled" : "Toast pop-ups muted (in-app feed still logs history)", { force: true });
+  if (!window.persistState()) {
+    adminProfile.alertsOn=!adminProfile.alertsOn;
+    e.currentTarget.classList.toggle("on",adminProfile.alertsOn);
+    e.currentTarget.setAttribute("aria-checked",String(adminProfile.alertsOn));
+    return;
+  }
+  window.showToast(adminProfile.alertsOn ? "Pop-up confirmations on" : "Pop-up confirmations off · Feed history stays available", { force: true });
 };
 
 document.getElementById("admin-logout-btn").onclick = () => openModal("logout-modal");

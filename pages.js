@@ -27,24 +27,34 @@ function displayDate(iso) {
 }
 
 // Distinct pending requests (zero overlap with existing live/paused CAMPAIGNS!)
+// Listing-specific demo artwork for placements without distinct property photos.
+function listingPlaceholder(id,background,ink) {
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+    <rect width="600" height="600" fill="${background}"/>
+    <path d="M-50 320L260 20L680 205M-40 410L280 90L645 255M360 -30L232 92M435 127L515 -10M60 0L260 187M50 644L660 116" stroke="${ink}" opacity=".2" stroke-width="8" fill="none"/>
+    <text x="300" y="305" font-family="sans-serif" text-anchor="middle" font-size="64" font-weight="bold" fill="${ink}">${id}</text>
+  </svg>`;
+  return "data:image/svg+xml,"+encodeURIComponent(svg);
+}
+const shadnagarArt=listingPlaceholder("GLC-4108","#30451f","#e4efab");
 const DEFAULT_PROMO_REQUESTS = [
   {
-    id: "PR-1090", landId: "GLC-LAND-4201", initials: "AN", property: "Keesara Farm Plot", owner: "Arjun Nair",
+    id: "PR-1090", submittedOn:"2026-12-23",submittedTime:"13:30", landId: "GLC-LAND-4201", initials: "AN", property: "Keesara Farm Plot", owner: "Arjun Nair",
     phone: "+91 98765 43210", email: "arjun.n@example.com", apps: ["User App", "Agent App"], slot: "Home Banner",
     pkg: "Both Apps Bundle", days: 14, baseFee: 20000, totalFee: 23600, payStatus: "Paid", invoice: "INV-2026-0421",
     status: "Under Review", zone: "Medchal", headline: "Own clear-title farmland in Keesara from ₹6 Lakhs",
-    creativeImg: "./assets/camp-hero.jpg",
+    creativeImg: "./assets/camp-kyc.jpg",
     timeline: [
       { time: "Today, 1:30 PM", head: "Payment Verified (UPI)", sub: "₹23,600 incl. 18% GST · INV-2026-0421", active: true },
       { time: "Today, 1:12 PM", head: "Checkout Started", sub: "14-day Home Banner on User & Agent App", active: false },
     ],
   },
   {
-    id: "PR-1088", landId: "GLC-LAND-4192", initials: "MR", property: "Ibrahimpatnam Acres", owner: "Mohan Rao",
+    id: "PR-1088", submittedOn:"2026-12-23",submittedTime:"10:15", landId: "GLC-LAND-4192", initials: "MR", property: "Ibrahimpatnam Acres", owner: "Mohan Rao",
     phone: "+91 98490 31029", email: "mohan.r@example.com", apps: ["Agent App"], slot: "In-App Feed Card",
     pkg: "Agent Spotlight", days: 7, baseFee: 10000, totalFee: 11800, payStatus: "Paid", invoice: "INV-2026-0423",
     status: "Under Review", zone: "Shadnagar", headline: "Bulk investor plots — commission tier ready",
-    creativeImg: "./assets/camp-kyc.jpg",
+    creativeImg: listingPlaceholder("GLC-4192","#e1e7cd","#384226"),
     timeline: [
       { time: "Today, 10:15 AM", head: "Payment Verified (Net Banking)", sub: "₹11,800 incl. 18% GST · INV-2026-0423", active: true },
       { time: "Today, 9:48 AM", head: "Checkout Started", sub: "7-day Feed Card on Agent App", active: false },
@@ -89,7 +99,7 @@ const DEFAULT_IN_APP_INQUIRIES = [
 const DEFAULT_CAMPAIGNS = [
   {
     id: "medchal", name: "Medchal Launch", landId: "GLC-LAND-4092", owner: "Ravi Kumar", type: "Landowner Paid",
-    apps: ["User App", "Agent App"], slot: "Home Banner", thumb: "./assets/camp-medchal.jpg", hero: "./assets/camp-hero.jpg",
+    apps: ["User App", "Agent App"], slot: "Home Banner", thumb: "./assets/camp-hero.jpg", hero: "./assets/camp-hero.jpg",
     headline: "Own clear-title farmland in Medchal from ₹5 Lakhs", status: "Live", payStatus: "Paid",
     baseFee: 20000, fee: 23600, invoice: "INV-2026-0412", duration: "14 Days", daysLeft: "6 days remaining",
     startDate: "2026-12-14", endDate: "2026-12-28", zone: "Hyderabad +50km",
@@ -109,7 +119,7 @@ const DEFAULT_CAMPAIGNS = [
   },
   {
     id: "shadnagar", name: "Shadnagar Acres", landId: "GLC-LAND-4108", owner: "GLC Internal", type: "GLC Internal",
-    apps: ["Agent App"], slot: "In-App Feed Card", thumb: "./assets/camp-kyc.jpg", hero: "./assets/camp-kyc.jpg",
+    apps: ["Agent App"], slot: "In-App Feed Card", thumb: shadnagarArt, hero: shadnagarArt,
     headline: "Bulk investor farmland parcels — Agent Priority", status: "Scheduled", payStatus: "Waived (Internal)",
     baseFee: 0, fee: 0, invoice: "INTERNAL", duration: "7 Days", daysLeft: "Starts Dec 24",
     startDate: "2026-12-24", endDate: "2026-12-31", zone: "Shadnagar Zone",
@@ -138,7 +148,7 @@ const DEFAULT_REPORTS = [
 const DEFAULT_NOTIFS = [
   { title: "New Promotion Request", date: "Today", tag: "Request #PR-1090", body: "Arjun Nair requested a 14-day Both Apps promotion for Keesara Farm Plot (GLC-LAND-4201).", time: "1:30PM", unread: true, nav: "requests", ref: "PR-1090" },
   { title: "Payment Confirmed", date: "Today", tag: "Invoice INV-2026-0412", body: "₹23,600 received via UPI for Medchal Launch (User App & Agent App).", time: "11:10AM", unread: true, nav: "campaigns", ref: "medchal" },
-  { title: "Campaign Expiring Soon", date: "Yesterday", tag: "Campaign status", body: "Chevella Orchard (Both Apps · Feed Card) expires in 2 days.", time: "4:45PM", unread: false, nav: "campaigns", ref: "chevella" },
+  { title: "Campaign Expiring Soon", expiry:"2026-12-24", date: "Yesterday", tag: "Campaign status", body: "Chevella Orchard (Both Apps · Feed Card) expires in 2 days.", time: "4:45PM", unread: false, nav: "campaigns", ref: "chevella" },
 ];
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -161,6 +171,17 @@ let PROMO_REQUESTS = clone(DEFAULT_PROMO_REQUESTS);
 let REJECTED_REQUESTS = [];
 let IN_APP_INQUIRIES = clone(DEFAULT_IN_APP_INQUIRIES);
 let CAMPAIGNS = clone(DEFAULT_CAMPAIGNS);
+let archivedCampaigns=[];
+function campaignHistory() { return [...CAMPAIGNS,...archivedCampaigns]; }
+function historyCampaign(id) { return campaignHistory().find(c=>c.id===id); }
+function isArchived(c) { return archivedCampaigns.includes(c); }
+function removalOptions(c) {
+  return c.status==="Ended" ? {
+    title:"Archive "+c.name+"?",
+    message:"This hides the placement from inventory. Reports, leads and receipts stay available. The advertiser can still review results and extend.",
+    confirmLabel:"Archive campaign"
+  } : {};
+}
 let reportsList = clone(DEFAULT_REPORTS);
 let NOTIFICATIONS = clone(DEFAULT_NOTIFS);
 // Track confirmed paid invoices NOT yet represented by a Paid campaign (zero double-counting!)
@@ -178,75 +199,91 @@ window.computeCampaignDaysLeft = function (c) {
     return `Starts ${d.toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`;
   }
   if (daysToEnd < 0) return `Ended ${Math.abs(daysToEnd)}d ago`;
-  if (c.status === "Paused") return `Paused (${daysToEnd} day${daysToEnd === 1 ? "" : "s"} left)`;
-  if (daysToEnd === 0) return "Ends today";
-  return `${daysToEnd} day${daysToEnd === 1 ? "" : "s"} remaining`;
+  const day=1+Math.round((todayMs-startMs)/86400000);
+  const progress=(c.status==="Paused"?"Paused · ":"")+"Day "+day+" of "+(day+daysToEnd);
+  if (daysToEnd===0) return progress+" · Ends today";
+  return progress+" · "+dayCount(daysToEnd)+" after today";
 };
 let adminProfile = { first: "Yashwant", last: "Singh", dob: "03/09/1996", phone: "+91 992 325 7593", email: "yashwant.singh@glc.in", alertsOn: true, avatar: "./assets/avatar.jpg" };
 
+// Compare against the last snapshot this tab actually read. Checkout also serializes
+// read/validate/write across tabs with the Web Locks API.
+let lastSnapshot = null;
+const storageMessage = "Could not save. Check browser storage and try again.";
+function stateChanged() { return localStorage.getItem(STORE_KEY)!==lastSnapshot; }
+function showSaveFailure(message) {
+  const banner = document.getElementById("persist-error-banner");
+  const modal = document.querySelector(".modal-backdrop:not(.hidden) form, dialog[open] #ad-screen");
+  if (modal) {
+    const note = modal.querySelector(".save-error, #ad-error") || document.createElement("p");
+    note.classList.add("save-error");
+    note.setAttribute("role","alert");
+    note.textContent=message;
+    if (!note.isConnected) modal.insertBefore(note,modal.querySelector(".modal-actions"));
+    note.scrollIntoView({block:"nearest"});
+    banner.classList.add("hidden");
+  } else {
+    banner.querySelector("span").textContent=message;
+    banner.classList.remove("hidden");
+  }
+}
 window.persistState = function () {
   const banner = document.getElementById("persist-error-banner");
   try {
+    if (stateChanged()) {
+      showSaveFailure("Another tab saved changes. Reload before continuing.");
+      return false;
+    }
     const payload = JSON.stringify({
       PROMO_REQUESTS, REJECTED_REQUESTS, IN_APP_INQUIRIES,
-      CAMPAIGNS, reportsList, NOTIFICATIONS, paidInvoices, adminProfile, demoDate:TODAY_ISO,
+      CAMPAIGNS, archivedCampaigns, reportsList, NOTIFICATIONS, paidInvoices, adminProfile, demoDate:TODAY_ISO,
     });
     localStorage.setItem(STORE_KEY, payload);
-    const readBack = localStorage.getItem(STORE_KEY);
-    if (!readBack) throw new Error("Readback failed");
+    lastSnapshot=payload;
+    document.querySelectorAll(".save-error").forEach(n=>n.textContent="");
     if (banner) banner.classList.add("hidden");
     return true;
   } catch {
-    if (banner) banner.classList.remove("hidden");
-    if (typeof window.showToast === "function") window.showToast("Storage save failed — changes kept in memory only");
+    showSaveFailure(storageMessage);
     return false;
   }
 };
 
+function protectedTerm(c) {
+  return c.payStatus==="Paid" && c.status!=="Draft" && c.endDate>=TODAY_ISO;
+}
 window.deleteCampaignById = function (campId) {
   const target = CAMPAIGNS.find((c) => c.id === campId);
-  if (!target) return null;
-  const prior = {CAMPAIGNS, paidInvoices, IN_APP_INQUIRIES};
-  paidInvoices = [...paidInvoices];
-  IN_APP_INQUIRIES = IN_APP_INQUIRIES.map(i=>({...i}));
-  // Retain collected payment history independently when deleting a Paid campaign (#09)
-  if (target.status !== "Draft" && target.payStatus === "Paid" && target.fee > 0 && !paidInvoices.some((p) => p.invoice === target.invoice)) {
-    paidInvoices.push({
-      invoice: target.invoice, owner: target.owner, landId:target.landId, date:target.billingDate || target.startDate, days:target.originalReceipt?.days || target.paidDays,
-      total: target.originalReceipt?.total ?? target.fee, base: target.originalReceipt?.base ?? target.baseFee, confirmedBy:target.confirmedBy, txnRef:target.txnRef,
-      apps: [...target.apps],
-      slot: target.slot,
-      retainedFromDeleted: target.name,
-    });
-  }
-  CAMPAIGNS = CAMPAIGNS.filter((c) => c.id !== campId);
-  IN_APP_INQUIRIES.forEach((inq) => {
-    if (inq.campaignId === campId) {
-      inq.campaignId = null;
-      if (!inq.campaign.includes("(deleted)")) inq.campaign = `${inq.campaign} (deleted)`;
-    }
-  });
+  if (!target || protectedTerm(target)) return null;
+  const prior = {CAMPAIGNS, archivedCampaigns, IN_APP_INQUIRIES};
+  const archive=target.status==="Ended";
+  CAMPAIGNS=CAMPAIGNS.filter(c=>c!==target);
+  if (archive) archivedCampaigns=[target,...archivedCampaigns];
+  else IN_APP_INQUIRIES=IN_APP_INQUIRIES.map(i=>i.campaignId===campId
+    ? {...i,campaignId:null,campaign:i.campaign+" (deleted)"} : i);
   if (!window.persistState()) {
-    ({CAMPAIGNS, paidInvoices, IN_APP_INQUIRIES} = prior);
+    ({CAMPAIGNS, archivedCampaigns, IN_APP_INQUIRIES} = prior);
     document.getElementById("persist-error-banner").classList.add("hidden");
     window.showToast("Deletion failed. No records changed.", {force:true});
     return null;
   }
   pageState.selectedCampaignId = CAMPAIGNS[0]?.id ?? null;
   window.syncDynamicCounts();
-  window.pushNotification({ title: "Campaign Deleted", tag: target.landId, body: `Removed "${target.name}". Historical paid revenue preserved.`, nav: "campaigns" });
+  window.pushNotification({ title: archive?"Campaign archived":"Campaign deleted", tag: target.landId, body: target.name,ref:archive?target.id:null, nav: "campaigns" });
   return target;
 };
 
 window.loadPersistedState = function () {
   try {
     const raw = localStorage.getItem(STORE_KEY);
+    lastSnapshot=raw;
     if (!raw) return;
     const s = JSON.parse(raw);
     if (s.demoDate && Number.isFinite(Date.parse(s.demoDate))) setDemoDate(s.demoDate);
     if (Array.isArray(s.PROMO_REQUESTS)) PROMO_REQUESTS = s.PROMO_REQUESTS;
     if (Array.isArray(s.REJECTED_REQUESTS)) REJECTED_REQUESTS = s.REJECTED_REQUESTS;
     if (Array.isArray(s.IN_APP_INQUIRIES)) IN_APP_INQUIRIES = s.IN_APP_INQUIRIES;
+    archivedCampaigns=Array.isArray(s.archivedCampaigns)?s.archivedCampaigns:[];
     if (Array.isArray(s.CAMPAIGNS)) CAMPAIGNS = s.CAMPAIGNS;
     if (Array.isArray(s.reportsList)) reportsList = s.reportsList;
     if (Array.isArray(s.NOTIFICATIONS)) NOTIFICATIONS = s.NOTIFICATIONS;
@@ -261,11 +298,23 @@ window.loadPersistedState = function () {
     (n.ref?.startsWith("PR-") && !PROMO_REQUESTS.some(r=>r.id===n.ref))));
   reportsList.forEach(r=>{if(r.metrics) r.metrics=r.metrics.map(m=>m==="Pending & Refunds"?"Refunds":m);});
   // Backfill any Paid request not yet tracked in CAMPAIGNS or paidInvoices (handles pre-fix localStorage caches)
-  for (const c of CAMPAIGNS) {
+  for (const c of campaignHistory()) {
+    // Older local records held one free-text approval on the newer campaign.
+    // Only migrate the original term, never transfer a reason to an extension.
+    if (c.slotOverride && !c.termInvoice && !c.overlaps && reservesSlot(c)) {
+      c.overlaps=CAMPAIGNS.filter(peer=>peer!==c && !peer.termInvoice && reservesSlot(peer)
+        && peer.slot===c.slot && peer.apps.some(a=>c.apps.includes(a))
+        && datesOverlap(c.startDate,c.endDate,peer.startDate,peer.endDate))
+        .map(peer=>({run:runKey(c),peer:runKey(peer),reason:c.slotOverride}));
+    }
+    if (c.savedEdit && (c.savedEdit.runInvoice || c.invoice)!==(c.termInvoice || c.invoice)) {
+      c.archivedEdits=[...(c.archivedEdits || []),c.savedEdit];
+      delete c.savedEdit;
+    }
     if (c.status==="Draft" && !c.sourceRequestId) c.sourceRequestId = PROMO_REQUESTS.find(r=>r.invoice===c.invoice)?.id;
   }
   const knownPaidInvs = new Set([
-    ...CAMPAIGNS.filter((c) => c.status !== "Draft" && c.payStatus === "Paid").map((c) => c.invoice),
+    ...campaignHistory().filter((c) => c.status !== "Draft" && c.payStatus === "Paid").map((c) => c.invoice),
     ...paidInvoices.map((p) => p.invoice),
     ...REJECTED_REQUESTS.map((r) => r.invoice),
   ]);
@@ -285,7 +334,7 @@ window.loadPersistedState = function () {
 };
 
 window.pushNotification = function ({ title, tag, body, nav = "dashboard", ref = null, subtab = null }) {
-  NOTIFICATIONS.unshift({ title, date: "Just now", tag, body, time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), unread: true, nav, ref, subtab });
+  NOTIFICATIONS.unshift({ title, eventDay:TODAY_ISO, date: "Just now", tag, body, time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), unread: true, nav, ref, subtab });
   NOTIFICATIONS = NOTIFICATIONS.slice(0, 12);
   window.persistState();
   if (typeof window.renderNotifications === "function") window.renderNotifications();
@@ -295,10 +344,15 @@ const pageState = {
   currentPage: "dashboard",
   reqTab: "review",
   requestQueries:{},
+  extensionsOnly:false,
   selectedReq: 0,
   selectedPayment: 0,
   selectedInquiry: 0,
+  selectedInquiryId: null,
   inqAppFilter: "all",
+  inqStatusFilter: "all",
+  inqCampaignFilter: "all",
+  inqPage: 0,
   campaignFilter: "all",
   campaignStatusFilter: "all",
   campaignSearch: "",
@@ -309,14 +363,10 @@ const pageState = {
 const SVG_ICONS = {
   phone: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="CallIcon" aria-hidden="true"><path d="M4.68608 11.8562L8.27241 8.91997C9.09363 8.24762 9.50425 7.91144 9.62686 7.43546C9.74948 6.95947 9.55244 6.46656 9.15837 5.48073L9.08964 5.30881C8.56427 3.99453 8.30159 3.33739 7.73035 3.09241C7.15911 2.84743 6.50239 3.11029 5.18896 3.636L4.23135 4.0193C3.61206 4.26718 3.30241 4.39112 3.12904 4.67831C2.95567 4.96549 2.98711 5.26856 3.05001 5.8747C3.24604 7.76391 3.81427 10.0987 4.68608 11.8562ZM4.68608 11.8562C6.28944 15.0883 8.91961 17.7202 12.1496 19.3246M12.1496 19.3246L15.0839 15.7359C15.7558 14.9141 16.0918 14.5033 16.5674 14.3806C17.0431 14.2579 17.5357 14.455 18.5209 14.8494L18.6927 14.9181C20.0061 15.4438 20.6628 15.7067 20.9076 16.2783C21.1525 16.8499 20.8898 17.5071 20.3644 18.8214L19.9814 19.7796C19.7356 20.3944 19.6127 20.7018 19.3199 20.8753C19.0271 21.0487 18.7278 21.0123 18.1292 20.9393C16.3678 20.7246 13.8433 20.1658 12.1496 19.3246Z" stroke="currentColor" stroke-width="1.8"/></svg>`,
   mail: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Mail01Icon" aria-hidden="true"><path d="M21.5 7.99976L14.0518 11.5596C12.747 12.1468 11.253 12.1468 9.94818 11.5596L2.5 7.99976" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><path d="M9 4H15C18.2998 4 19.9497 4 20.9749 5.02513C22 6.05025 22 7.70017 22 11V13C22 16.2998 22 17.9497 20.9749 18.9749C19.9497 20 18.2998 20 15 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>`,
-  chevRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ArrowRight01Icon" aria-hidden="true"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg>`,
-  chevUp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="ArrowUp01Icon" aria-hidden="true"><path d="M17.9998 15C17.9998 15 13.5809 9.00001 11.9998 9C10.4187 8.99999 5.99985 15 5.99985 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg>`,
-  user: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="UserIcon" aria-hidden="true"><path d="M20 21.0001C19.713 17.269 16.7289 14.3151 12.995 14.0662L12 13.9999C11.6446 14.0096 11.3134 14.0225 11.0008 14.0378C7.3 14.2192 4.28417 17.3057 4 21.0001" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="6.99988" r="4" stroke="#19213d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>`,
   more: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="MoreHorizontalIcon" aria-hidden="true"><path d="M6.00449 12.5V12M18.0045 12.5V12M12.0045 12.5V12M7.00449 12.5C7.00449 11.9477 6.55677 11.5 6.00449 11.5C5.4522 11.5 5.00449 11.9477 5.00449 12.5C5.00449 13.0523 5.4522 13.5 6.00449 13.5C6.55677 13.5 7.00449 13.0523 7.00449 12.5ZM19.0045 12.5C19.0045 11.9477 18.5568 11.5 18.0045 11.5C17.4522 11.5 17.0045 11.9477 17.0045 12.5C17.0045 13.0523 17.4522 13.5 18.0045 13.5C18.5568 13.5 19.0045 13.0523 19.0045 12.5ZM13.0045 12.5C13.0045 11.9477 12.5568 11.5 12.0045 11.5C11.4522 11.5 11.0045 11.9477 11.0045 12.5C11.0045 13.0523 11.4522 13.5 12.0045 13.5C12.5568 13.5 13.0045 13.0523 13.0045 12.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>`,
   download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Download01Icon" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg>`,
   cancel: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="Cancel01Icon" aria-hidden="true"><path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/><path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg>`,
   edit: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="PencilEdit02Icon" aria-hidden="true"><path d="M16.4249 4.60509L17.4149 3.6151C18.2351 2.79497 19.5648 2.79497 20.3849 3.6151C21.205 4.43524 21.205 5.76493 20.3849 6.58507L19.3949 7.57506M16.4249 4.60509L9.76558 11.2644C9.25807 11.772 8.89804 12.4078 8.72397 13.1041L8 16L10.8959 15.276C11.5922 15.102 12.228 14.7419 12.7356 14.2344L19.3949 7.57506M16.4249 4.60509L19.3949 7.57506" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/><path d="M18.9999 13.5C18.9999 16.7875 18.9999 18.4312 18.092 19.5376C17.9258 19.7401 17.7401 19.9258 17.5375 20.092C16.4312 21 14.7874 21 11.4999 21H11C7.22876 21 5.34316 21 4.17159 19.8284C3.00003 18.6569 3 16.7712 3 13V12.5C3 9.21252 3 7.56879 3.90794 6.46244C4.07417 6.2599 4.2599 6.07417 4.46244 5.90794C5.56879 5 7.21252 5 10.5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>`,
-  verified: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-hugeicon="CheckmarkCircle02Icon" aria-hidden="true"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="#7a951c" stroke-width="1.9"/><path d="M8 12.5L10.5 15L16 9" stroke="#7a951c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg>`,
 };
 
 function bindCardKeyboard(container, selector) {
@@ -369,8 +419,40 @@ window.computeAppSplit = function (apps, inquiries) {
 
 // -------------------- SINGLE SOURCE OF TRUTH COUNTS --------------------
 // Keep one row per invoice. Drafts never participate in the ledger.
+function dayCount(n) { return n+" day"+(n===1?"":"s"); }
+function reservesSlot(c) { return ["Live","Expiring Soon","Scheduled","Paused"].includes(c.status); }
+// Each snapshot stores cumulative counters at the end of the run.
+function campaignAdjustments(c) {
+  return paidInvoices.filter(p=>p.campaignId===c.id && (p.adjustmentFor===c.invoice || p.renewDays));
+}
+function lifetimeSpend(c) {
+  if (c.status==="Draft") return 0;
+  return (c.originalReceipt?.total ?? c.fee ?? 0) + campaignAdjustments(c).reduce((sum,p)=>sum+p.total,0);
+}
+function campaignRuns(c) {
+  const previous=c.previousRuns || [];
+  const current={startDate:c.startDate,endDate:c.endDate,invoice:c.termInvoice || c.invoice,
+    fee:c.fee,totals:c,pausedDays:pausedDays(c)};
+  return [...previous,current].map((run,i)=>{
+    const prior=i ? previous[i-1].totals : {};
+    const stats={};
+    for (const key of ["viewsNum","tapsNum","inquiries"]) {
+      const n=run.totals?.[key]-(i ? prior?.[key] : 0);
+      if (!Number.isFinite(n) || n<0) return {...run,stats:null};
+      stats[key]=n;
+    }
+    return {...run,stats};
+  });
+}
+function currentRunStats(c) { return campaignRuns(c).at(-1).stats; }
+function pausedDays(c) {
+  if (c.pauseUnknown || (c.status==="Paused" && !c.pauseStart)) return null;
+  const until=c.endDate<TODAY_ISO ? c.endDate : TODAY_ISO;
+  const open=c.pauseStart ? Math.max(0,1+(Date.parse(until)-Date.parse(c.pauseStart))/86400000) : 0;
+  return (c.pausedDays || 0)+open;
+}
 function campaignReceipt(c) {
-  return {invoice:c.invoice, days:c.paidDays || parseInt(c.duration,10), total:c.fee, base:c.baseFee, confirmedBy:c.confirmedBy, txnRef:c.txnRef,
+  return {invoice:c.invoice, start:c.startDate,end:c.endDate,days:parseInt(c.duration,10) || c.paidDays, total:c.fee, base:c.baseFee, confirmedBy:c.confirmedBy, txnRef:c.txnRef,
     date:c.billingDate || c.startDate, land:c.name, landId:c.landId, owner:c.owner, slot:c.slot, apps:[...c.apps]};
 }
 
@@ -378,10 +460,14 @@ function billingRows() {
   const rows = new Map();
   function add(p, campaign = null) {
     if (!p.invoice || !p.total) return;
-    const linked = campaign || CAMPAIGNS.find(c => c.id === p.campaignId);
-    const req = PROMO_REQUESTS.find(r => r.invoice === p.invoice);
+    const linked = campaign || historyCampaign(p.campaignId);
+    const req = PROMO_REQUESTS.find(r => r.invoice === p.invoice) || REJECTED_REQUESTS.find(r=>r.invoice===p.invoice);
     const apps = p.apps || linked?.apps || req?.apps;
     rows.set(p.invoice, {
+      period:p.start && p.end ? (p.estimated?"Earliest · ":"")+displayDate(p.start)+" – "+displayDate(p.end) : "",
+      refund: REJECTED_REQUESTS.find(r=>r.invoice===p.invoice),
+      currentName:linked?.name || req?.property,currentId:linked?.landId || req?.landId,
+      amendments:linked?.amendments || req?.amendments || [],
       invoice: p.invoice, name: p.land || linked?.name || req?.property || p.retainedFromDeleted || "Invoice",
       owner: p.owner || linked?.owner || req?.owner || "—", landId: p.landId || linked?.landId || req?.landId || "—",
       slot: p.slot || linked?.slot || req?.slot || "Unknown", confirmedBy: p.confirmedBy || "—",
@@ -392,12 +478,16 @@ function billingRows() {
     });
   }
   paidInvoices.forEach(p => add(p));
-  CAMPAIGNS.filter(c => c.status !== "Draft" && c.payStatus === "Paid").forEach(c =>
+  campaignHistory().filter(c => c.status !== "Draft" && c.payStatus === "Paid").forEach(c =>
     add(c.originalReceipt || campaignReceipt(c), c));
   return [...rows.values()];
 }
+function netRows() {
+  return billingRows().filter(row=>row.refund?.refundStatus!=="Refunded");
+}
 
 function refreshCampaignState(c) {
+  if (c.status==="Paused" && !c.pauseStart) c.pauseUnknown=true;
   if (c.status !== "Draft") c.status = campaignState(c);
   if (c.startDate && c.endDate && c.endDate>=c.startDate) {
     const days = (Date.parse(c.endDate)-Date.parse(c.startDate))/86400000 + 1;
@@ -413,15 +503,16 @@ function campaignState(c) {
   return (Date.parse(c.endDate)-Date.parse(TODAY_ISO))/86400000 <= 2 ? "Expiring Soon" : "Live";
 }
 
-window.getCollectedRevenue = () => billingRows().reduce((sum,r) => sum + (r.payStatus === "Paid" ? r.fee : 0), 0);
+window.getCollectedRevenue = () => netRows().reduce((sum,r) => sum + (r.payStatus === "Paid" ? r.fee : 0), 0);
 
 window.resetDemoData = function () {
   setDemoDate("2026-12-23");
-  try { localStorage.removeItem(STORE_KEY); } catch { /* ignore */ }
+  try { localStorage.removeItem(STORE_KEY); lastSnapshot=null; } catch { return showSaveFailure(storageMessage); }
   PROMO_REQUESTS = clone(DEFAULT_PROMO_REQUESTS);
   REJECTED_REQUESTS = [];
   IN_APP_INQUIRIES = clone(DEFAULT_IN_APP_INQUIRIES);
   CAMPAIGNS = clone(DEFAULT_CAMPAIGNS);
+  archivedCampaigns=[];
   reportsList = clone(DEFAULT_REPORTS);
   NOTIFICATIONS = clone(DEFAULT_NOTIFS);
   paidInvoices = seedPaidInvoicesFromRequests(PROMO_REQUESTS);
@@ -431,9 +522,10 @@ window.resetDemoData = function () {
   pageState.selectedReqId = null;
   pageState.selectedPayment = 0;
   pageState.selectedInquiry = 0;
+  pageState.selectedInquiryId = null;
   pageState.selectedCampaignId = "medchal";
   pageState.searchByPage = { dashboard: "", requests: "", reports: "" };
-  Object.assign(pageState,{reqTab:"review",requestQueries:{},campaignSearch:"",campaignFilter:"all",campaignStatusFilter:"all",inqAppFilter:"all",openMenuId:null});
+  Object.assign(pageState,{reqTab:"review",extensionsOnly:false,requestQueries:{},campaignSearch:"",campaignFilter:"all",campaignStatusFilter:"all",inqAppFilter:"all",inqStatusFilter:"all",inqCampaignFilter:"all",inqPage:0,openMenuId:null});
   Object.assign(campaignSort,{key:"",direction:1});
   document.getElementById("camp-search-input").value="";
   statusSelect.value="all";
@@ -460,16 +552,32 @@ window.resetDemoData = function () {
   window.showToast("Demo data reset to defaults");
 };
 
+function searchFeedback(query,count,noun) {
+  const button=document.getElementById("search-result-link");
+  button.hidden=!query;
+  button.textContent=query?count+" matching "+noun+(count===1?"":"s")+" · Go to results ↓":"";
+}
+function jumpToMatches() {
+  const target=document.querySelector(pageState.currentPage==="reports"?".reports-table-wrap":".buyers-card");
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"start"});
+}
+document.getElementById("search-result-link").onclick=jumpToMatches;
+document.getElementById("search-input").addEventListener("keydown",event=>{
+  if(event.key==="Enter" && !event.isComposing && !document.getElementById("search-result-link").hidden) jumpToMatches();
+});
 function renderDashboardPipelineTable() {
   const tbody = document.getElementById("buyers-tbody");
   const countEl = document.getElementById("dash-table-count");
   if (!tbody) return;
   const q = window.getSearchQuery();
   const matched = PROMO_REQUESTS.filter(
-    (r) => !q || r.id.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || r.payStatus.toLowerCase().includes(q) || r.status.toLowerCase().includes(q)
+    (r) => !q || r.id.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || [r.invoice,r.checkoutLandId,...(r.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || r.payStatus.toLowerCase().includes(q) || reviewStatus(r).toLowerCase().includes(q)
   );
   const rows = matched.slice(0, 4);
-  if (countEl) countEl.textContent = `Showing ${rows.length} of ${matched.length} request${matched.length === 1 ? "" : "s"}`;
+  if(pageState.currentPage==="dashboard") searchFeedback(q,matched.length,"request");
+  if (countEl) countEl.textContent = q ? `${matched.length} of ${PROMO_REQUESTS.length} requests match · Showing ${rows.length}` : `Showing ${rows.length} of ${matched.length} request${matched.length === 1 ? "" : "s"}`;
 
   if (!rows.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#334155;padding:20px;">No matching promotion requests found${q ? ` <button type="button" class="link-btn" data-clear-search>Clear search</button>` : ""}</td></tr>`;
@@ -479,12 +587,12 @@ function renderDashboardPipelineTable() {
   }
   tbody.innerHTML = rows.map((r) => `
     <tr class="clickable-row" data-jump-req="${htmlText(r.id)}" tabindex="0">
-      <td><span class="request-property"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.png')}" alt=""><span>${htmlText(r.property)}<small>${htmlText(r.owner)} · ${htmlText(reviewStatus(r))}</small></span></span></td>
+      <td><span class="request-property"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.png')}" alt=""><span>${htmlText(r.property)}<small>${htmlText(r.owner)}</small></span></span></td>
       <td>${htmlText(r.id)}</td>
       <td>${r.apps.length === 2 ? "Both apps" : htmlText(r.apps[0])}</td>
       <td>${htmlText(r.slot)}</td>
       <td>₹${r.totalFee.toLocaleString("en-IN")}</td>
-      <td>${payPillHTML(r.payStatus)}</td>
+      <td><span class="review-stage" data-stage="${reviewStatus(r)}">${reviewStatus(r)}</span></td>
     </tr>`).join("");
   tbody.querySelectorAll("[data-jump-req]").forEach((tr) => {
     const go = () => {
@@ -611,7 +719,7 @@ function appTraffic(c,total=0,app="All Apps") {
 
 window.computeBuyerFunnelStats = function (appMode = "All Apps") {
   let views = 0, taps = 0, inquiries = 0, visits = 0;
-  CAMPAIGNS.forEach((c) => {
+  campaignHistory().forEach((c) => {
     if (appMode === "User App" && !c.apps.includes("User App")) return;
     if (appMode === "Agent App" && !c.apps.includes("Agent App")) return;
     views += appTraffic(c,c.viewsNum,appMode);
@@ -631,7 +739,7 @@ window.computeBuyerFunnelStats = function (appMode = "All Apps") {
 function computeBillingDonutSlices(mode) {
   const colors = ["#b8d327", "#3d4a0d", "#7a951c", "#dce994"];
   const groups = new Map();
-  for (const row of billingRows()) {
+  for (const row of netRows()) {
     let label = row.slot;
     if (mode === "payment") label = row.record;
     if (mode === "app") label = row.apps.length === 2 ? "Both Apps" : row.apps[0] || "Unknown";
@@ -654,7 +762,7 @@ function updateDonutLegendLive() {
   const totalEl = document.getElementById("donut-total-val");
   if (totalEl) totalEl.textContent = `₹${total.toLocaleString("en-IN")}`;
   const lblEl = document.getElementById("donut-range-label");
-  if (lblEl) lblEl.textContent = "Collected";
+  if (lblEl) lblEl.textContent = "Net revenue";
 
   const legend = document.getElementById("donut-legend-list");
   if (legend) {
@@ -662,7 +770,7 @@ function updateDonutLegendLive() {
       <div class="legend-item">
         <span class="legend-dot" style="background: ${it.color};"></span>
         <span class="legend-name">${it.label}</span>
-        <span class="legend-dots"></span>
+        <span class="legend-amount">${money(it.value)}</span>
         <strong class="legend-pct">${it.pct}%</strong>
       </div>`).join("");
   }
@@ -673,64 +781,97 @@ window.syncDynamicCounts = function () {
   // Sync live daysLeft from TODAY_ISO so labels never go stale or off-by-one
   CAMPAIGNS.forEach(refreshCampaignState);
   const invoices = billingRows();
-  const paid = invoices.filter(r=>r.payStatus==="Paid");
+  const paid = invoices.filter(r=>r.refund?.refundStatus!=="Refunded");
   const revCollected = paid.reduce((sum,r)=>sum+r.fee,0);
   const liveCamps = CAMPAIGNS.filter((c) => c.status === "Live" || c.status === "Expiring Soon");
   const liveCount = liveCamps.length;
   const expiringCount = CAMPAIGNS.filter((c) => c.status === "Expiring Soon").length;
   const otherCount = CAMPAIGNS.length - liveCount;
   // Live breakdown counts ONLY live campaigns (#24)
-  const userCount = liveCamps.filter((c) => c.apps.includes("User App")).length;
-  const agentCount = liveCamps.filter((c) => c.apps.includes("Agent App")).length;
-  const totalTaps = CAMPAIGNS.reduce((s, c) => s + (c.tapsNum || 0), 0);
-  const totalInq = CAMPAIGNS.reduce((s, c) => s + (c.inquiries || 0), 0);
+  const both = liveCamps.filter(c=>c.apps.length===2).length;
+  const userOnly = liveCamps.filter(c=>c.apps.length===1 && c.apps[0]==="User App").length;
+  const totalTaps = campaignHistory().reduce((s, c) => s + (c.tapsNum || 0), 0);
+  const totalInq = campaignHistory().reduce((s, c) => s + (c.inquiries || 0), 0);
   const convPct = totalTaps ? ((totalInq / totalTaps) * 100).toFixed(1) : "0.0";
 
   const paidCount = paid.length;
   document.getElementById("dash-kpi-rev").textContent = `₹${revCollected.toLocaleString("en-IN")}`;
-  document.getElementById("dash-kpi-rev-delta").textContent = `${paidCount} paid invoices · GST included`;
+  document.getElementById("dash-kpi-rev-delta").textContent = `Lifetime · ${paidCount} paid`;
   document.getElementById("dash-kpi-active").textContent = String(liveCount);
   const activeNote = document.getElementById("dash-kpi-active-note");
-  if (activeNote) activeNote.textContent = expiringCount > 0 ? `${liveCount - expiringCount} Live · ${expiringCount} Expiring` : `${liveCount} Live`;
+  if (activeNote) activeNote.textContent = "Today · "+(expiringCount > 0 ? `${liveCount - expiringCount} Live · ${expiringCount} Expiring` : `${liveCount} Live`);
   document.getElementById("dash-kpi-conv").textContent = `${convPct}%`;
   const convDelta = document.getElementById("dash-kpi-conv-delta");
-  if (convDelta) convDelta.textContent = `${totalInq} inq. / ${totalTaps.toLocaleString("en-IN")} taps (all campaigns)`;
+  if (convDelta) convDelta.textContent = `Lifetime · ${totalInq} leads / ${totalTaps.toLocaleString("en-IN")} clicks`;
   const extensions = paid.filter(r=>r.record==="Extension");
   document.getElementById("dash-kpi-pending").textContent = money(extensions.reduce((sum,r)=>sum+r.fee,0));
-  document.getElementById("dash-kpi-pending-count").textContent = extensions.length ? extensions.length+" paid · Included in revenue" : "No paid extensions yet";
+  document.getElementById("dash-kpi-pending-count").textContent = "Lifetime · Included in net revenue";
   updateDonutLegendLive();
   if (typeof window.refreshFunnelFromCampaigns === "function") window.refreshFunnelFromCampaigns();
 
   document.getElementById("stage-num-review").textContent = String(PROMO_REQUESTS.length);
-  document.getElementById("stage-num-other").textContent = String(otherCount);
+  const parts=["Scheduled","Paused","Ended","Draft"].map(status=>{
+    const n=CAMPAIGNS.filter(c=>c.status===status).length;
+    return n?n+" "+status.toLowerCase():"";
+  }).filter(Boolean);
+  document.getElementById("dash-inactive").title="View inactive campaigns";
+  document.getElementById("dash-inactive").hidden=!otherCount;
+  document.getElementById("stage-num-other").textContent = parts.join(" · ");
 
   document.getElementById("req-count-review").textContent = String(PROMO_REQUESTS.length);
-  document.getElementById("req-count-payment").textContent = String(paid.length);
+  document.getElementById("req-count-payment").textContent = String(invoices.length);
   document.getElementById("req-count-inquiries").textContent = String(IN_APP_INQUIRIES.length);
   document.getElementById("req-count-rejected").textContent = String(REJECTED_REQUESTS.length);
   document.getElementById("ckpi-live-count").textContent = String(liveCount);
-  document.getElementById("ckpi-app-split").textContent = `User: ${userCount} · Agent: ${agentCount}`;
+  document.getElementById("ckpi-app-split").textContent = `Both ${both} · User only ${userOnly} · Agent only ${liveCount-both-userOnly}`;
   document.getElementById("ckpi-rev").textContent = `₹${revCollected.toLocaleString("en-IN")}`;
-  document.getElementById("ckpi-pct-sub").textContent = `${paid.length} prepaid receipts`;
+  document.getElementById("ckpi-pct-sub").textContent = `${paid.length} paid · Net of refunds`;
   document.getElementById("ckpi-expiring").textContent = String(expiringCount);
   document.getElementById("ckpi-expiry-note").textContent = "Active placements";
-  document.getElementById("ckpi-views").textContent = CAMPAIGNS.reduce((sum,c)=>sum+c.viewsNum,0).toLocaleString("en-IN");
-  document.getElementById("ckpi-taps").textContent = `${totalTaps.toLocaleString("en-IN")} taps · ${totalInq} inquiries`;
+  document.getElementById("ckpi-views").textContent = campaignHistory().reduce((sum,c)=>sum+c.viewsNum,0).toLocaleString("en-IN");
+  document.getElementById("ckpi-taps").textContent = `${totalTaps.toLocaleString("en-IN")} clicks · ${totalInq} leads`;
   const needsChanges = PROMO_REQUESTS.filter(r=>reviewStatus(r)==="Changes Requested").length;
   const refunds = REJECTED_REQUESTS.filter(r=>r.refundStatus==="Refund Pending").length;
   document.getElementById("scope-review").textContent = `${PROMO_REQUESTS.length-needsChanges} in review · ${needsChanges} revision${needsChanges===1?"":"s"}`;
-  document.getElementById("scope-payment").textContent = money(revCollected)+" collected";
+  document.getElementById("scope-payment").textContent = money(revCollected)+" net";
   document.getElementById("scope-inquiries").textContent = `${IN_APP_INQUIRIES.filter(l=>!l.assigned).length} unassigned`;
-  document.getElementById("scope-rejected").textContent = refunds ? `${refunds} refunds pending` : "No pending refunds";
+  document.getElementById("scope-rejected").textContent = refunds ? `${refunds} refund${refunds===1?"":"s"} pending` : "No pending refunds";
 
   renderDashboardPipelineTable();
 };
 
 // -------------------- REQUESTS: REVIEW / PAYMENT / INQUIRIES / REJECTED --------------------
+function restoreMobileSelection() {
+  if (!matchMedia("(max-width:960px)").matches) return;
+  const state=history.state;
+  const id=state?.detail || state?.returnToList;
+  if (!id) return;
+  const element=[...document.querySelectorAll(".page-view.active [data-record],.page-view.active [data-camp-id]")].find(el=>
+    (el.dataset.record || el.dataset.campId)===id && el.getClientRects().length);
+  if (state.detail) element?.click();
+  else if (element) {
+    element.focus({preventScroll:true});
+    window.scrollTo({top:state.listY || 0,behavior:"instant"});
+  }
+}
+const singlePane=matchMedia("(max-width:960px)");
+function syncSelectionButtons() {
+  document.querySelectorAll("[data-current-row]").forEach(button=>{
+    if(singlePane.matches) button.removeAttribute("aria-pressed");
+    else button.setAttribute("aria-pressed",button.dataset.currentRow);
+  });
+}
+singlePane.addEventListener("change",syncSelectionButtons);
 function showSelection(list, detail) {
   if (matchMedia("(max-width: 960px)").matches) {
-    const selected = list.querySelector('[aria-pressed="true"]');
+    const selected = list.querySelector('[data-current-row="true"],[aria-pressed="true"]');
     const top = selected?.getBoundingClientRect().top;
+    const id=selected?.dataset.record || selected?.dataset.campId;
+    if (id && !history.state?.detail && !history.state?.advertiser) {
+      const url=location.hash.split("/item/")[0];
+      history.replaceState({...history.state,returnToList:id,listY:scrollY},"",url);
+      history.pushState({detail:id,page:pageState.currentPage,subtab:pageState.reqTab},"",url+"/item/"+encodeURIComponent(id));
+    }
     list.classList.add("detail-open");
     const back = document.createElement("button");
     back.className = "return-list";
@@ -738,6 +879,7 @@ function showSelection(list, detail) {
     back.onclick = () => {
       list.classList.remove("detail-open");
       back.remove();
+      if (history.state?.detail) history.back();
       selected?.focus({preventScroll:true});
       if (selected) window.scrollBy(0,selected.getBoundingClientRect().top-top);
     };
@@ -753,7 +895,7 @@ function showSelection(list, detail) {
 }
 
 function reviewStatus(req) {
-  if (draftForRequest(req)) return "Draft saved";
+  if (req.status==="Resubmitted") return "Resubmitted";
   return req.status === "Changes Requested" ? req.status : "Under review";
 }
 
@@ -763,6 +905,14 @@ function draftForRequest(req) {
 
 const reviewFilter = document.getElementById("review-filter");
 reviewFilter.onchange = renderRequestsQueue;
+const reviewOrder=document.getElementById("review-order");
+reviewOrder.onchange=renderRequestsQueue;
+function submitted(r) {
+  const initial=DEFAULT_PROMO_REQUESTS.find(item=>item.id===r.id);
+  const date=r.submittedOn || initial?.submittedOn || paidInvoices.find(p=>p.invoice===r.invoice)?.date;
+  const time=r.submittedTime || initial?.submittedTime;
+  return {key:(date || "")+(time || ""),label:date?displayDate(date)+(time?" · "+time+" IST":""):"Date unavailable"};
+}
 
 function propertyPreview(src, title, headline, tag) {
   return `<figure class="desk-photo"><img src="${htmlText(src)}" alt="">
@@ -775,9 +925,10 @@ function renderRequestsQueue() {
   if (!listEl || !detailEl) return;
 
   const q = window.getSearchQuery();
-  const visible = PROMO_REQUESTS.filter(r=>!reviewFilter.value || [r.payStatus,reviewStatus(r)].includes(reviewFilter.value)).filter(
-    (r) => !q || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || r.payStatus.toLowerCase().includes(q) || r.status.toLowerCase().includes(q)
+  const visible = PROMO_REQUESTS.filter(r=>!reviewFilter.value || [draftForRequest(r)?"Draft saved":"",reviewStatus(r)].includes(reviewFilter.value)).filter(
+    (r) => !q || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || [r.invoice,r.checkoutLandId,...(r.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || r.payStatus.toLowerCase().includes(q) || reviewStatus(r).toLowerCase().includes(q)
   );
+  visible.sort((a,b)=>submitted(a).key.localeCompare(submitted(b).key)*(reviewOrder.value==="old"?1:-1));
   document.getElementById("review-total").textContent = visible.length;
   if (!visible.length) {
     listEl.classList.remove("detail-open");
@@ -795,32 +946,37 @@ function renderRequestsQueue() {
 
   listEl.classList.remove("detail-open");
   listEl.innerHTML = visible.map(r => `
-    <button class="desk-request" type="button" data-req-id="${htmlText(r.id)}" aria-pressed="${r.id===cur.id}">
+    <button class="desk-request" type="button" data-record="${htmlText(r.id)}" data-req-id="${htmlText(r.id)}" data-current-row="${r.id===cur.id}">
       <span class="inventory-name"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.png')}" alt="">
-        <span><b>${htmlText(r.property)}</b><small>${htmlText(r.owner)} · ${htmlText(r.id)}</small></span>
+        <span><b>${htmlText(r.property)}</b><small>${htmlText(r.owner)} · ${htmlText(r.id)}</small><small>Submitted ${submitted(r).label}</small></span>
       </span>
-      <span class="desk-slot">${htmlText(r.slot)}<small>${r.apps.length===2?"Both apps":htmlText(r.apps[0])} · ${r.days} days</small></span>
+      <span class="desk-slot">${htmlText(r.slot)}<small>${r.apps.length===2?"Both apps":htmlText(r.apps[0])} · ${dayCount(r.days)}</small></span>
       <span class="desk-fee">₹${r.totalFee.toLocaleString("en-IN")}</span>
-      <span class="desk-pay">${payPillHTML(r.payStatus)}</span>
+      <span class="desk-pay">${reviewStatus(r)}${draftForRequest(r)?"<small>Draft saved</small>":""}</span>
     </button>`).join("");
   detailEl.innerHTML = `
+      <button class="btn-olive-pill" type="button" id="req-approve-btn">${draftForRequest(cur) ? "Resume draft" : "Review campaign"} →</button>
     ${propertyPreview(cur.creativeImg || "./assets/creative-sunset.png",cur.property,cur.headline,reviewStatus(cur))}
     <div class="desk-id"><span>${htmlText(cur.id)} · ${htmlText(cur.landId)}</span>${payPillHTML(cur.payStatus)}</div>
     <dl class="desk-facts">
       <div><dt>Landowner</dt><dd>${htmlText(cur.owner)}<small>${htmlText(cur.phone)}</small>${cur.email ? `<small>${htmlText(cur.email)}</small>` : ""}</dd></div>
       <div><dt>Placement</dt><dd>${htmlText(cur.slot)}<small>${htmlText(cur.apps.join(" + "))}</small></dd></div>
-      <div><dt>Package</dt><dd>${htmlText(cur.pkg)}<small>${cur.days} days</small></dd></div>
+      <div><dt>Package</dt><dd>${htmlText(cur.pkg)}<small>${dayCount(cur.days)}</small></dd></div>
       <div><dt>Total with GST</dt><dd>₹${cur.totalFee.toLocaleString("en-IN")}<button class="invoice-link" type="button" id="req-inv-btn">${htmlText(cur.invoice)} ↗</button></dd></div>
     </dl>
+    ${listingChanges(cur)}
+    ${cur.lastRevisionNote?`<p class="review-note">Awaiting advertiser · ${htmlText(cur.lastRevisionNote)}</p>`:""}
+    ${cur.proof?`<a class="link-btn" download="verification-${htmlText(cur.id)}" href="${htmlText(cur.proof)}">Review submitted proof ↓</a>`:""}
     <details class="activity-log"><summary>Request history <span>${cur.timeline.length} updates</span></summary>
-      ${cur.timeline.map(t=>`<div><time>${htmlText(t.time)}</time><span>${htmlText(t.head)}<small>${htmlText(t.sub || "")}</small></span></div>`).join("")}
+      ${cur.timeline.map(t=>`<div><time>${htmlText(eventTime(t.time))}</time><span>${htmlText(t.head)}<small>${htmlText(t.sub || "")}</small></span></div>`).join("")}
     </details>
     <footer class="review-actions">
       <button class="btn-danger-outline" type="button" id="req-reject-btn">Reject</button>
       <button class="btn-outline-pill" type="button" id="req-changes-btn">Request changes</button>
-      <button class="btn-olive-pill" type="button" id="req-approve-btn">${draftForRequest(cur) ? "Resume draft" : "Review campaign"} →</button>
+
     </footer>`;
 
+  syncSelectionButtons();
   listEl.querySelectorAll("[data-req-id]").forEach((el) => {
     el.addEventListener("click", () => {
       pageState.selectedReqId = el.dataset.reqId;
@@ -830,17 +986,22 @@ function renderRequestsQueue() {
   });
 
   document.getElementById("req-inv-btn").onclick = () => {
-    window.openInvoiceModal({ invoice: cur.invoice, owner: cur.owner, property: `${cur.property} (${cur.landId})`, pkg: `${cur.pkg} (${cur.days} days)`, base: cur.baseFee, gst: cur.totalFee - cur.baseFee, total: cur.totalFee, status: cur.payStatus });
+    window.openInvoiceModal({ invoice: cur.invoice, owner: cur.owner, property: `${cur.property} (${cur.landId})`, pkg: `${cur.pkg} (${dayCount(cur.days)})`, base: cur.baseFee, gst: cur.totalFee - cur.baseFee, total: cur.totalFee, status: cur.payStatus });
   };
-  document.getElementById("req-approve-btn").onclick = () => window.prefillAndOpenEditor(cur);
+  const approve=document.getElementById("req-approve-btn");
+  approve.disabled=cur.status==="Changes Requested";
+  if (approve.disabled) approve.textContent="Awaiting changes";
+  approve.onclick=()=>window.prefillAndOpenEditor(cur);
   const chBtn = document.getElementById("req-changes-btn");
   chBtn.textContent = cur.status === "Changes Requested" ? "Resend Revision" : "Request Changes";
   chBtn.onclick = () => {
     window.openChangesModal(cur, (reason, note) => {
+      const before=clone(cur);
       cur.status = "Changes Requested";
+      cur.revisionType=document.getElementById("changes-reason").selectedIndex;
       cur.lastRevisionNote = `${reason}: ${note}`;
       cur.timeline.unshift({ time: "Just now", head: `Revision Requested: ${reason}`, sub: note, active: true });
-      if (!window.persistState()) return;
+      if (!window.persistState()) {for (const k of Object.keys(cur)) if (!(k in before)) delete cur[k]; Object.assign(cur,before);return false;}
       renderRequestsQueue();
       window.syncDynamicCounts();
       window.pushNotification({ title: "Changes Requested", tag: cur.id, body: `${reason} — ${note}`, nav: "requests", ref: cur.id });
@@ -849,15 +1010,20 @@ function renderRequestsQueue() {
   };
   document.getElementById("req-reject-btn").onclick = () => {
     window.openRejectModal(cur, (reason, note) => {
+      const prior={PROMO_REQUESTS,CAMPAIGNS,REJECTED_REQUESTS};
+      REJECTED_REQUESTS=[...REJECTED_REQUESTS];
       REJECTED_REQUESTS.unshift({
-        id: cur.id, invoice: cur.invoice, property: cur.property, owner: cur.owner, landId: cur.landId,
-        fee: cur.totalFee, apps:cur.apps, rejectionDate:TODAY_ISO, refundStatus: cur.payStatus === "Paid" ? "Refund Pending" : "No Refund Needed",
+        id: cur.id, creativeImg:cur.creativeImg, invoice: cur.invoice, property: cur.property, owner: cur.owner, landId: cur.landId, checkoutLandId:cur.checkoutLandId,
+        amendments:cur.amendments,fee: cur.totalFee, apps:cur.apps, rejectionDate:TODAY_ISO, refundStatus: cur.payStatus === "Paid" ? "Refund Pending" : "No Refund Needed",
         reason, note: note || "", rejectedAt: displayDate(TODAY_ISO),
       });
       PROMO_REQUESTS = PROMO_REQUESTS.filter((r) => r.id !== cur.id);
       CAMPAIGNS = CAMPAIGNS.filter(c=>c.sourceRequestId !== cur.id);
+      if (!window.persistState()) {
+        ({PROMO_REQUESTS,CAMPAIGNS,REJECTED_REQUESTS}=prior);
+        return false;
+      }
       pageState.selectedReq = 0;
-      window.persistState();
       renderRequestsQueue();
       renderPaymentQueue();
       renderRejectedQueue();
@@ -872,7 +1038,7 @@ function renderRejectedQueue() {
   if (!el) return;
   const q = window.getSearchQuery();
   const visible = REJECTED_REQUESTS.filter(
-    (r) => !q || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.reason.toLowerCase().includes(q) || r.refundStatus.toLowerCase().includes(q)
+    (r) => !q || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || [r.invoice,r.refundRef,r.checkoutLandId].some(v=>v?.toLowerCase().includes(q)) || r.reason.toLowerCase().includes(q) || r.refundStatus.toLowerCase().includes(q)
   );
   if (!visible.length) {
     el.onclick = e => { if (e.target.matches("[data-review]")) openOverviewQueue("review"); };
@@ -893,7 +1059,7 @@ function renderRejectedQueue() {
               <td>${htmlText(r.reason)}${r.note ? `<div class="buyers-subtitle">${htmlText(r.note)}</div>` : ""}</td>
               <td>₹${r.fee.toLocaleString("en-IN")}</td>
               <td><span class="pay-status-pill ${r.refundStatus === "Refund Pending" ? "pending" : r.refundStatus === "Refunded" ? "paid" : "internal"}">● ${htmlText(r.refundStatus)}</span></td>
-              <td>${r.refundStatus === "Refund Pending" ? `<button type="button" class="btn-outline-pill" style="min-height:40px;padding:0 14px;font-size:12px;" data-refund-idx="${realIdx}">Mark Refunded</button>` : `<span class="buyers-subtitle">${htmlText(r.refundedAt || "—")}</span>`}</td>
+              <td>${r.refundStatus === "Refund Pending" ? `<button type="button" class="btn-outline-pill" style="min-height:40px;padding:0 14px;font-size:12px;" data-refund-idx="${realIdx}">Mark Refunded</button>` : `<span class="buyers-subtitle">${htmlText(r.refundedAt?.includes("T") ? new Date(r.refundedAt).toLocaleString("en-GB") : r.refundedAt || "—")}<br>${htmlText(r.confirmedBy || "")} · ${htmlText(r.refundRef || "")}</span>`}</td>
             </tr>`;
           }).join("")}
         </tbody>
@@ -902,18 +1068,24 @@ function renderRejectedQueue() {
   el.querySelectorAll("[data-refund-idx]").forEach((btn) => {
     btn.onclick = () => {
       const r = REJECTED_REQUESTS[Number(btn.dataset.refundIdx)];
-      if (!r) return;
+      if (!r || r.refundStatus!=="Refund Pending") return;
       window.openBillingConfirmModal({
-        title: `Confirm Refund — ${r.id}`,
-        summary: `Refund ₹${r.fee.toLocaleString("en-IN")} to ${r.owner} (${r.invoice || r.id}). This deducts from collected Promotion Revenue.`,
+        title: "Confirm refund", invoice:r.invoice,
+        summary: `Record the ${money(r.fee)} refund to ${r.owner} only after it has been issued. This reduces net revenue.`,
         confirmLabel: "Confirm Refund",
         onConfirm: (txnRef, confirmedBy) => {
-          r.refundStatus = "Refunded"; r.refundDate = TODAY_ISO;
-          r.refundedAt = displayDate(TODAY_ISO);
-          r.refundRef = txnRef || "N/A";
-          r.confirmedBy = confirmedBy;
-          if (r.invoice) paidInvoices = paidInvoices.filter((p) => p.invoice !== r.invoice);
-          if (!window.persistState()) return;
+          if (!txnRef || !confirmedBy || REJECTED_REQUESTS.some(x=>x.refundRef?.toLowerCase()===txnRef.toLowerCase())) {
+            showSaveFailure("Enter the operator and a unique refund transaction reference.");
+            return false;
+          }
+          const entry={...r,refundStatus:"Refunded",refundDate:TODAY_ISO,refundedAt:new Date().toISOString(),refundRef:txnRef,confirmedBy};
+          REJECTED_REQUESTS[Number(btn.dataset.refundIdx)]=entry;
+          if (!window.persistState()) {
+            REJECTED_REQUESTS[Number(btn.dataset.refundIdx)]=r;
+            document.getElementById("billing-confirm-submit").textContent="Retry save";
+            return false;
+          }
+          renderPaymentQueue();
           renderRejectedQueue();
           window.syncDynamicCounts();
           window.pushNotification({ title: "Refund Processed", tag: r.id, body: `₹${r.fee.toLocaleString("en-IN")} refunded to ${r.owner} (${confirmedBy}${txnRef ? ` · ${txnRef}` : ""}).`, nav: "requests", subtab: "rejected" });
@@ -924,21 +1096,34 @@ function renderRejectedQueue() {
   });
 }
 
+function listingChanges(row) {
+  const lines=[];
+  if (row.currentName && row.name!==row.currentName) lines.push("Current campaign · "+row.currentName);
+  if (row.currentId && row.landId!==row.currentId) lines.push("Current listing · "+row.currentId);
+  for (const a of row.amendments || []) lines.push(a.from+" → "+a.to+" · "+displayDate(a.date)+" · "+(a.reviewer?"Reviewed by "+a.reviewer:"Awaiting review"));
+  return lines.map(line=>`<small class="listing-change">${htmlText(line)}</small>`).join("");
+}
 function renderPaymentQueue() {
   const listEl = document.getElementById("payment-queue-list");
   const detailEl = document.getElementById("payment-detail-panel");
   if (!listEl || !detailEl) return;
 
   const q = window.getSearchQuery();
-  const visible = billingRows().filter(p=>[p.name,p.owner,p.invoice,p.record,p.landId].some(v=>v.toLowerCase().includes(q)))
+  const filter=document.getElementById("extension-filter");
+  filter.hidden=!pageState.extensionsOnly;
+  filter.onclick=()=>{pageState.selectedPayment=0;window.switchPage("requests",{subtab:"payment",extensionsOnly:false});};
+  const visible = billingRows().filter(p=>!pageState.extensionsOnly || p.record==="Extension").filter(p=>[p.name,p.owner,p.invoice,p.record,p.landId,p.txnRef,p.refund?.refundRef,p.currentName,p.currentId,...p.amendments.flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)))
     .sort((a,b)=>b.date.localeCompare(a.date))
     .map(p=>({...p,land:p.name,total:p.fee,base:p.baseFee,gst:p.fee-p.baseFee,apps:p.apps.join(" + "),
-      slot:p.slot+(p.days?" · "+p.days+" days":""),due:p.record+" · "+displayDate(p.date)}));
+      slot:p.slot+(p.days?" · "+dayCount(p.days):""),due:p.record+" · "+displayDate(p.date)}));
   document.getElementById("pay-kpi-count").textContent = visible.length;
-  document.getElementById("pay-kpi-total").textContent = "₹" + visible.reduce((sum,p)=>sum+p.total,0).toLocaleString("en-IN");
+  const gross=visible.reduce((sum,p)=>sum+p.total,0);
+  const refunded=visible.reduce((sum,p)=>sum+(p.refund?.refundStatus==="Refunded"?p.total:0),0);
+  document.getElementById("pay-kpi-total").textContent = refunded ? money(gross-refunded)+" net" : money(gross);
+  document.getElementById("receipt-summary").textContent=money(gross)+" gross · "+money(refunded)+" refunded";
   if (!visible.length) {
     listEl.classList.remove("detail-open");
-  listEl.innerHTML = `<div class="empty-state">${q ? "No receipts match your search." : "No payments received yet."}</div>`;
+  listEl.innerHTML = `<div class="empty-state">${q ? "No receipts match your search." : pageState.extensionsOnly?"No extension payments yet.":"No payments received yet."}</div>`;
     detailEl.innerHTML = `<div class="empty-state">Select an invoice to view details.</div>`;
     return;
   }
@@ -946,17 +1131,19 @@ function renderPaymentQueue() {
 
   listEl.classList.remove("detail-open");
   listEl.innerHTML = visible.map((p, i) => `
-    <div class="dropoff-card ${i === pageState.selectedPayment ? "selected" : ""}" data-pay-idx="${i}" aria-pressed="${i === pageState.selectedPayment}" tabindex="0" role="button">
+    <div class="dropoff-card ${i === pageState.selectedPayment ? "selected" : ""}" data-record="${htmlText(p.invoice)}" data-pay-idx="${i}" aria-pressed="${i === pageState.selectedPayment}" tabindex="0" role="button">
       <div><div class="chip-name">${htmlText(p.land)}</div><div class="chip-meta">${htmlText(p.owner)} · ${htmlText(p.invoice)}</div></div>
-      <span class="due-date">${htmlText(p.record)}</span>
+      <span class="due-date">${htmlText(p.refund?.refundStatus || p.record)}</span>
       <strong>₹${p.total.toLocaleString("en-IN")}</strong>
     </div>`).join("");
 
   const cur = visible[pageState.selectedPayment];
   detailEl.innerHTML = `
     <header class="invoice-summary">
-      <div class="desk-id"><span>${htmlText(cur.invoice)}</span>${payPillHTML("Paid")}</div>
+      <div class="desk-id"><span>${htmlText(cur.invoice)}</span>${cur.refund ? htmlText(cur.refund.refundStatus) : payPillHTML("Paid")}</div>
       <h2>${htmlText(cur.land)}</h2>
+      <p>${htmlText(cur.landId)}</p>
+      ${listingChanges(cur)}
       <p>${htmlText(cur.owner)}</p>
       <strong>${htmlText(cur.due)}</strong>
     </header>
@@ -965,7 +1152,8 @@ function renderPaymentQueue() {
       <tr><td>Placement</td><td style="text-align:right;">${htmlText(cur.slot)}</td></tr>
       <tr><td>Base promotion fee</td><td style="text-align:right;">₹${cur.base.toLocaleString("en-IN")}</td></tr>
       <tr><td>GST (18%)</td><td style="text-align:right;">₹${cur.gst.toLocaleString("en-IN")}</td></tr>
-      <tr class="total"><td>Total paid</td><td style="text-align:right;">₹${cur.total.toLocaleString("en-IN")}</td></tr>
+      ${cur.refund?`<tr><td>Refund</td><td style="text-align:right;">${htmlText(cur.refund.refundRef || "Pending")}</td></tr>`:""}
+      <tr class="total"><td>Original payment</td><td style="text-align:right;">₹${cur.total.toLocaleString("en-IN")}</td></tr>
     </table>
     <div class="req-action-row">
       <button class="btn-outline-pill" type="button" id="view-receipt">View receipt ↗</button>
@@ -975,8 +1163,37 @@ function renderPaymentQueue() {
   listEl.querySelectorAll("[data-pay-idx]").forEach((el) => { el.onclick = () => { pageState.selectedPayment = Number(el.dataset.payIdx); renderPaymentQueue(); showSelection(listEl, detailEl); }; });
   bindCardKeyboard(listEl, "[data-pay-idx]");
 
-  document.getElementById("view-receipt").onclick=()=>window.openInvoiceModal({...cur,property:cur.name,pkg:cur.slot,status:"Paid"});
+  document.getElementById("view-receipt").onclick=()=>window.openInvoiceModal({invoice:cur.invoice});
 }
+
+function inquiryCampaign(lead) {
+  const name=historyCampaign(lead.campaignId)?.name;
+  return name && name!==lead.campaign ? name+" (formerly "+lead.campaign+")" : lead.campaign;
+}
+// Only seeded events use relative strings from the initial demo day.
+function eventTime(text) {
+  if (TODAY_ISO==="2026-12-23") return text;
+  if (text.startsWith("Today,")) return displayDate("2026-12-23")+text.slice(5);
+  const match=text.match(/^(\d+)(m|h|d| mins| hours) ago$/);
+  return match?displayDate(shiftIso("2026-12-23",match[2]==="d"?-Number(match[1]):0)):text;
+}
+const INQ_PAGE_SIZE = 20;
+const inqStatusSelect = document.getElementById("inq-status-filter");
+const inqCampSelect = document.getElementById("inq-campaign-filter");
+if (inqStatusSelect) inqStatusSelect.onchange = () => {
+  pageState.inqStatusFilter = inqStatusSelect.value;
+  pageState.inqPage = 0;
+  pageState.selectedInquiry = 0;
+  pageState.selectedInquiryId = null;
+  renderBuyerInquiries();
+};
+if (inqCampSelect) inqCampSelect.onchange = () => {
+  pageState.inqCampaignFilter = inqCampSelect.value;
+  pageState.inqPage = 0;
+  pageState.selectedInquiry = 0;
+  pageState.selectedInquiryId = null;
+  renderBuyerInquiries();
+};
 
 function renderBuyerInquiries() {
   document.querySelectorAll("[data-inq-filter]").forEach(btn=>{
@@ -987,37 +1204,102 @@ function renderBuyerInquiries() {
   const strip = document.getElementById("inquiries-strip");
   const grid = document.getElementById("inquiry-detail-grid");
   const assignBtn = document.getElementById("assign-buyer-btn");
+  const pager = document.getElementById("inquiries-pager");
+  const countBadge = document.getElementById("inq-visible-count");
   if (!strip || !grid) return;
+
+  // Keep campaign dropdown synced without rebuilding DOM unnecessarily
+  if (inqCampSelect) {
+    const camps = [...new Map(IN_APP_INQUIRIES.map(l => [l.campaignId || l.campaign, inquiryCampaign(l)])).entries()];
+    const sig = JSON.stringify(camps);
+    const curVal = pageState.inqCampaignFilter || "all";
+    if (inqCampSelect.dataset.sig !== sig) {
+      inqCampSelect.innerHTML = `<option value="all">All campaigns</option>` + camps.map(([id, label]) => `<option value="${htmlText(id)}">${htmlText(label)}</option>`).join("");
+      inqCampSelect.dataset.sig = sig;
+    }
+    inqCampSelect.value = camps.some(([id]) => id === curVal) ? curVal : "all";
+    pageState.inqCampaignFilter = inqCampSelect.value;
+  }
+  if (inqStatusSelect) inqStatusSelect.value = pageState.inqStatusFilter || "all";
 
   const q = window.getSearchQuery();
   const visible = IN_APP_INQUIRIES.filter((l) => {
     const matchApp = pageState.inqAppFilter === "all" || l.app === pageState.inqAppFilter;
-    const matchQ = !q || l.name.toLowerCase().includes(q) || l.campaign.toLowerCase().includes(q) || l.app.toLowerCase().includes(q);
-    return matchApp && matchQ;
+    const matchStatus = pageState.inqStatusFilter === "all"
+      || (pageState.inqStatusFilter === "assigned" && l.assigned)
+      || (pageState.inqStatusFilter === "unassigned" && !l.assigned);
+    const campKey = l.campaignId || l.campaign;
+    const matchCamp = pageState.inqCampaignFilter === "all" || campKey === pageState.inqCampaignFilter;
+    const linked=historyCampaign(l.campaignId);
+    const matchQ = !q || [l.id,linked?.name,linked?.landId,linked?.checkoutLandId,...(linked?.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || l.name.toLowerCase().includes(q) || l.campaign.toLowerCase().includes(q) || l.app.toLowerCase().includes(q);
+    return matchApp && matchStatus && matchCamp && matchQ;
   });
   const total = window.computeBuyerFunnelStats(pageState.inqAppFilter==="all"?"All Apps":pageState.inqAppFilter).inquiries;
-  document.getElementById("inquiry-scope").textContent = `${visible.length} matching sample records · ${total} lifetime inquiries for selected apps`;
+  if (countBadge) countBadge.textContent = String(visible.length);
+  document.getElementById("inquiry-scope").textContent = `${visible.length} matching sample record${visible.length===1?"":"s"} · ${total} lifetime inquiries for selected apps`;
   if (!visible.length) {
     strip.classList.remove("detail-open");
-  strip.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No matching buyer inquiries found.</div>`;
+    strip.innerHTML = `<div class="empty-state">No matching buyer inquiries found.</div>`;
     grid.innerHTML = "";
-    assignBtn.disabled = true;
+    if (pager) pager.hidden = true;
+    assignBtn.hidden = assignBtn.disabled = true;
+    assignBtn.textContent="";
     return;
   }
-  if (pageState.selectedInquiry >= visible.length) pageState.selectedInquiry = 0;
+  let resolvedIdx = pageState.selectedInquiryId ? visible.findIndex(l => l.id === pageState.selectedInquiryId) : pageState.selectedInquiry;
+  if (resolvedIdx < 0 || resolvedIdx >= visible.length) resolvedIdx = 0;
+  pageState.selectedInquiry = resolvedIdx;
+  pageState.selectedInquiryId = visible[resolvedIdx].id;
+
+  const totalPages = Math.max(1, Math.ceil(visible.length / INQ_PAGE_SIZE));
+  pageState.inqPage = Math.max(0, Math.min(totalPages - 1, Math.floor(pageState.selectedInquiry / INQ_PAGE_SIZE)));
+  const start = pageState.inqPage * INQ_PAGE_SIZE;
+  const pageItems = visible.slice(start, start + INQ_PAGE_SIZE);
 
   strip.classList.remove("detail-open");
-  strip.innerHTML = visible.map((l, i) => `
-    <div class="new-lead-chip ${i === pageState.selectedInquiry ? "selected" : ""}" data-binq-idx="${i}" aria-pressed="${i === pageState.selectedInquiry}" tabindex="0" role="button">
+  strip.innerHTML = pageItems.map((l, offset) => {
+    const i = start + offset;
+    return `
+    <div class="new-lead-chip ${i === pageState.selectedInquiry ? "selected" : ""}" data-record="${htmlText(l.id)}" data-binq-idx="${i}" aria-pressed="${i === pageState.selectedInquiry}" tabindex="0" role="button">
       <div class="chip-left">
         <span class="chip-avatar">${htmlText(l.initials)}</span>
-        <div><div class="chip-name">${htmlText(l.name)}</div><div class="chip-meta">${htmlText(l.id)} • ${htmlText(l.ago)}</div></div>
+        <div><div class="chip-name">${htmlText(l.name)}</div><div class="chip-meta">${htmlText(l.id)} • ${htmlText(eventTime(l.ago))}</div><div class="lead-property">${htmlText(inquiryCampaign(l))} · ${l.assigned?"Sales team":"Unassigned"}</div></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
         <span class="app-pill ${l.app === "User App" ? "user" : "agent"}">${htmlText(l.app)}</span>
         ${l.assigned ? payPillHTML("Assigned") : ""}
       </div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
+
+  if (pager) {
+    pager.hidden = totalPages <= 1;
+    if (totalPages > 1) {
+      pager.innerHTML = `
+        <button type="button" class="btn-outline-pill" id="inq-prev-page" ${pageState.inqPage === 0 ? "disabled" : ""}>← Prev</button>
+        <span>${start + 1}–${Math.min(start + INQ_PAGE_SIZE, visible.length)} of ${visible.length}</span>
+        <button type="button" class="btn-outline-pill" id="inq-next-page" ${pageState.inqPage >= totalPages - 1 ? "disabled" : ""}>Next →</button>`;
+      const goPage = (delta, btnId, fallbackId) => {
+        const nextPage = pageState.inqPage + delta;
+        if (nextPage < 0 || nextPage >= totalPages) return;
+        pageState.inqPage = nextPage;
+        pageState.selectedInquiry = nextPage * INQ_PAGE_SIZE;
+        pageState.selectedInquiryId = visible[pageState.selectedInquiry]?.id ?? null;
+        renderBuyerInquiries();
+        if (matchMedia("(max-width:960px)").matches) {
+          strip.scrollIntoView({ block: "start", behavior: window.shouldAnimate ? "smooth" : "instant" });
+        } else {
+          strip.scrollTop = 0;
+        }
+        const target = document.getElementById(btnId);
+        const fallback = document.getElementById(fallbackId);
+        const focusEl = (target && !target.disabled) ? target : (fallback && !fallback.disabled) ? fallback : strip.querySelector("[data-binq-idx]");
+        focusEl?.focus({ preventScroll: true });
+      };
+      document.getElementById("inq-prev-page").onclick = () => goPage(-1, "inq-prev-page", "inq-next-page");
+      document.getElementById("inq-next-page").onclick = () => goPage(1, "inq-next-page", "inq-prev-page");
+    }
+  }
 
   const cur = visible[pageState.selectedInquiry];
   grid.innerHTML = `
@@ -1036,10 +1318,10 @@ function renderBuyerInquiries() {
       <div class="white-card"><div class="journey-title">Buyer activity</div><div class="intent-tags">${cur.signals.map((s) => `<span class="intent-tag">${htmlText(s)}</span>`).join("")}</div></div>
       <div class="white-card" style="flex:1;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-          <div class="journey-title">Journey · ${htmlText(cur.campaign)}</div>
-          ${cur.campaignId && CAMPAIGNS.some((c) => c.id === cur.campaignId) ? `<button type="button" class="link-btn" id="inq-jump-camp-btn">View Campaign →</button>` : ""}
+          <div class="journey-title">Journey · ${htmlText(inquiryCampaign(cur))}</div>
+          ${cur.campaignId && historyCampaign(cur.campaignId) ? `<button type="button" class="link-btn" id="inq-jump-camp-btn">View campaign ↗</button>` : ""}
         </div>
-        ${cur.journey.map((j) => `<div class="journey-item"><span class="journey-dot ${j.lime ? "lime" : ""}"></span><div class="journey-row-wide"><div><div class="journey-head">${htmlText(j.head)}</div><div class="journey-sub">${htmlText(j.sub)}</div></div><span class="journey-time">${htmlText(j.time)}</span></div></div>`).join("")}
+        ${cur.journey.map((j) => `<div class="journey-item"><span class="journey-dot ${j.lime ? "lime" : ""}"></span><div class="journey-row-wide"><div><div class="journey-head">${htmlText(j.head)}</div><div class="journey-sub">${htmlText(j.sub)}</div></div><span class="journey-time">${htmlText(eventTime(j.time))}</span></div></div>`).join("")}
       </div>
     </div>
   `;
@@ -1047,37 +1329,39 @@ function renderBuyerInquiries() {
   const jumpCampBtn = document.getElementById("inq-jump-camp-btn");
   if (jumpCampBtn) {
     jumpCampBtn.onclick = () => {
-      const target = CAMPAIGNS.find((c) => c.id === cur.campaignId);
+      const target = historyCampaign(cur.campaignId);
       if (target) window.switchPage("campaign-detail", { campaign: target });
     };
   }
 
+  assignBtn.hidden=false;
   assignBtn.disabled = Boolean(cur.assigned);
   assignBtn.textContent = cur.assigned ? `${cur.name} assigned` : `Assign ${cur.name} to sales team`;
   assignBtn.onclick = () => {
     cur.assigned = true;
-    window.persistState();
+    if (!window.persistState()) {cur.assigned=false;return;}
     renderBuyerInquiries();
     if (matchMedia("(max-width:960px)").matches) strip.querySelector('[aria-pressed="true"]')?.click();
     window.syncDynamicCounts();
-    window.pushNotification({ title: "Inquiry Assigned", tag: cur.id, body: `${cur.name} (${cur.app} · ${cur.campaign}) assigned to Sales Team.`, nav: "requests", subtab: "inquiries" });
-    window.openConfirmation({ title: "Inquiry Assigned to Sales", message: `${cur.name} (from ${cur.app} · ${cur.campaign}) has been assigned to the Sales Team.` });
+    window.pushNotification({ title: "Inquiry Assigned", ref:cur.id, tag: cur.id, body: `${cur.name} (${cur.app} · ${inquiryCampaign(cur)}) assigned to Sales Team.`, nav: "requests", subtab: "inquiries" });
+    window.openConfirmation({ title: "Inquiry Assigned to Sales", message: `${cur.name} (from ${cur.app} · ${inquiryCampaign(cur)}) has been assigned to the Sales Team.` });
   };
-  strip.querySelectorAll("[data-binq-idx]").forEach((el) => { el.onclick = () => { pageState.selectedInquiry = Number(el.dataset.binqIdx); renderBuyerInquiries(); showSelection(strip, grid); }; });
+  strip.querySelectorAll("[data-binq-idx]").forEach((el) => { el.onclick = () => { pageState.selectedInquiry = Number(el.dataset.binqIdx); pageState.selectedInquiryId = el.dataset.record; renderBuyerInquiries(); showSelection(strip, grid); }; });
   bindCardKeyboard(strip, "[data-binq-idx]");
 }
 
 // -------------------- CAMPAIGNS PAGE --------------------
 function getFilteredCampaigns() {
   const q = pageState.campaignSearch.trim().toLowerCase();
-  return CAMPAIGNS.filter((c) => {
+  const inventory=pageState.campaignStatusFilter==="Archived"?archivedCampaigns:CAMPAIGNS;
+  return inventory.filter((c) => {
     const matchApp = pageState.campaignFilter === "all"
       || (pageState.campaignFilter === "user" && c.apps.includes("User App"))
       || (pageState.campaignFilter === "agent" && c.apps.includes("Agent App"));
-    const matchStatus = pageState.campaignStatusFilter === "all"
+    const matchStatus = isArchived(c) || pageState.campaignStatusFilter === "all"
       || (pageState.campaignStatusFilter === "inactive" && !["Live", "Expiring Soon"].includes(c.status))
       || (pageState.campaignStatusFilter === "Live" ? (c.status === "Live" || c.status === "Expiring Soon") : c.status === pageState.campaignStatusFilter);
-    const matchQ = !q || c.name.toLowerCase().includes(q) || c.owner.toLowerCase().includes(q) || c.landId.toLowerCase().includes(q) || c.slot.toLowerCase().includes(q);
+    const matchQ = !q || [c.checkoutLandId,c.originalReceipt?.land,...(c.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || c.name.toLowerCase().includes(q) || c.owner.toLowerCase().includes(q) || c.landId.toLowerCase().includes(q) || c.slot.toLowerCase().includes(q);
     return matchApp && matchStatus && matchQ;
   });
 }
@@ -1096,8 +1380,10 @@ document.querySelectorAll("[data-summary]").forEach(button=>{
       campaignSort.key = "viewsNum";
       campaignSort.direction = -1;
     }
-    openCampaignGroup(({expiry:"Expiring Soon",active:"Live",all:"all"})[action]);
+    statusSelect.value=({expiry:"Expiring Soon",active:"Live",all:"all"})[action];
+    statusSelect.onchange();
     statusSelect.focus();
+    statusSelect.scrollIntoView({block:"center"});
   };
 });
 
@@ -1124,28 +1410,33 @@ mobileSort.onchange = () => {
 };
 
 function renderCampaignsPage() {
+  document.getElementById("restore-filters").hidden=true;
   mobileSort.value = campaignSort.key ? campaignSort.key+":"+campaignSort.direction : "";
   const list = getFilteredCampaigns();
   document.getElementById("inventory-total").textContent = list.length;
   const {key, direction} = campaignSort;
   const app = {user:"User App",agent:"Agent App",all:"All Apps"}[pageState.campaignFilter];
   const shown = (c,k) => {
+    if (k==="fee") return lifetimeSpend(c);
     if (k==="viewsNum") return appTraffic(c,c.viewsNum,app);
     if (k==="inquiries" && app!=="All Apps") return c.appSplit?.find(a=>a.app===app)?.count ?? appTraffic(c,c.inquiries,app);
     return c[k];
   };
-  const filtered = list.length!==CAMPAIGNS.length || app!=="All Apps";
+  const leadSource=c=>app==="All Apps" || c.apps.length===1 ? "Campaign total" :
+    c.appSplit?.some(a=>a.app===app) ? "Recorded split" : "Estimated";
+  const inventorySize=pageState.campaignStatusFilter==="Archived"?archivedCampaigns.length:CAMPAIGNS.length;
+  const filtered = list.length!==inventorySize || app!=="All Apps";
   const views=list.reduce((n,c)=>n+shown(c,"viewsNum"),0);
-  document.getElementById("inventory-scope").textContent = (filtered ? list.length+" of "+CAMPAIGNS.length+" campaigns · " : "") +
-    (app==="All Apps" ? "All apps" : app+" estimates") + " · "+views.toLocaleString("en-IN")+" lifetime views" +
+  document.getElementById("inventory-scope").textContent = (filtered ? list.length+" of "+inventorySize+" campaigns · " : "") +
+    (app==="All Apps" ? "All apps" : app+" · dual-app views estimated") + " · "+views.toLocaleString("en-IN")+" lifetime views · Lifetime spend" +
     (key ? " · "+document.querySelector('[data-sort="'+key+'"]').textContent+(direction===1?" ↑":" ↓") : "");
 
   if (key) list.sort((a,b) => direction * (typeof a[key] === "string" ? a[key].localeCompare(b[key]) : shown(a,key) - shown(b,key)));
   const exportList = document.getElementById("export-inventory");
   exportList.disabled = !list.length;
   exportList.onclick = () => {
-    const lines = [["Campaign","Land ID","Status","End date","Campaign fee INR","Traffic scope","Lifetime views","Lifetime inquiries"],
-      ...list.map(c=>[c.name,c.landId,c.status,c.endDate,c.fee,app==="All Apps"?app:app+" estimates",shown(c,"viewsNum"),shown(c,"inquiries")])];
+    const lines = [["Campaign","Land ID","Status","End date","Lifetime spend INR (all targeted apps)","Traffic scope","Lead source","Lifetime views","Lifetime inquiries"],
+      ...list.map(c=>[c.name,c.landId,c.status,c.endDate,lifetimeSpend(c),app==="All Apps"?app:app+" · estimated dual-app views",leadSource(c),shown(c,"viewsNum"),shown(c,"inquiries")])];
     window.downloadFile("campaigns-"+TODAY_ISO+".csv",lines.map(row=>row.map(csvCell).join(",")).join("\n"));
   };
   document.querySelectorAll("[data-sort]").forEach(button => {
@@ -1174,14 +1465,14 @@ function renderCampaignsPage() {
   listEl.classList.remove("detail-open");
   listEl.innerHTML = list.map((c) => `
     <div class="camp-card ${c.id === cur.id ? "selected" : ""}">
-      <button class="camp-card-select" type="button" data-camp-id="${htmlText(c.id)}" aria-pressed="${c.id === cur.id ? "true" : "false"}">
+      <button class="camp-card-select" type="button" data-camp-id="${htmlText(c.id)}" data-current-row="${c.id === cur.id ? "true" : "false"}">
         <span class="inventory-name"><img src="${htmlText(c.thumb)}" alt=""><span><b>${htmlText(c.name)}</b>
           <small>${c.apps.length === 2 ? "Both apps" : htmlText(c.apps[0])} · ${htmlText(c.slot)}</small>
           ${c.savedEdit ? "<small class='saved-flag'>Draft saved</small>" : ""}
         </span></span>
-        <span data-unit="Fee">${c.fee ? `₹${c.fee.toLocaleString("en-IN")}` : "Internal"}</span>
+        <span data-unit="Spend">${c.status==="Draft"?"—":c.fee ? money(lifetimeSpend(c)) : "Internal"}${app!=="All Apps" && c.apps.length>1?"<small>Both apps</small>":""}</span>
         <span data-unit="Views">${shown(c,"viewsNum").toLocaleString("en-IN")}</span>
-        <span data-unit="Inquiries">${shown(c,"inquiries")}</span>
+        <span data-unit="Leads">${shown(c,"inquiries")}${app!=="All Apps" && c.apps.length>1?"<small>"+leadSource(c)+"</small>":""}</span>
         ${campStatusPillHTML(c.status)}
       </button>
       <div class="camp-card-actions">
@@ -1193,12 +1484,12 @@ function renderCampaignsPage() {
           <button type="button" ${c.status==="Ended"?"hidden":""} role="menuitem" data-cact="edit" data-cid="${c.id}">${c.savedEdit || c.status==="Draft" ? "Resume draft" : "Edit campaign"}</button>
           ${(c.status === "Live" || c.status === "Expiring Soon") ? `<button type="button" role="menuitem" data-cact="pause" data-cid="${c.id}">Pause</button>` : ""}
           ${c.status === "Paused" ? `<button type="button" role="menuitem" data-cact="pause" data-cid="${c.id}">Resume</button>` : ""}
-          <button type="button" role="menuitem" data-cact="delete" data-cid="${c.id}">Delete</button>
+          <button type="button" ${isArchived(c)?"hidden":""} role="menuitem" data-cact="delete" data-cid="${c.id}" ${protectedTerm(c)?"disabled":""}>${protectedTerm(c)?"Protected through "+displayDate(c.endDate):c.status==="Ended"?"Archive":"Delete"}</button>
         </div>` : ""}
     </div>`).join("");
 
   const visits = cur.funnel.find(item=>item.label==="Visits")?.val ?? "—";
-  const elapsed = cur.status==="Draft" ? 0 : Math.max(0,Math.min(100,100*(Date.parse(TODAY_ISO)-Date.parse(cur.startDate)+86400000)/(Date.parse(cur.endDate)-Date.parse(cur.startDate)+86400000))) || 0;
+  const elapsed = cur.status==="Draft" ? 0 : Math.max(0,Math.min(100,100*(Date.parse(TODAY_ISO)-Date.parse(cur.startDate))/(Date.parse(cur.endDate)-Date.parse(cur.startDate)+86400000))) || 0;
   detailEl.innerHTML = `
     ${propertyPreview(cur.hero,cur.name,cur.headline,cur.status)}
     <div class="desk-id"><span>${htmlText(cur.landId)} · ${htmlText(cur.owner)}</span>${cur.status==="Draft"?"Estimate":payPillHTML(cur.payStatus)}</div>
@@ -1213,7 +1504,7 @@ function renderCampaignsPage() {
     </section>
     <small class="detail-scope">Campaign lifetime · All placements</small>
     <div class="desk-results">
-      ${[["Views",cur.viewsNum],["Taps",cur.tapsNum],["Inquiries",cur.inquiries],["Visits",visits]].map(([label,n])=>`<div><small>${label}</small><strong>${n.toLocaleString("en-IN")}</strong></div>`).join("")}
+      ${[["Views",cur.viewsNum],["Clicks",cur.tapsNum],["Leads",cur.inquiries],["Visits",visits]].map(([label,n])=>`<div><small>${label}</small><strong>${n.toLocaleString("en-IN")}</strong></div>`).join("")}
     </div>
     ${cur.status==="Ended" && cur.payStatus==="Paid" ? '<small class="detail-scope">Prepaid period ended · The advertiser can review results and extend in the app.</small>' : ""}
     ${(cur.savedEdit && cur.status!=="Ended") || cur.status==="Draft" ? '<button class="btn-outline-pill" id="resume-campaign">Resume draft</button>' : ""}
@@ -1222,6 +1513,7 @@ function renderCampaignsPage() {
   const resume = document.getElementById("resume-campaign");
   if (resume) resume.onclick = () => window.switchPage("campaign-editor",{mode:"edit",campaign:cur,returnTo:"campaigns"});
   document.getElementById("camp-view-details-btn").onclick = () => window.switchPage("campaign-detail", { campaign: cur });
+  syncSelectionButtons();
   listEl.querySelectorAll("[data-camp-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
       pageState.openMenuId = null;
@@ -1260,7 +1552,7 @@ function renderCampaignsPage() {
   listEl.querySelectorAll("[data-cact]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const target = CAMPAIGNS.find((c) => c.id === btn.dataset.cid);
+      const target = historyCampaign(btn.dataset.cid);
       const act = btn.dataset.cact;
       pageState.openMenuId = null;
       if (!target) return;
@@ -1270,52 +1562,82 @@ function renderCampaignsPage() {
         window.toggleCampaignPause(target);
         renderCampaignsPage();
       } else if (act === "delete") {
+        if (protectedTerm(target)) { window.showToast("Prepaid through "+displayDate(target.endDate)+". Deletion is available after expiry."); renderCampaignsPage(); return; }
         window.openDeleteModal(target.name, () => {
           if (!window.deleteCampaignById(target.id)) return false;
           renderCampaignsPage();
-          window.showToast(`Deleted "${target.name}"`);
-        });
+          window.showToast((isArchived(target)?"Archived ":"Deleted ")+target.name);
+        },removalOptions(target));
       }
     });
   });
 }
 
 // -------------------- REPORTS PAGE (Accurate Metrics, Templates & Honest Formats) --------------------
+const reportScope="Billing uses transaction dates. Performance is per run through the demo date. Partial ranges without a full snapshot show Unavailable.";
+const gstScope="Gross GST is recorded at payment. Refunds reduce revenue separately. This demo does not record GST adjustments.";
 function buildFilteredReportRows(rep) {
   const metrics = rep.metrics?.length ? rep.metrics : ["Total Revenue (INR)", "User App Views", "Agent App Views"];
   const inRange = date => (!rep.startDate || date >= rep.startDate) && (!rep.endDate || date <= rep.endDate);
   const paid = metrics.some(m => ["Total Revenue (INR)", "GST Collected"].includes(m));
-  const dues = metrics.includes("Refunds");
-  const rows = billingRows().filter(r => inRange(r.date) && (r.payStatus === "Paid" ? paid : dues));
-  if (dues) {
+  const includeRefunds = metrics.includes("Refunds") || paid;
+  const rows = paid ? billingRows().filter(r=>inRange(r.date)) : [];
+  if (includeRefunds) {
     for (const r of REJECTED_REQUESTS) {
       const date = r.refundDate || r.rejectionDate || TODAY_ISO;
       if (r.refundStatus === "No Refund Needed" || !inRange(date)) continue;
-      rows.push({...r, record:"Refund", name:r.property, apps:r.apps || [], date, payStatus:r.refundStatus});
+      rows.push({...r, txnRef:r.refundRef,record:"Refund", name:r.property, apps:r.apps || [], date, payStatus:r.refundStatus});
     }
   }
   if (metrics.some(m => !["Total Revenue (INR)", "GST Collected", "Refunds"].includes(m))) {
-    for (const c of CAMPAIGNS) {
-      const run = [c,...(c.previousRuns || [])].find(run=>(!rep.endDate || run.startDate<=rep.endDate) && (!rep.startDate || run.endDate>=rep.startDate));
-      if (c.status === "Draft" || !run) continue;
-      rows.push({...c,record:"Campaign",date:run.startDate,fee:0,baseFee:0});
+    const receipts=new Map(billingRows().map(p=>[p.invoice,p]));
+    for (const c of campaignHistory()) {
+      if (c.status==="Draft") continue;
+      for (const run of campaignRuns(c)) {
+        if ((rep.endDate && run.startDate>rep.endDate) || (rep.startDate && run.endDate<rep.startDate)) continue;
+        const receipt=receipts.get(run.invoice);
+        const through=run.endDate<TODAY_ISO ? run.endDate : TODAY_ISO;
+        const partial=(rep.startDate && rep.startDate>run.startDate) || (rep.endDate && rep.endDate<through);
+        const stats=partial || run.startDate>TODAY_ISO ? null : run.stats;
+        rows.push({...c,record:"Campaign",date:run.startDate,invoice:run.invoice || "Unlinked",
+          txnRef:receipt?.txnRef,confirmedBy:receipt?.confirmedBy,period:run.startDate+" – "+run.endDate,
+          runFee:run.fee, activeRun:run.startDate<=TODAY_ISO && TODAY_ISO<=run.endDate && ["Live","Expiring Soon"].includes(c.status),
+          coverage:partial?"Partial period · unavailable":!stats?"Unavailable":through<run.endDate?"Through "+through:"Full run",
+          viewsNum:stats?.viewsNum,tapsNum:stats?.tapsNum,inquiries:stats?.inquiries,fee:0,baseFee:0});
+      }
     }
   }
   const cols = ["Record","Date","Campaign","Invoice","Land ID","Owner","Confirmed by","Reference","Payment"].map((key,i) => ({
     key, fn:r => r[["record","date","name","invoice","landId","owner","confirmedBy","txnRef","payStatus"][i]] || "—"
   }));
-  if (metrics.includes("Total Revenue (INR)")) cols.push({key:"Collected Revenue (INR)",fn:r=>r.payStatus==="Paid"?r.fee:0});
-  if (metrics.includes("GST Collected")) cols.push({key:"GST Collected (INR)",fn:r=>r.payStatus==="Paid"?r.fee-r.baseFee:0});
-  if (dues) cols.push(
+  if (rows.some(r=>r.period)) cols.push({key:"Run dates",fn:r=>r.period || "—"},{key:"Coverage",fn:r=>r.coverage || "—"});
+  if (metrics.includes("Total Revenue (INR)")) cols.push(
+    {key:"Gross receipts (INR)",fn:r=>r.payStatus==="Paid"?r.fee:0},
+    {key:"Net revenue (INR)",fn:r=>r.payStatus==="Refunded"?-r.fee:r.payStatus==="Paid"?r.fee:0});
+  if (metrics.includes("GST Collected")) cols.push({key:"Gross GST at payment (INR, before refunds)",fn:r=>r.record==="Campaign"?"—":r.payStatus==="Paid"?r.fee-r.baseFee:0});
+  if (includeRefunds) cols.push(
     {key:"Refund Pending (INR)",fn:r=>r.payStatus==="Refund Pending"?r.fee:0},
     {key:"Refunded (INR)",fn:r=>r.payStatus==="Refunded"?r.fee:0});
-  rows.forEach(r => { if (r.record !== "Campaign") Object.assign(r,{viewsNum:0,inquiries:0}); });
+
   for (const app of ["User App","Agent App"]) {
-    if (metrics.includes(app+" Views")) cols.push({key:"Est. lifetime "+app+" views",fn:c=>appTraffic(c,c.viewsNum,app)});
+    if (metrics.includes(app+" Views")) cols.push({key:"Est. run "+app+" views",fn:c=>c.record!=="Campaign"?"—":c.viewsNum==null?"Unavailable":appTraffic(c,c.viewsNum,app)});
   }
-  if (metrics.includes("Buyer Inquiries")) cols.push({key:"Lifetime buyer inquiries",fn:c=>c.inquiries});
+  if (metrics.includes("Buyer Inquiries")) cols.push({key:"Run buyer inquiries",fn:c=>c.record!=="Campaign"?"—":c.inquiries ?? "Unavailable"});
+  const rates = [
+    ["Clicks","Run clicks",r=>r.tapsNum],
+    ["CTR","Run CTR (%)",r=>r.viewsNum ? (100*r.tapsNum/r.viewsNum).toFixed(2) : "—"],
+    ["Click to lead","Run click to lead (%)",r=>r.tapsNum ? (100*r.inquiries/r.tapsNum).toFixed(2) : "—"],
+    ["Cost per lead","Run cost per lead (INR incl. GST)",r=>r.inquiries && r.runFee!=null ? (r.runFee/r.inquiries).toFixed(2) : "—"]
+  ];
+  for (const [metric,key,value] of rates) {
+    if (metrics.includes(metric)) cols.push({key,fn:r=>r.record!=="Campaign"?"—":r.tapsNum==null?"Unavailable":value(r)});
+  }
   for (const slot of ["Home Banner","Featured Listing","In-App Feed Card"]) {
-    if (metrics.includes(slot)) cols.push({key:slot+" active on demo date",fn:r=>r.record!=="Campaign"?"—":r.slot===slot && ["Live","Expiring Soon"].includes(r.status)?"Yes":"No"});
+    if (metrics.includes(slot)) cols.push({key:slot+" active on demo date",fn:r=>r.record!=="Campaign"?"—":r.slot===slot && r.activeRun?"Yes":"No"});
+  }
+  for (const col of cols.filter(c=>c.key.endsWith("(INR)"))) {
+    const amount=col.fn;
+    col.fn=r=>r.record==="Campaign"?"—":amount(r);
   }
   return { cols, rows };
 }
@@ -1328,7 +1650,7 @@ function downloadByFormat(rep) {
   const { cols, rows } = buildFilteredReportRows(rep);
   const htmlCell = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
   const escCsv = csvCell;
-  const rangeNote = rep.startDate && rep.endDate ? ` (${rep.startDate} to ${rep.endDate}) · Lifetime performance for overlapping campaigns · Billing by transaction date` : "";
+  const rangeNote = rep.startDate && rep.endDate ? ` (${rep.startDate} to ${rep.endDate}) · ${reportScope}${rep.metrics?.includes("GST Collected")?" "+gstScope:""}` : "";
 
   if (rep.format === "Excel") {
     // Non-overlapping groups so Both Apps revenue/inquiries are NEVER double-counted
@@ -1372,31 +1694,39 @@ document.querySelectorAll('[role="tablist"]').forEach(group => {
   });
 });
 
+document.getElementById("show-demo-jobs").onchange=renderReportsPage;
 function renderReportsPage() {
+  document.getElementById("expiry-window").textContent=displayDate(TODAY_ISO)+" – "+displayDate(shiftIso(TODAY_ISO,6))+" inclusive · Includes paused paid campaigns.";
   const tbody = document.getElementById("reports-table-body");
   if (!tbody) return;
   const q = window.getSearchQuery();
-  const visible = reportsList.filter((r) => !q || r.name.toLowerCase().includes(q) || r.format.toLowerCase().includes(q) || r.status.toLowerCase().includes(q));
+  const formatOf=r=>["PDF","HTML"].includes(r.format)?"HTML (Print)":r.format==="Excel"?"Grouped HTML":"CSV";
+  const statusOf=r=>r.icon==="edit"?"Simulated":r.icon==="cancel"?"Example · 85%":"Saved";
+  const visible = reportsList.filter(r=>r.icon==="download" || document.getElementById("show-demo-jobs").checked).filter((r) => !q || [r.name,formatOf(r),statusOf(r)].some(value=>value.toLowerCase().includes(q)));
+  if(pageState.currentPage==="reports") searchFeedback(q,visible.length,"configuration");
   if (!visible.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#334155;padding:28px;">${q ? `No exports match "${htmlText(q)}". <button type="button" class="link-btn" data-clear-search>Clear search</button>` : `No scheduled or recent exports. Click <strong>+ Custom report</strong> to generate one.`}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#334155;padding:28px;">${q ? `No configurations match "${htmlText(q)}". <button type="button" class="link-btn" data-clear-search>Clear search</button>` : `No saved configurations. Click <strong>+ Custom report</strong> to generate one.`}</td></tr>`;
     const clr = tbody.querySelector("[data-clear-search]");
     if (clr) clr.onclick = window.clearActiveSearch;
     return;
   }
-  const section = {download:"Saved configurations",edit:"Schedules · Demo only",cancel:"Sample jobs"};
+  const section = {download:"Saved configurations",edit:"Schedules · Simulation only",cancel:"Sample jobs"};
   const order = ["download","edit","cancel"];
   visible.sort((a,b)=>order.indexOf(a.icon)-order.indexOf(b.icon));
   tbody.innerHTML = visible.map((r,i) => {
     const realIdx = reportsList.indexOf(r);
-    const fmtDisplay = ["PDF", "HTML"].includes(r.format) ? "HTML (Print)" : r.format === "Excel" ? "Grouped HTML" : "CSV";
+    const fmtDisplay=formatOf(r);
     return `
       ${visible[i-1]?.icon!==r.icon ? `<tr class="report-divider"><th colspan="5" scope="colgroup">${section[r.icon]}</th></tr>` : ""}
       <tr>
         <td data-label="Report"><strong>${htmlText(r.name)}</strong><div class="buyers-subtitle">${r.startDate && r.endDate ? displayDate(r.startDate)+" – "+displayDate(r.endDate) : "Incomplete dates"} · ${r.metrics?.length || 0} metrics</div></td>
         <td data-label="Format"><span class="fmt-pill">${fmtDisplay}</span></td>
         <td data-label="Saved / frequency">${r.icon==="edit"?"Every Friday":r.savedAt ? new Date(r.savedAt).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}) : "Demo data"}</td>
-        <td data-label="Status">${r.icon==="edit"?"Simulated":r.icon==="cancel"?"Example · 85%":"Saved"}</td>
-        <td data-label="Action"><button class="action-icon-btn" type="button" data-rep-idx="${realIdx}" data-rep-act="${r.icon}" aria-label="${r.icon==="cancel"?"Remove":r.icon==="download"?"Generate now":"Edit"} ${htmlText(r.name)}">${SVG_ICONS[r.icon]} ${r.icon==="edit"?"Edit":r.icon==="cancel"?"Remove":"Generate now"}</button></td>
+        <td data-label="Status">${statusOf(r)}</td>
+        <td data-label="Action"><div class="report-actions"><button class="action-icon-btn" type="button" data-rep-idx="${realIdx}" data-rep-act="${r.icon}" aria-label="${r.icon==="cancel"?"Remove":r.icon==="download"?"Generate now":"Edit"} ${htmlText(r.name)}">${SVG_ICONS[r.icon]} ${r.icon==="edit"?"Edit":r.icon==="cancel"?"Remove":"Generate now"}</button>
+          ${r.icon==="download"?`<button type="button" data-rep-idx="${realIdx}" data-rep-act="edit" aria-label="Edit or rename ${htmlText(r.name)}">Edit</button>
+          <button type="button" data-rep-idx="${realIdx}" data-rep-act="delete" aria-label="Delete ${htmlText(r.name)}">Delete</button>`:""}
+        </div></td>
       </tr>`;
   }).join("");
 
@@ -1412,9 +1742,21 @@ function renderReportsPage() {
         }
         downloadByFormat(rep);
         window.showToast(`Downloaded ${rep.name} (${rep.format==="CSV"?"CSV":"HTML"})`);
+      } else if (btn.dataset.repAct==="delete") {
+        window.openDeleteModal(rep.name,()=>{
+          const prior=reportsList;
+          reportsList=prior.filter(item=>item!==rep);
+          if (!window.persistState()) { reportsList=prior;return false; }
+          renderReportsPage();
+          window.showToast("Configuration removed");
+        },{title:"Delete "+rep.name+"?",message:"Only this saved configuration will be removed. Your downloaded files stay on this device.",confirmLabel:"Delete configuration"});
       } else if (btn.dataset.repAct === "cancel") {
         reportsList.splice(idx, 1);
-        window.persistState();
+        if (!window.persistState()) {
+          reportsList.splice(idx,0,rep);
+          document.querySelector("#persist-error-banner span").prepend("Removal failed. The configuration was kept. ");
+          return;
+        }
         renderReportsPage();
         window.showToast(`Removed "${rep.name}"`);
       } else {
@@ -1434,7 +1776,7 @@ pageState.searchByPage = { dashboard: "", requests: "", reports: "" };
 const SEARCH_PLACEHOLDERS = {
   dashboard: "Search promotion requests",
   requests: "Search requests and billing",
-  reports: "Search export history",
+  reports: "Search report configurations",
 };
 
 window.getSearchQuery = function () {
@@ -1478,11 +1820,14 @@ function switchPage(page, opts = {}) {
     const tab = queueTabs.includes(opts.subtab) ? opts.subtab : pageState.reqTab;
     opts = {...opts,subtab:tab};
     pageState.reqTab=tab;
+    pageState.extensionsOnly=opts.extensionsOnly ?? (opts.fromHistory && location.hash.startsWith("#requests/payment/extensions"));
+    if (opts.extensionsOnly) pageState.selectedPayment=0;
     const query = opts.query ?? (opts.reqId || opts.inquiryId ? "" : pageState.requestQueries[tab] || "");
     pageState.searchByPage.requests = pageState.requestQueries[tab] = query;
     document.getElementById("clear-queue").hidden=!query;
     if (opts.inquiryId) {
       pageState.inqAppFilter="all";
+      pageState.selectedInquiryId = opts.inquiryId;
       pageState.selectedInquiry=Math.max(0,IN_APP_INQUIRIES.findIndex(i=>i.id===opts.inquiryId));
     }
   }
@@ -1493,7 +1838,8 @@ function switchPage(page, opts = {}) {
     if (active) btn.setAttribute("aria-current", "page");
     else btn.removeAttribute("aria-current");
   });
-  document.getElementById("header-search-wrap").classList.toggle("hidden", page === "campaigns");
+  document.getElementById("search-tools").hidden=page==="campaigns";
+  searchFeedback("",0,"");
   document.getElementById("header-campaigns-actions").classList.toggle("hidden", page !== "campaigns");
   document.getElementById("advertiser-demo").hidden = !["dashboard","requests","campaigns"].includes(page);
   const titleEl = document.querySelector(".header-title");
@@ -1508,12 +1854,12 @@ function switchPage(page, opts = {}) {
   // Independent search query & honest placeholder per screen (#21)
   const sInput = document.getElementById("search-input");
   if (sInput && SEARCH_PLACEHOLDERS[page]) {
-    sInput.placeholder = page==="requests" && opts.subtab==="payment" ? "Search receipts or extensions" : SEARCH_PLACEHOLDERS[page];
+    sInput.placeholder = page==="requests" && opts.subtab==="payment" ? "Search receipts or references" : SEARCH_PLACEHOLDERS[page];
     sInput.setAttribute("aria-label",sInput.placeholder);
     sInput.value = pageState.searchByPage[page] || "";
   }
   // URL hash history without breaking reload (#38)
-  const route = page==="requests" ? "#requests/"+opts.subtab : "#"+page;
+  const route = page==="requests" ? "#requests/"+opts.subtab+(pageState.extensionsOnly?"/extensions":"") : "#"+page;
   if (!opts.fromHistory && location.hash!==route) {
     try { history.pushState({ page, subtab: opts.subtab || null }, "", route); } catch { /* ignore */ }
   }
@@ -1531,7 +1877,7 @@ function switchPage(page, opts = {}) {
       document.querySelectorAll(".leads-panel").forEach((p) => p.classList.toggle("active", p.id === `req-panel-${opts.subtab}`));
     }
     renderRequestsQueue(); renderPaymentQueue(); renderBuyerInquiries(); renderRejectedQueue();
-    const target = opts.reqId ? "[data-req-id][aria-pressed=true]" : opts.inquiryId ? "[data-binq-idx][aria-pressed=true]" : opts.openPayment ? "[data-pay-idx][aria-pressed=true]" : null;
+    const target = opts.reqId ? "[data-req-id][data-current-row=true]" : opts.inquiryId ? "[data-binq-idx][aria-pressed=true]" : opts.openPayment ? "[data-pay-idx][aria-pressed=true]" : null;
     if (target && matchMedia("(max-width:960px)").matches) requestAnimationFrame(()=>document.querySelector(".leads-panel.active "+target)?.click());
   } else if (page === "campaigns") {
     renderCampaignsPage();
@@ -1563,7 +1909,7 @@ window.addEventListener("popstate", (e) => {
     return;
   }
   if (hash==="campaign-detail") {
-    const campaign = CAMPAIGNS.find(c=>c.id===e.state?.campaignId);
+    const campaign = historyCampaign(e.state?.campaignId);
     if (campaign) return window.switchPage(hash,{fromHistory:true,campaign});
   }
   if (["profile","report-wizard"].includes(hash)) return window.switchPage(hash,{fromHistory:true});
@@ -1572,7 +1918,10 @@ window.addEventListener("popstate", (e) => {
     history.replaceState({page:"campaigns"},"","#campaigns");
     return window.switchPage("campaigns",{fromHistory:true});
   }
-  if (valid.has(hash)) window.switchPage(hash, { fromHistory: true, subtab: subtab || e.state?.subtab });
+  if (valid.has(hash)) {
+    window.switchPage(hash, { fromHistory: true, subtab: subtab || e.state?.subtab });
+    restoreMobileSelection();
+  }
 });
 
 document.querySelectorAll("[data-req-subtab]").forEach((btn) => {
@@ -1586,7 +1935,7 @@ document.querySelectorAll("[data-req-subtab]").forEach((btn) => {
 
 document.querySelectorAll("[data-inq-filter]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    pageState.inqAppFilter = btn.dataset.inqFilter; pageState.selectedInquiry = 0;
+    pageState.inqAppFilter = btn.dataset.inqFilter; pageState.selectedInquiry = 0; pageState.selectedInquiryId = null; pageState.inqPage = 0;
     document.querySelectorAll("[data-inq-filter]").forEach((b) => b.classList.toggle("active", b === btn));
     renderBuyerInquiries();
   });
@@ -1610,8 +1959,32 @@ document.getElementById("camp-search-input").addEventListener("input", (e) => {
 
 function openOverviewQueue(subtab,openPayment=false) {
   const query = subtab === "review" ? pageState.searchByPage.dashboard : "";
-  if (subtab === "inquiries") document.querySelector('[data-inq-filter="all"]').click();
+  if (subtab === "inquiries") {
+    pageState.inqStatusFilter = "all";
+    pageState.inqCampaignFilter = "all";
+    pageState.inqPage = 0;
+    document.querySelector('[data-inq-filter="all"]').click();
+  }
   window.switchPage("requests", { subtab,query,openPayment });
+}
+
+function revealCampaign(id) {
+  const c=historyCampaign(id);
+  if (!c) return;
+  const previous={query:pageState.campaignSearch,status:pageState.campaignStatusFilter,app:pageState.campaignFilter};
+  const hidden=!getFilteredCampaigns().includes(c);
+  if (hidden) openCampaignGroup(isArchived(c)?"Archived":"all");
+  pageState.selectedCampaignId=id;
+  window.switchPage("campaigns");
+  document.querySelector('[data-camp-id][data-current-row="true"]')?.click();
+  const restore=document.getElementById("restore-filters");
+  restore.hidden=!hidden;
+  restore.onclick=()=>{
+    restore.hidden=true;
+    document.getElementById("camp-search-input").value=pageState.campaignSearch=previous.query;
+    statusSelect.value=pageState.campaignStatusFilter=previous.status;
+    document.querySelector('[data-camp-tab="'+previous.app+'"]').click();
+  };
 }
 
 function openCampaignGroup(status) {
@@ -1627,8 +2000,15 @@ document.querySelector('[data-overview="rev"]').onclick = () => {
   window.switchPage("reports");
 };
 document.querySelector('[data-overview="active"]').onclick = () => openCampaignGroup("Live");
-document.querySelector('[data-overview="conv"]').onclick = () => openOverviewQueue("inquiries");
-document.querySelector('[data-overview="pending"]').onclick = () => window.switchPage("requests",{subtab:"payment",query:"Extension"});
+document.querySelector('[data-overview="conv"]').onclick = () => {
+  conversion=true;
+  document.getElementById("funnel-range").value="All Apps";
+  window.refreshFunnelFromCampaigns();
+  document.getElementById("performance").scrollIntoView({block:"center"});
+  document.getElementById("view-toggle").focus({preventScroll:true});
+};
+document.getElementById("mobile-review").onclick=()=>openOverviewQueue("review");
+document.querySelector('[data-overview="pending"]').onclick = () => window.switchPage("requests",{subtab:"payment",query:"",extensionsOnly:true});
 document.getElementById("dash-inactive").onclick = () => openCampaignGroup("inactive");
 document.getElementById("dash-view-all-req").onclick = () => openOverviewQueue("review");
 document.getElementById("open-create-camp").addEventListener("click", () => window.switchPage("campaign-editor", { mode: "create", resetDraft: true, returnTo: "campaigns" }));
@@ -1642,7 +2022,7 @@ document.querySelectorAll("[data-template-dl]").forEach((btn) => {
       const {rows,cols} = buildFilteredReportRows({metrics:["Total Revenue (INR)","GST Collected","Refunds"]});
       csv = [cols.map(c=>csvCell(c.key)).join(","), ...rows.map(r=>cols.map(c=>csvCell(c.fn(r))).join(","))].join("\n");
     } else if (file.includes("user-vs-agent")) {
-      csv = "Campaign,App,Slot,Est lifetime views,Est lifetime taps,Est lifetime inquiries,Lifetime CTR %,Lifetime conversion %\n" + CAMPAIGNS.filter(c=>c.status!=="Draft").flatMap((c) => c.apps.map((app) => {
+      csv = "Campaign,App,Slot,Est lifetime views,Est lifetime clicks,Est lifetime leads,Lifetime CTR %,Lifetime conversion %\n" + campaignHistory().filter(c=>c.status!=="Draft").flatMap((c) => c.apps.map((app) => {
         const v = appTraffic(c,c.viewsNum,app);
         const t = appTraffic(c,c.tapsNum,app);
         const inq = c.appSplit?.find(a=>a.app===app)?.count ?? appTraffic(c,c.inquiries,app);
@@ -1652,9 +2032,9 @@ document.querySelectorAll("[data-template-dl]").forEach((btn) => {
       })).join("\n");
     } else {
       const expiringOrEnded = CAMPAIGNS.filter((c) => c.payStatus === "Paid" && c.status !== "Draft" && c.endDate >= TODAY_ISO && c.endDate <= shiftIso(TODAY_ISO, 6));
-      csv = "Campaign,Land ID,Owner,Status,End Date,Days Left\n" + expiringOrEnded.map((c) => [c.name, c.landId, c.owner, c.status, c.endDate, c.daysLeft].map(csvCell).join(",")).join("\n");
+      csv = `Campaign,Land ID,Owner,Status,End Date,Days Left,From (inclusive),To (inclusive)\n` + expiringOrEnded.map((c) => [c.name, c.landId, c.owner, c.status, c.endDate, c.daysLeft,TODAY_ISO,shiftIso(TODAY_ISO,6)].map(csvCell).join(",")).join("\n");
     }
-    window.downloadFile(file, csv);
+    window.downloadFile(file.includes("expiring")?`expiring-${TODAY_ISO}-to-${shiftIso(TODAY_ISO,6)}.csv`:file, csv);
     window.showToast(`Downloaded ${file}`);
   };
 });

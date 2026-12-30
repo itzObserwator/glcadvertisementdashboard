@@ -872,43 +872,16 @@ body.workspace .template-card:hover {
   border-color: rgba(61, 74, 13, 0.24) !important;
   transform: translateY(-2px);
 }
-/* Signature Editorial Card Icons (flat, centered, high contrast on desktop & mobile) */
 body.workspace .template-icon {
-  position: static !important;
-  transform: none !important;
-  scale: 1 !important;
-  width: 44px !important;
-  height: 44px !important;
-  margin: 0 0 14px 0 !important;
-  display: inline-grid !important;
-  place-items: center !important;
-  border-radius: 12px !important;
-  background: var(--rdl-lime-wash) !important;
+  border-radius: 11px !important;
+  background: linear-gradient(145deg, #f3fbdd 0%, #e4f0b7 100%) !important;
   color: var(--rdl-olive) !important;
-  box-shadow: none !important;
-  border: 1px solid rgba(47, 59, 7, 0.1) !important;
-}
-body.workspace .template-icon::before,
-body.workspace .template-icon::after {
-  content: none !important;
-  display: none !important;
-}
-body.workspace .template-icon svg {
-  width: 22px !important;
-  height: 22px !important;
-  transform: none !important;
-  stroke: currentColor !important;
-}
-body.workspace .template-card:hover .template-icon {
-  transform: translateY(-1px) !important;
 }
 body.workspace .template-card:nth-child(2) .template-icon {
-  background: #1b2407 !important;
-  border-color: #1b2407 !important;
-  color: #d9ee3e !important;
+  color: #ffffff !important;
 }
 body.workspace .template-card:nth-child(2) .template-icon svg {
-  stroke: #d9ee3e !important;
+  stroke: #ffffff !important;
 }
 body.workspace .reports-table th {
   background: #f6f7f4 !important;
