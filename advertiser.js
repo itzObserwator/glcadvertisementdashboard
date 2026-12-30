@@ -13,7 +13,7 @@
     },
     {
       property:"Kollur Villa Plots", owner:"Sravan Kumar", initials:"SK", landId:"GLC-LAND-4288",
-      phone:"+91 99XXX XXXXX", email:"sravan@example.com", zone:"Hyderabad +50km", creativeImg:"./assets/ad-preview-building.png",
+      phone:"+91 99XXX XXXXX", email:"sravan@example.com", zone:"Hyderabad +50km", creativeImg:"./assets/ad-preview-building.jpg",
       headline:"HMDA villa plots minutes from ORR", apps:["User App","Agent App"], slot:"Home Banner"
     },
   ];
@@ -116,7 +116,7 @@
     row.classList.add("promotion-row");
     const image=document.createElement("img");
     image.alt="";
-    image.src=src || "./assets/creative-sunset.png";
+    image.src=src || "./assets/creative-sunset.jpg";
     const info=document.createElement("span");
     const meta=document.createElement("small");
     meta.textContent=description;

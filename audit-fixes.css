@@ -24,29 +24,22 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .dashboard-canvas,
 .main-content,
 .page-view,
-.bottom-content,
-.top-content,
-.lower-content,
 .panel-card,
 .buyers-card,
 .donut-card,
 .funnel-card,
-.card-container,
 .kpi-card,
 .leads-all-grid,
 .retarget-grid,
 .new-lead-detail-grid,
 .campaigns-layout,
-.campaigns-left,
 .camp-detail-panel,
 .detail-mid-grid,
 .detail-bottom-grid,
 .editor-layout,
 .editor-col,
 .editor-card,
-.white-card,
-.inquiry-meta,
-.camp-body {
+.white-card {
   min-width: 0;
 }
 
@@ -57,29 +50,6 @@ button.profile-info {
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-}
-
-/* Card wrappers: separate native selection button & actions menu button (#35) */
-.inquiry-card {
-  display: flex;
-  align-items: stretch;
-  padding: 0;
-  gap: 0;
-}
-.inquiry-card-select {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px 22px;
-  border: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  color: inherit;
-  border-radius: 20px;
 }
 .camp-card-select {
   flex: 1;
@@ -102,13 +72,7 @@ button.profile-info {
 }
 
 /* High-contrast text overrides — >= 4.5:1 for normal text (#36) */
-.trend-note,
 .buyers-subtitle,
-.panel-subtitle,
-.metric-label,
-.inquiry-sub-row,
-.camp-channel,
-.camp-stats small,
 .chip-meta,
 .journey-time,
 .journey-sub,
@@ -117,24 +81,12 @@ button.profile-info {
 .notif-pop-tag,
 .notif-pop-body p,
 .notif-pop-time,
-.ckpi-foot,
 .cs-box small,
 .detail-section-label,
 .summary-row,
 .table-foot-row {
   color: #334155 !important;
 }
-.panel-subtitle {
-  font-size: 12px;
-  font-weight: 400;
-  margin-top: 2px;
-}
-.trend-up,
-.metric-delta.up {
-  color: #166534 !important;
-  font-weight: 600 !important;
-}
-.metric-delta.down { color: #b91c1c !important; font-weight: 600 !important; }
 .pay-status-pill.paid,
 .camp-status-pill.active {
   background: #dcfce7 !important;
@@ -172,17 +124,13 @@ button.profile-info {
   border-color: #cbd5e1 !important;
 }
 .wstep.active { color: #081021 !important; }
-.subtab-count { color: #1e293b !important; }
-.legend-name,
-.kpi-title,
-.ckpi-top {
+.legend-name {
   font-size: 11px !important;
   color: #1e293b !important;
 }
 
 /* KPI footer & note readability (#19) */
 .kpi-head { gap: 8px; }
-.kpi-title { white-space: normal !important; line-height: 1.25 !important; }
 .kpi-footer { flex-wrap: wrap !important; row-gap: 2px; column-gap: 6px; }
 .kpi-value { font-size: clamp(22px, 2.4vw, 32px) !important; }
 
@@ -311,25 +259,8 @@ button.profile-info {
   margin-top: 14px;
 }
 
-/* Mobile jump bar for Campaigns / Requests (#18) */
-.mobile-jump-btn {
-  display: none;
-  margin-top: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #2f3b07;
-  background: #eef6d6;
-  border: 1px solid #d9e6b2;
-  border-radius: 999px;
-  padding: 6px 14px;
-  cursor: pointer;
-}
-
 /* Desktop 1280px reflow so all 6 table columns fit without harsh clipping (#12) */
 @media (max-width: 1380px) {
-  .lower-content {
-    grid-template-columns: minmax(0, 1fr) 360px !important;
-  }
   .order-table th,
   .order-table td {
     padding: 12px 10px !important;
@@ -359,23 +290,13 @@ button.profile-info {
     justify-content: space-between;
   }
   .nav-item { flex: 1; text-align: center; padding: 8px 10px; }
-  .top-content,
-  .lower-content {
-    grid-template-columns: minmax(0, 1fr) !important;
-    height: auto !important;
-  }
   .funnel-card { height: auto !important; }
-  .card-container {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-rows: auto !important;
-  }
   .kpi-card { width: 100% !important; height: auto !important; min-height: 146px; }
 }
 
 @media (max-width: 900px) {
   .profile-desc { display: none !important; }
   .profile-section { margin-left: auto; gap: 12px !important; }
-  .mobile-jump-btn { display: inline-flex; }
 }
 
 /* Phone screens <= 720px (#11, #13, #15, #16, #17, #18, #19) */
@@ -405,7 +326,6 @@ button.profile-info {
   .panel-header { flex-wrap: wrap !important; gap: 8px !important; }
   .donut-legend { grid-template-columns: 1fr !important; column-gap: 0 !important; }
   .donut-visual, #donut-svg-host, .donut-svg { width: min(220px, 72vw) !important; height: min(220px, 72vw) !important; }
-  .order-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
 
   /* Stacked Reports rows on mobile so actions are ALWAYS visible (#13) */
   .reports-table-wrap { overflow-x: visible !important; }
@@ -460,16 +380,5 @@ button.profile-info {
   .camp-card { flex-direction: column !important; }
   .camp-card-select { flex-direction: column !important; width: 100%; align-items: stretch !important; }
   .camp-card-actions { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92); border-radius: 999px; }
-
-  /* Request cards & contact rows (#16) */
-  .inquiry-card-select { padding: 14px !important; }
-  .inquiry-left { flex-wrap: wrap !important; gap: 10px !important; }
-  .inquiry-sub-row { flex-wrap: wrap !important; gap: 4px !important; }
   .contact-row { flex-wrap: wrap !important; gap: 8px !important; }
-}
-
-@media (max-width: 420px) {
-  .card-container { grid-template-columns: 1fr !important; }
-  .order-metrics { grid-template-columns: 1fr !important; }
-  .leads-subnav.four-col { grid-template-columns: 1fr !important; }
 }

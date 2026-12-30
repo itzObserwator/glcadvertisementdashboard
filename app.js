@@ -442,15 +442,9 @@ function showToast(msg, opts = {}) {
 }
 window.showToast = showToast;
 
-window.getDonutScale = function () { return 1.0; };
-
 window.getDonutMode = function () {
   const sel = document.getElementById("donut-range");
   return sel ? sel.value : "placement";
-};
-
-window.getDonutRangeLabel = function () {
-  return "Net revenue";
 };
 
 let entranceTl;

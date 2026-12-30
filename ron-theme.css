@@ -517,8 +517,6 @@ body.workspace .app-pill.agent {
    ===================================================== */
 body.workspace .panel-card,
 body.workspace .white-card,
-body.workspace .lead-detail-card,
-body.workspace .campaigns-left,
 body.workspace .camp-detail-panel,
 body.workspace .editor-card,
 body.workspace .wizard-card,
@@ -528,9 +526,6 @@ body.workspace .preview-stage,
 body.workspace .trend-chart-card,
 body.workspace .sources-card,
 body.workspace .reports-table-wrap,
-body.workspace .inquiry-list,
-body.workspace .retarget-kpi,
-body.workspace .ckpi-card,
 body.workspace .dkpi-card,
 body.workspace .template-card {
   background: #ffffff !important;
@@ -543,8 +538,6 @@ body.workspace .template-card {
 
 /* Wrapper grids stay transparent so inner cards float cleanly without nested boxes */
 body.workspace .templates-grid,
-body.workspace .retarget-kpis,
-body.workspace .campaign-kpis,
 body.workspace .detail-kpi-row,
 body.workspace .editor-col:first-child {
   background: transparent !important;
@@ -750,15 +743,6 @@ body.workspace .buyers-card .order-table tbody tr:focus-visible td {
 /* =====================================================
    4. REQUESTS, BILLING & INQUIRIES
    ===================================================== */
-body.workspace .request-line {
-  background: transparent !important;
-  border-bottom: 1px solid var(--rdl-border) !important;
-  transition: background 0.16s ease !important;
-}
-body.workspace .request-line:hover {
-  background: var(--rdl-surface-hover) !important;
-}
-body.workspace .request-line[aria-pressed="true"],
 body.workspace .dropoff-card.selected,
 body.workspace .new-lead-chip.selected {
   background: var(--rdl-lime-wash) !important;
@@ -772,13 +756,9 @@ body.workspace .gold-tier-card {
 body.workspace .gold-tier-card .tier-kicker {
   color: #d9ee3e !important;
 }
-body.workspace .retarget-kpi,
-body.workspace .ckpi-card,
 body.workspace .dkpi-card {
   padding: 20px 24px !important;
 }
-body.workspace .retarget-kpi strong,
-body.workspace .ckpi-val,
 body.workspace .dkpi-val {
   font-weight: 700 !important;
   letter-spacing: -0.03em !important;
@@ -913,7 +893,6 @@ body.workspace .summary-budget strong {
   color: #d9ee3e !important;
 }
 body.workspace .platform-tile.selected,
-body.workspace .pkg-tile.selected,
 body.workspace .metric-opt.selected,
 body.workspace .format-opt.selected {
   background: var(--rdl-lime-wash) !important;

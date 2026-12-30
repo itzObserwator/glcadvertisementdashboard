@@ -7,7 +7,7 @@ const BLANK_DRAFT = () => ({
   apps: ["User App", "Agent App"], slot: "Home Banner", zone: "Hyderabad +50km",
   baseFee: 0, startDate: TODAY_ISO, endDate: shiftIso(TODAY_ISO,13),
   payStatus: "Waived (Internal)", invoice: "INTERNAL",
-  headline: "", creativeImg: "./assets/creative-sunset.png", isCustomImg: false,
+  headline: "", creativeImg: "./assets/creative-sunset.jpg", isCustomImg: false,
 });
 
 const flowState = {
@@ -179,7 +179,7 @@ window.prefillAndOpenEditor = function (req) {
     apps: [...req.apps], slot: req.slot, zone: /zone/i.test(req.zone) ? req.zone : `${req.zone} Zone`, baseFee: req.baseFee,
     startDate: TODAY_ISO, endDate: shiftIso(TODAY_ISO, req.days-1),
     payStatus: req.payStatus, invoice: req.invoice, headline: req.headline,
-    creativeImg: req.creativeImg || "./assets/creative-sunset.png", isCustomImg: false,
+    creativeImg: req.creativeImg || "./assets/creative-sunset.jpg", isCustomImg: false,
   };
   window.switchPage("campaign-editor", { mode: "create", resetDraft: false, returnTo: "requests" });
 };
@@ -1108,7 +1108,7 @@ document.getElementById("ed-file-input").addEventListener("change", (e) => {
 });
 
 document.getElementById("ed-remove-creative").onclick = () => {
-  flowState.draft.creativeImg = "./assets/creative-sunset.png";
+  flowState.draft.creativeImg = "./assets/creative-sunset.jpg";
   flowState.editorDirty = true;
   flowState.draft.isCustomImg = false;
   document.getElementById("ed-creative-thumb").src = flowState.draft.creativeImg;

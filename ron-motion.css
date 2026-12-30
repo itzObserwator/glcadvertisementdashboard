@@ -141,16 +141,13 @@
 /* Subtle GPU polish on interactive buttons */
 .btn-olive-pill,
 .btn-outline-pill,
-.btn-lime-pill,
 .btn-pill-sm,
 .toggle-btn,
-.leads-subtab,
 .mini-filter-pill {
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
 }
 .btn-olive-pill:active,
 .btn-outline-pill:active,
-.btn-lime-pill:active,
 .btn-pill-sm:active,
 .mini-filter-pill:active {
   transform: scale(0.97);

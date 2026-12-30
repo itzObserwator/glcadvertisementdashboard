@@ -139,7 +139,7 @@
   }
 
   // -------------------- 3. CURSOR SPOTLIGHT ON CARDS --------------------
-  const SPOTLIGHT_SEL = ".overview-totals .kpi-card, .template-card, .ckpi-card, .dkpi-card, .retarget-kpi, .white-card.gold-tier-card";
+  const SPOTLIGHT_SEL = ".overview-totals .kpi-card, .template-card, .dkpi-card, .white-card.gold-tier-card";
   function attachSpotlights(root = document) {
     root.querySelectorAll(SPOTLIGHT_SEL).forEach((el) => {
       if (el.dataset.ronSpot) return;

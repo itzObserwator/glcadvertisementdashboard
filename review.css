@@ -1,12 +1,11 @@
 /* Keep text and surface paired when the workspace theme overrides card backgrounds. */
-body.workspace :is(.retarget-kpi:first-child,.ckpi-card:nth-child(2),.dkpi-card:first-child) {
+body.workspace .dkpi-card:first-child {
   background:#1d280b !important;
   color:white !important;
 }
-body.workspace :is(.retarget-kpi:first-child,.ckpi-card:nth-child(2),.dkpi-card:first-child) :is(strong,small,.dkpi-val,.dkpi-head,.dkpi-sub,.ckpi-top,.ckpi-val,span:not(.dkpi-icon)) {
+body.workspace .dkpi-card:first-child :is(strong,small,.dkpi-val,.dkpi-head,.dkpi-sub,span:not(.dkpi-icon)) {
   color:#fff !important;
 }
-body.workspace #ckpi-rev-bar {background:#c3db42 !important}
 .demo-date,#chart-note,#trend-period {font-size:13px;color:#475467;line-height:1.55}
 body.workspace #performance {display:flex;flex-direction:column;gap:12px;height:auto;min-width:0;justify-content:flex-start}
 #performance [hidden] {display:none!important}
@@ -39,20 +38,16 @@ body.workspace [data-slot="In-App Feed Card"] .phone-ad-media {aspect-ratio:1}
 .dropzone:focus-within,body.workspace [aria-invalid=true] {outline:2px solid #973911}
 body.workspace .tbar {text-align:center;font-size:12px;color:#15220a;font-weight:700}
 body.workspace .tbar-col.active .tbar {color:#fff}
-body.workspace .request-line[aria-pressed=true],body.workspace .dropoff-card.selected,body.workspace .new-lead-chip.selected {box-shadow:inset 3px 0 #526720!important}
+body.workspace .dropoff-card.selected,body.workspace .new-lead-chip.selected {box-shadow:inset 3px 0 #526720!important}
 body.workspace #page-campaign-detail small {white-space:normal;overflow-wrap:anywhere;max-width:100%}
 body.workspace .cs-box {min-width:0}
 @media(max-width:960px){
-  body.workspace .detail-open > :not(.queue-head,.return-list,[aria-pressed=true],:has([aria-pressed=true])) {display:none!important}
+  body.workspace .detail-open > :not(.return-list,[aria-pressed=true],:has([aria-pressed=true])) {display:none!important}
   .return-list {display:block;padding:10px;background:#f1f5db;color:#304316;border-radius:8px}
 }
 @media(max-width:720px){
   body.workspace .inventory-head {display:none!important}
   .mobile-sort {display:flex;align-items:center;justify-content:space-between;margin:6px 0;font-size:13px}
-  body.workspace .campaign-kpis,body.workspace .retarget-kpis {display:grid!important;grid-template-columns:1fr!important;gap:4px!important}
-  body.workspace :is(.campaign-kpis .ckpi-card,.retarget-kpis .retarget-kpi) {display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-height:44px!important;height:auto!important;padding:9px 12px!important;border-radius:11px!important}
-  body.workspace .ckpi-card small,body.workspace .ckpi-card .billing-gauge {display:none!important}
-  body.workspace .ckpi-card .ckpi-val {font-size:18px!important;margin:0}
   body.workspace #performance {padding:15px!important}
   .step-list>div {grid-template-columns:1fr auto}
   .step-list span {grid-column:1/-1}
@@ -63,11 +58,6 @@ body.workspace .cs-box {min-width:0}
 body.workspace #page-dashboard {position:relative}
 body.workspace .legend-name {white-space:normal!important;overflow-wrap:anywhere;min-width:0}
 body.workspace .legend-item {min-width:0;flex-wrap:wrap}
-@media(max-width:720px){
-  body.workspace .ckpi-card:has(#expiring-filter) {padding-right:58px!important}
-  body.workspace .ckpi-card #expiring-filter {height:32px;width:32px;right:9px}
-  body.workspace .live-gauge {display:none!important}
-}
 
 /* Prepaid review and run history */
 .review-stage {display:inline-block;background:#edf2cf;color:#33430d;border-radius:14px;padding:5px 10px;font-weight:600;white-space:normal}

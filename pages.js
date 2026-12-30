@@ -129,7 +129,7 @@ const DEFAULT_CAMPAIGNS = [
   },
   {
     id: "chevella", name: "Chevella Orchard", landId: "GLC-LAND-3775", owner: "Suresh Reddy", type: "Landowner Paid",
-    apps: ["User App", "Agent App"], slot: "In-App Feed Card", thumb: "./assets/creative-sunset.png", hero: "./assets/creative-sunset.png",
+    apps: ["User App", "Agent App"], slot: "In-App Feed Card", thumb: "./assets/creative-sunset.jpg", hero: "./assets/creative-sunset.jpg",
     headline: "Weekend orchard plots with clear title in Chevella", status: "Expiring Soon", payStatus: "Paid",
     baseFee: 15000, fee: 17700, invoice: "INV-2026-0398", duration: "14 Days", daysLeft: "2 days remaining",
     startDate: "2026-12-10", endDate: "2026-12-24", zone: "Chevella Zone",
@@ -375,11 +375,6 @@ function bindCardKeyboard(container, selector) {
   });
 }
 
-function appPillHTML(apps) {
-  if (apps.length === 2) return `<span class="app-pill both">Both Apps</span>`;
-  return apps[0] === "User App" ? `<span class="app-pill user">User App</span>` : `<span class="app-pill agent">Agent App</span>`;
-}
-
 function payPillHTML(status) {
   if (status === "Paid") return `<span class="pay-status-pill paid">● Paid</span>`;
   if (status === "Rejected") return `<span class="pay-status-pill rejected">● Rejected</span>`;
@@ -587,7 +582,7 @@ function renderDashboardPipelineTable() {
   }
   tbody.innerHTML = rows.map((r) => `
     <tr class="clickable-row" data-jump-req="${htmlText(r.id)}" tabindex="0">
-      <td><span class="request-property"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.png')}" alt=""><span>${htmlText(r.property)}<small>${htmlText(r.owner)}</small></span></span></td>
+      <td><span class="request-property"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.jpg')}" alt=""><span>${htmlText(r.property)}<small>${htmlText(r.owner)}</small></span></span></td>
       <td>${htmlText(r.id)}</td>
       <td>${r.apps.length === 2 ? "Both apps" : htmlText(r.apps[0])}</td>
       <td>${htmlText(r.slot)}</td>
@@ -947,7 +942,7 @@ function renderRequestsQueue() {
   listEl.classList.remove("detail-open");
   listEl.innerHTML = visible.map(r => `
     <button class="desk-request" type="button" data-record="${htmlText(r.id)}" data-req-id="${htmlText(r.id)}" data-current-row="${r.id===cur.id}">
-      <span class="inventory-name"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.png')}" alt="">
+      <span class="inventory-name"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.jpg')}" alt="">
         <span><b>${htmlText(r.property)}</b><small>${htmlText(r.owner)} · ${htmlText(r.id)}</small><small>Submitted ${submitted(r).label}</small></span>
       </span>
       <span class="desk-slot">${htmlText(r.slot)}<small>${r.apps.length===2?"Both apps":htmlText(r.apps[0])} · ${dayCount(r.days)}</small></span>
@@ -956,7 +951,7 @@ function renderRequestsQueue() {
     </button>`).join("");
   detailEl.innerHTML = `
       <button class="btn-olive-pill" type="button" id="req-approve-btn">${draftForRequest(cur) ? "Resume draft" : "Review campaign"} →</button>
-    ${propertyPreview(cur.creativeImg || "./assets/creative-sunset.png",cur.property,cur.headline,reviewStatus(cur))}
+    ${propertyPreview(cur.creativeImg || "./assets/creative-sunset.jpg",cur.property,cur.headline,reviewStatus(cur))}
     <div class="desk-id"><span>${htmlText(cur.id)} · ${htmlText(cur.landId)}</span>${payPillHTML(cur.payStatus)}</div>
     <dl class="desk-facts">
       <div><dt>Landowner</dt><dd>${htmlText(cur.owner)}<small>${htmlText(cur.phone)}</small>${cur.email ? `<small>${htmlText(cur.email)}</small>` : ""}</dd></div>
