@@ -37,11 +37,19 @@ function listingPlaceholder(id,background,ink) {
   return "data:image/svg+xml,"+encodeURIComponent(svg);
 }
 const shadnagarArt=listingPlaceholder("GLC-4108","#30451f","#e4efab");
+// Demo catalog. Paid requests and invoices snapshot terms at checkout.
+const defaultPackages = [
+  {key:"field",color:"#83991d",benefit:"Reach buyers browsing farmland listings",pkg:"Field Listing",days:7,slot:"Featured Listing",apps:["User App"],base:10000},
+  {key:"agent",color:"#537465",benefit:"Reach agents sourcing land for clients",pkg:"Agent Spotlight",days:7,slot:"In-App Feed Card",apps:["Agent App"],base:10000},
+  {key:"both",color:"#a7bc1b",benefit:"Reach buyers and agents on both home screens",pkg:"Both Apps Bundle",days:14,slot:"Home Banner",apps:["User App","Agent App"],base:20000}
+];
+let farmlandPackages=structuredClone(defaultPackages);
+let legacyRates={};
 const DEFAULT_PROMO_REQUESTS = [
   {
     id: "PR-1090", submittedOn:"2026-12-23",submittedTime:"13:30", landId: "GLC-LAND-4201", initials: "AN", property: "Keesara Farm Plot", owner: "Arjun Nair",
     phone: "+91 98765 43210", email: "arjun.n@example.com", apps: ["User App", "Agent App"], slot: "Home Banner",
-    pkg: "Both Apps Bundle", days: 14, baseFee: 20000, totalFee: 23600, payStatus: "Paid", invoice: "INV-2026-0421",
+    packageVersion:1,packageKey:"both", pkg: "Both Apps Bundle", days: 14, baseFee: 20000, totalFee: 23600, payStatus: "Paid", invoice: "INV-2026-0421",
     status: "Under Review", zone: "Medchal", headline: "Own clear-title farmland in Keesara from ₹6 Lakhs",
     creativeImg: "./assets/camp-kyc.jpg",
     timeline: [
@@ -52,7 +60,7 @@ const DEFAULT_PROMO_REQUESTS = [
   {
     id: "PR-1088", submittedOn:"2026-12-23",submittedTime:"10:15", landId: "GLC-LAND-4192", initials: "MR", property: "Ibrahimpatnam Acres", owner: "Mohan Rao",
     phone: "+91 98490 31029", email: "mohan.r@example.com", apps: ["Agent App"], slot: "In-App Feed Card",
-    pkg: "Agent Spotlight", days: 7, baseFee: 10000, totalFee: 11800, payStatus: "Paid", invoice: "INV-2026-0423",
+    packageVersion:1,packageKey:"agent", pkg: "Agent Spotlight", days: 7, baseFee: 10000, totalFee: 11800, payStatus: "Paid", invoice: "INV-2026-0423",
     status: "Under Review", zone: "Shadnagar", headline: "Bulk investor plots — commission tier ready",
     creativeImg: listingPlaceholder("GLC-4192","#e1e7cd","#384226"),
     timeline: [
@@ -162,7 +170,7 @@ function seedPaidInvoicesFromRequests(requests) {
       total: r.totalFee,
       apps: [...r.apps],
       slot: r.slot,
-      owner:r.owner, landId:r.landId, date:TODAY_ISO, days:r.days, land:r.property,base:r.baseFee,
+      packageVersion:r.packageVersion,time:r.submittedTime,packageKey:r.packageKey,pkg:r.pkg, owner:r.owner, landId:r.landId, date:TODAY_ISO, days:r.days, land:r.property,base:r.baseFee,
       source: "Paid Request (Awaiting Launch)",
     }));
 }
@@ -236,7 +244,7 @@ window.persistState = function () {
     }
     const payload = JSON.stringify({
       PROMO_REQUESTS, REJECTED_REQUESTS, IN_APP_INQUIRIES,
-      CAMPAIGNS, archivedCampaigns, reportsList, NOTIFICATIONS, paidInvoices, adminProfile, demoDate:TODAY_ISO,
+      farmlandPackages,legacyRates,CAMPAIGNS, archivedCampaigns, reportsList, NOTIFICATIONS, paidInvoices, adminProfile, demoDate:TODAY_ISO,
     });
     localStorage.setItem(STORE_KEY, payload);
     lastSnapshot=payload;
@@ -279,6 +287,8 @@ window.loadPersistedState = function () {
     lastSnapshot=raw;
     if (!raw) return;
     const s = JSON.parse(raw);
+    farmlandPackages=clone(s.farmlandPackages || defaultPackages);
+    legacyRates=s.legacyRates || {};
     if (s.demoDate && Number.isFinite(Date.parse(s.demoDate))) setDemoDate(s.demoDate);
     if (Array.isArray(s.PROMO_REQUESTS)) PROMO_REQUESTS = s.PROMO_REQUESTS;
     if (Array.isArray(s.REJECTED_REQUESTS)) REJECTED_REQUESTS = s.REJECTED_REQUESTS;
@@ -330,7 +340,7 @@ window.loadPersistedState = function () {
       total: r.totalFee,
       apps: [...r.apps],
       slot: r.slot,
-      owner:r.owner, landId:r.landId, date:TODAY_ISO, days:r.days, land:r.property,base:r.baseFee,
+      packageVersion:r.packageVersion,time:r.submittedTime,packageKey:r.packageKey,pkg:r.pkg, owner:r.owner, landId:r.landId, date:TODAY_ISO, days:r.days, land:r.property,base:r.baseFee,
       source: "Paid Request (Awaiting Launch)",
     });
   });
@@ -430,11 +440,11 @@ function lifetimeSpend(c) {
   if (c.status==="Draft") return 0;
   return (c.originalReceipt?.total ?? c.fee ?? 0) + campaignAdjustments(c).reduce((sum,p)=>sum+p.total,0);
 }
-  function availablePeriod(c,days,earliest=TODAY_ISO) {
+  function availablePeriod(c,days,earliest=TODAY_ISO,holds=[]) {
     let start=earliest>TODAY_ISO ? earliest : TODAY_ISO;
     let end=shiftIso(start,days-1);
     let shifted=false;
-    for (const other of [...CAMPAIGNS].sort((a,b)=>a.startDate.localeCompare(b.startDate))) {
+    for (const other of [...CAMPAIGNS,...holds].sort((a,b)=>a.startDate.localeCompare(b.startDate))) {
       if (other===c || !reservesSlot(other) || other.slot!==c.slot ||
         !other.apps.some(a=>c.apps.includes(a)) || other.endDate<start || other.startDate>end) continue;
       start=shiftIso(other.endDate,1);
@@ -467,7 +477,7 @@ function pausedDays(c) {
   return (c.pausedDays || 0)+open;
 }
 function campaignReceipt(c) {
-  return {invoice:c.invoice, start:c.startDate,end:c.endDate,days:parseInt(c.duration,10) || c.paidDays, total:c.fee, base:c.baseFee, confirmedBy:c.confirmedBy, txnRef:c.txnRef,
+  return {packageVersion:c.packageVersion,packageKey:c.packageKey,pkg:c.pkg,invoice:c.invoice, start:c.startDate,end:c.endDate,days:parseInt(c.duration,10) || c.paidDays, total:c.fee, base:c.baseFee, confirmedBy:c.confirmedBy, txnRef:c.txnRef,
     date:c.billingDate || c.startDate, land:c.name, landId:c.landId, owner:c.owner, slot:c.slot, apps:[...c.apps]};
 }
 
@@ -479,7 +489,8 @@ function billingRows() {
     const req = PROMO_REQUESTS.find(r => r.invoice === p.invoice) || REJECTED_REQUESTS.find(r=>r.invoice===p.invoice);
     const apps = p.apps || linked?.apps || req?.apps;
     rows.set(p.invoice, {
-      period:p.start && p.end ? (p.estimated?"Earliest · ":"")+displayDate(p.start)+" – "+displayDate(p.end) : "",
+      paidAt:p.paidAt,time:p.time || req?.submittedTime,packageVersion:p.packageVersion || req?.packageVersion || linked?.packageVersion,
+      packageKey:p.packageKey || req?.packageKey || linked?.packageKey, pkg:p.pkg || req?.pkg, period:p.start && p.end ? (p.estimated?"Earliest · ":"")+displayDate(p.start)+" – "+displayDate(p.end) : "",
       refund: REJECTED_REQUESTS.find(r=>r.invoice===p.invoice),
       currentName:linked?.name || req?.property,currentId:linked?.landId || req?.landId,
       amendments:linked?.amendments || req?.amendments || [],
@@ -523,6 +534,9 @@ window.getCollectedRevenue = () => netRows().reduce((sum,r) => sum + (r.payStatu
 window.resetDemoData = function () {
   setDemoDate("2026-12-23");
   try { localStorage.removeItem(STORE_KEY); lastSnapshot=null; } catch { return showSaveFailure(storageMessage); }
+  farmlandPackages=clone(defaultPackages);
+  legacyRates={};
+  resetPackageFilters();
   PROMO_REQUESTS = clone(DEFAULT_PROMO_REQUESTS);
   REJECTED_REQUESTS = [];
   IN_APP_INQUIRIES = clone(DEFAULT_IN_APP_INQUIRIES);
@@ -594,7 +608,7 @@ function renderDashboardPipelineTable() {
   if (!tbody) return;
   const q = (pageState.searchByPage.dashboard || "").trim().toLowerCase();
   const matched = PROMO_REQUESTS.filter(
-    (r) => !q || r.id.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || [r.invoice,r.checkoutLandId,...(r.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || r.payStatus.toLowerCase().includes(q) || reviewStatus(r).toLowerCase().includes(q)
+    (r) => !q || r.pkg?.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || [r.invoice,r.checkoutLandId,...(r.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || r.payStatus.toLowerCase().includes(q) || reviewStatus(r).toLowerCase().includes(q)
   );
   const rows = matched.slice(0, 4);
   document.getElementById("page-dashboard").classList.toggle("searching",Boolean(q));
@@ -613,7 +627,7 @@ function renderDashboardPipelineTable() {
       <td><span class="request-property"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.jpg')}" alt=""><span>${htmlText(r.property)}<small>${htmlText(r.owner)}</small></span></span></td>
       <td>${htmlText(r.id)}</td>
       <td>${r.apps.length === 2 ? "Both apps" : htmlText(r.apps[0])}</td>
-      <td>${htmlText(r.slot)}</td>
+      <td>${htmlText(r.pkg || r.slot)}<small class="package-terms">${dayCount(r.days)} · ${htmlText(r.slot)}</small></td>
       <td>₹${r.totalFee.toLocaleString("en-IN")}</td>
       <td><span class="review-stage" data-stage="${reviewStatus(r)}">${reviewStatus(r)}</span></td>
     </tr>`).join("");
@@ -681,6 +695,7 @@ function roundedDonutArcPath(cx, cy, rIn, rOut, a0, a1, cornerR = 11) {
     "Z",
   ].join(" ");
 }
+window.roundedDonutArcPath = roundedDonutArcPath;
 
 function renderDonutArcsSVG(pcts, colors) {
   const host = document.getElementById("donut-svg-host");
@@ -804,6 +819,9 @@ function updateDonutLegendLive() {
   renderDonutArcsSVG(pcts, colors);
 }
 
+function expiresThisWeek(c) {
+  return c.payStatus==="Paid" && c.status!=="Draft" && c.endDate>=TODAY_ISO && c.endDate<=shiftIso(TODAY_ISO,6);
+}
 window.syncDynamicCounts = function () {
   // Sync live daysLeft from TODAY_ISO so labels never go stale or off-by-one
   CAMPAIGNS.forEach(refreshCampaignState);
@@ -823,17 +841,26 @@ window.syncDynamicCounts = function () {
 
   const paidCount = paid.length;
   document.getElementById("dash-kpi-rev").textContent = `₹${revCollected.toLocaleString("en-IN")}`;
-  document.getElementById("dash-kpi-rev-delta").textContent = `Lifetime · ${paidCount} paid`;
+  document.getElementById("dash-kpi-rev-delta").textContent = `${paidCount} paid`;
   document.getElementById("dash-kpi-active").textContent = String(liveCount);
-  const activeNote = document.getElementById("dash-kpi-active-note");
-  if (activeNote) activeNote.textContent = "Today · "+(expiringCount > 0 ? `${liveCount - expiringCount} Live · ${expiringCount} Expiring` : `${liveCount} Live`);
+  const urgent=document.getElementById("dash-expiring");
+  const upcoming=CAMPAIGNS.filter(expiresThisWeek).length;
+  urgent.hidden=!upcoming;
+  urgent.textContent=upcoming+" ending within 7 days ↗";
+  const packaged=liveCamps.filter(c=>c.payStatus==="Paid" && packageKeyFor(c)!=="legacy").length;
+  const earlier=liveCamps.filter(c=>c.payStatus==="Paid" && packageKeyFor(c)==="legacy").length;
+  const internal=liveCount-packaged-earlier;
+  document.getElementById("dash-kpi-active-note").textContent=[
+    packaged && packaged+" on packages",earlier && earlier+" on earlier plans",internal && internal+" internal"
+  ].filter(Boolean).join(" · ") || "None live";
   document.getElementById("dash-kpi-conv").textContent = convPct;
   const convDelta = document.getElementById("dash-kpi-conv-delta");
   if (convDelta) convDelta.textContent = `Lifetime · ${totalInq} leads / ${totalTaps.toLocaleString("en-IN")} clicks`;
   const extensions = paid.filter(r=>r.record==="Extension");
   document.getElementById("dash-kpi-pending").textContent = money(extensions.reduce((sum,r)=>sum+r.fee,0));
-  document.getElementById("dash-kpi-pending-count").textContent = "Included in net revenue";
+  document.getElementById("dash-kpi-pending-count").textContent = "Lifetime · Included in net revenue";
   updateDonutLegendLive();
+  refreshPackageViews();
   if (typeof window.refreshFunnelFromCampaigns === "function") window.refreshFunnelFromCampaigns();
 
   document.getElementById("stage-num-review").textContent = String(PROMO_REQUESTS.length);
@@ -952,8 +979,11 @@ function renderRequestsQueue() {
   if (!listEl || !detailEl) return;
 
   const q = window.getSearchQuery();
-  const visible = PROMO_REQUESTS.filter(r=>!reviewFilter.value || [draftForRequest(r)?"Draft saved":"",reviewStatus(r)].includes(reviewFilter.value)).filter(
-    (r) => !q || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || [r.invoice,r.checkoutLandId,...(r.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || r.payStatus.toLowerCase().includes(q) || reviewStatus(r).toLowerCase().includes(q)
+  if(pageState.currentPage==="requests" && pageState.reqTab==="review") {
+    history.replaceState({...history.state,reviewScope:{key:packEl("review-package").value,period:drillPeriods["review-package"]}},"",location.href);
+  }
+  const visible = PROMO_REQUESTS.filter(r=>matchesPackage(r,"review-package")).filter(r=>reviewFilter.value==="Slot conflicts"?requestOpening(r).conflict:!reviewFilter.value || [draftForRequest(r)?"Draft saved":"",reviewStatus(r)].includes(reviewFilter.value)).filter(
+    (r) => !q || r.pkg?.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || r.slot.toLowerCase().includes(q) || r.apps.join(" ").toLowerCase().includes(q) || [r.invoice,r.checkoutLandId,...(r.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || r.payStatus.toLowerCase().includes(q) || reviewStatus(r).toLowerCase().includes(q)
   );
   visible.sort((a,b)=>{
     const order=submitted(a).key.localeCompare(submitted(b).key)
@@ -964,9 +994,9 @@ function renderRequestsQueue() {
   document.getElementById("review-total").textContent = visible.length;
   if (!visible.length) {
     listEl.classList.remove("detail-open");
-  listEl.innerHTML = `<div class="empty-state">${q || reviewFilter.value ? `No matching requests.${reviewFilter.value ? '<button type="button" class="link-btn" data-clear-search>Reset filters</button>' : ""}` : "All caught up — no promotion requests waiting for review."}</div>`;
+  listEl.innerHTML = `<div class="empty-state">${q || reviewFilter.value || packEl("review-package").value || drillPeriods["review-package"] ? `No matching requests.${reviewFilter.value || packEl("review-package").value || drillPeriods["review-package"] ? '<button type="button" class="link-btn" data-clear-search>Reset filters</button>' : ""}` : "All caught up — no promotion requests waiting for review."}</div>`;
     const clr = listEl.querySelector("[data-clear-search]");
-    if (clr) clr.onclick = () => { reviewFilter.value=""; window.clearActiveSearch(); };
+    if (clr) clr.onclick = () => { setDrill("review-package",null); reviewFilter.value=packEl("review-package").value=""; window.clearActiveSearch(); };
     detailEl.innerHTML = `<div class="empty-state">Select a request to review details.</div>`;
     return;
   }
@@ -982,15 +1012,13 @@ function renderRequestsQueue() {
       <span class="inventory-name"><img src="${htmlText(r.creativeImg || './assets/creative-sunset.jpg')}" alt="">
         <span><b>${htmlText(r.property)}</b><small>${htmlText(r.owner)} · ${htmlText(r.id)}</small><small>Submitted ${submitted(r).label}</small></span>
       </span>
-      <span class="desk-slot">${htmlText(r.slot)}<small>${r.apps.length===2?"Both apps":htmlText(r.apps[0])} · ${dayCount(r.days)}</small></span>
+      <span class="desk-slot">${htmlText(r.pkg || r.slot)}<small>${htmlText(r.slot)}</small><small>${r.apps.length===2?"Both apps":htmlText(r.apps[0])} · ${dayCount(r.days)}</small>${requestOpening(r).line}</span>
       <span class="desk-fee">₹${r.totalFee.toLocaleString("en-IN")}</span>
       <span class="desk-pay">${reviewStatus(r)}${draftForRequest(r)?"<small>Draft saved</small>":""}</span>
     </button>`).join("");
-  const quote=paidInvoices.find(p=>p.invoice===cur.invoice && p.estimated);
-  const period=availablePeriod(cur,cur.days,quote?.start);
+  const {period,label,conflict}=requestOpening(cur);
   const preview={...cur,name:cur.property,creativeImg:cur.creativeImg || "./assets/creative-sunset.jpg"};
   detailEl.innerHTML = `
-      <button class="btn-olive-pill" type="button" id="req-approve-btn">${draftForRequest(cur) ? "Resume draft" : "Review campaign"} →</button>
     ${propertyPreview(cur.creativeImg || "./assets/creative-sunset.jpg",cur.property,cur.headline,reviewStatus(cur))}
     <div class="desk-id"><span>${htmlText(cur.id)} · ${htmlText(cur.landId)}</span>${payPillHTML(cur.payStatus)}</div>
     <dl class="desk-facts">
@@ -999,10 +1027,12 @@ function renderRequestsQueue() {
       <div><dt>Package</dt><dd>${htmlText(cur.pkg)}<small>${dayCount(cur.days)}</small></dd></div>
       <div><dt>Total with GST</dt><dd>₹${cur.totalFee.toLocaleString("en-IN")}<button class="invoice-link" type="button" id="req-inv-btn">${htmlText(cur.invoice)} ↗</button></dd></div>
     </dl>
-    <div class="review-window ${period.shifted?"busy":""}">
-      <strong>${period.shifted?"Slot conflict · Next opening":"Earliest available run"}</strong>
+    <div class="review-window ${conflict?"busy":""}">
+      <strong>${label}</strong>
       ${displayDate(period.start)} – ${displayDate(period.end)}
+      ${queueWarning(cur,cur.days,true,false,period.start,true)}
     </div>
+    <button class="btn-olive-pill" type="button" id="req-approve-btn">${draftForRequest(cur) ? "Resume draft" : "Review campaign"} →</button>
     <details class="placement-proof"><summary>Preview in app</summary>
       ${cur.apps.map(app=>phoneMockupHTML(app==="Agent App"?"agent":"user",preview)).join("")}
     </details>
@@ -1028,8 +1058,13 @@ function renderRequestsQueue() {
   });
 
   document.getElementById("req-inv-btn").onclick = () => {
-    window.openInvoiceModal({ invoice: cur.invoice, owner: cur.owner, property: `${cur.property} (${cur.landId})`, pkg: `${cur.pkg} (${dayCount(cur.days)})`, base: cur.baseFee, gst: cur.totalFee - cur.baseFee, total: cur.totalFee, status: cur.payStatus });
+    window.openInvoiceModal({ invoice: cur.invoice, owner: cur.owner, property: `${cur.property} (${cur.landId})`, pkg: [cur.pkg,cur.slot,cur.apps.join(" + "),dayCount(cur.days)].filter(Boolean).join(" · "), base: cur.baseFee, gst: cur.totalFee - cur.baseFee, total: cur.totalFee, status: cur.payStatus });
   };
+  detailEl.querySelectorAll("[data-peer]").forEach(btn=>btn.onclick=()=>{
+    const row=Array.from(listEl.querySelectorAll("[data-req-id]")).find(el=>el.dataset.reqId===btn.dataset.peer);
+    if(row) row.click();
+    else window.switchPage("requests",{subtab:"review",reqId:btn.dataset.peer});
+  });
   const approve=document.getElementById("req-approve-btn");
   approve.disabled=cur.status==="Changes Requested";
   if (approve.disabled) approve.textContent="Awaiting changes";
@@ -1055,7 +1090,7 @@ function renderRequestsQueue() {
       const prior={PROMO_REQUESTS,CAMPAIGNS,REJECTED_REQUESTS};
       REJECTED_REQUESTS=[...REJECTED_REQUESTS];
       REJECTED_REQUESTS.unshift({
-        id: cur.id, creativeImg:cur.creativeImg, invoice: cur.invoice, property: cur.property, owner: cur.owner, landId: cur.landId, checkoutLandId:cur.checkoutLandId,
+        id: cur.id, packageVersion:cur.packageVersion,packageKey:cur.packageKey,pkg:cur.pkg, slot:cur.slot, days:cur.days, creativeImg:cur.creativeImg, invoice: cur.invoice, property: cur.property, owner: cur.owner, landId: cur.landId, checkoutLandId:cur.checkoutLandId,
         amendments:cur.amendments,fee: cur.totalFee, apps:cur.apps, rejectionDate:TODAY_ISO,rejectionTime:new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"}), refundStatus: cur.payStatus === "Paid" ? "Refund Pending" : "No Refund Needed",
         reason, note: note || "", rejectedAt: displayDate(TODAY_ISO),
       });
@@ -1080,7 +1115,7 @@ function renderRejectedQueue() {
   if (!el) return;
   const q = window.getSearchQuery();
   const visible = REJECTED_REQUESTS.filter(
-    (r) => !q || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || [r.invoice,r.refundRef,r.checkoutLandId].some(v=>v?.toLowerCase().includes(q)) || r.reason.toLowerCase().includes(q) || r.refundStatus.toLowerCase().includes(q)
+    (r) => !q || r.pkg?.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.property.toLowerCase().includes(q) || r.owner.toLowerCase().includes(q) || r.landId.toLowerCase().includes(q) || [r.invoice,r.refundRef,r.checkoutLandId].some(v=>v?.toLowerCase().includes(q)) || r.reason.toLowerCase().includes(q) || r.refundStatus.toLowerCase().includes(q)
   );
   if (!visible.length) {
     el.onclick = e => { if (e.target.matches("[data-review]")) openOverviewQueue("review"); };
@@ -1166,17 +1201,19 @@ function renderPaymentQueue() {
   filter.onclick=()=>{pageState.selectedPayment=0;window.switchPage("requests",{subtab:"payment",extensionsOnly:false});};
   const visible = billingRows().filter(p=>{
     if(pageState.receiptType==="refunds") return Boolean(p.refund);
-    if(pageState.receiptType==="originals") return p.record!=="Extension";
+    if(pageState.receiptType==="originals") return p.record==="Invoice";
+    if(pageState.receiptType==="adjustments") return p.record==="Adjustment";
+    if(pageState.receiptType==="other") return p.refund?.refundStatus!=="Refunded" && (p.record==="Adjustment" || (p.record==="Invoice" && packageKeyFor(p)==="legacy"));
     return !pageState.extensionsOnly || p.record==="Extension";
-  }).filter(p=>[p.name,p.owner,p.invoice,p.record,p.landId,p.txnRef,p.refund?.refundRef,p.currentName,p.currentId,...p.amendments.flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)))
-    .sort((a,b)=>b.date.localeCompare(a.date))
+  }).filter(p=>[p.name,p.pkg,p.owner,p.invoice,p.record,p.landId,p.txnRef,p.refund?.refundRef,p.currentName,p.currentId,...p.amendments.flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)))
+    .sort(recentFirst)
     .map(p=>({...p,land:p.name,total:p.fee,base:p.baseFee,gst:p.fee-p.baseFee,apps:p.apps.join(" + "),
-      slot:p.slot+(p.days?" · "+dayCount(p.days):""),due:p.record+" · "+displayDate(p.date)}));
+      slot:p.slot+(!p.pkg && p.days?" · "+dayCount(p.days):""),due:p.record+" · "+displayDate(p.date)}));
   document.getElementById("pay-kpi-count").textContent = visible.length;
   const gross=visible.reduce((sum,p)=>sum+p.total,0);
   const refunded=visible.reduce((sum,p)=>sum+(p.refund?.refundStatus==="Refunded"?p.total:0),0);
   document.getElementById("pay-kpi-total").textContent = refunded ? money(gross-refunded)+" net" : money(gross);
-  document.getElementById("receipt-summary").textContent=money(gross)+" gross · "+money(refunded)+" refunded";
+  document.getElementById("receipt-summary").innerHTML=receiptBreakdown(visible);
   if (!visible.length) {
     listEl.classList.remove("detail-open");
   listEl.innerHTML = `<div class="empty-state">${q ? "No receipts match your search." : pageState.extensionsOnly?"No extension payments yet.":pageState.receiptType==="refunds"?"No pending or completed refunds.":"No payments received yet."}</div>`;
@@ -1188,7 +1225,7 @@ function renderPaymentQueue() {
   listEl.classList.remove("detail-open");
   listEl.innerHTML = visible.map((p, i) => `
     <div class="dropoff-card ${i === pageState.selectedPayment ? "selected" : ""}" data-record="${htmlText(p.invoice)}" data-pay-idx="${i}" data-current-row="${i === pageState.selectedPayment}" tabindex="0" role="button">
-      <div><div class="chip-name">${htmlText(p.land)}</div><div class="chip-meta">${htmlText(p.owner)}<br>${htmlText(p.invoice)}<br>${htmlText(p.record)} · ${displayDate(p.date)}</div></div>
+      <div><div class="chip-name">${htmlText(p.land)}</div><div class="chip-meta">${htmlText(p.owner)}<br>${htmlText(p.invoice)}<br>${htmlText(p.pkg || p.record)} · ${displayDate(p.date)}</div></div>
       <span class="due-date">${htmlText(p.refund?.refundStatus || "Paid")}</span>
       <strong>₹${p.total.toLocaleString("en-IN")}</strong>
     </div>`).join("");
@@ -1204,6 +1241,7 @@ function renderPaymentQueue() {
       <strong>${htmlText(cur.due)}</strong>
     </header>
     <table class="invoice-table" style="margin:20px 0;">
+      ${cur.pkg?`<tr><td>Package</td><td style="text-align:right;">${htmlText(cur.pkg)}${cur.days?" · "+dayCount(cur.days):""}</td></tr>`:""}
       <tr><td>Target</td><td style="text-align:right;">${htmlText(cur.apps)}</td></tr>
       <tr><td>Placement</td><td style="text-align:right;">${htmlText(cur.slot)}</td></tr>
       <tr><td>Base promotion fee</td><td style="text-align:right;">₹${cur.base.toLocaleString("en-IN")}</td></tr>
@@ -1451,13 +1489,26 @@ function getFilteredCampaigns() {
       || (pageState.campaignFilter === "user" && c.apps.includes("User App"))
       || (pageState.campaignFilter === "agent" && c.apps.includes("Agent App"));
     const matchStatus = isArchived(c) || pageState.campaignStatusFilter === "all"
+      || (pageState.campaignStatusFilter === "week" && expiresThisWeek(c))
       || (pageState.campaignStatusFilter === "inactive" && !["Live", "Expiring Soon"].includes(c.status))
       || (pageState.campaignStatusFilter === "Live" ? (c.status === "Live" || c.status === "Expiring Soon") : c.status === pageState.campaignStatusFilter);
-    const matchQ = !q || [c.checkoutLandId,c.originalReceipt?.land,...(c.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || c.name.toLowerCase().includes(q) || c.owner.toLowerCase().includes(q) || c.landId.toLowerCase().includes(q) || c.slot.toLowerCase().includes(q);
-    return matchApp && matchStatus && matchQ;
+    const matchQ = !q || [c.pkg,c.originalReceipt?.pkg,c.checkoutLandId,c.originalReceipt?.land,...(c.amendments || []).flatMap(a=>[a.from,a.to])].some(v=>v?.toLowerCase().includes(q)) || c.name.toLowerCase().includes(q) || c.owner.toLowerCase().includes(q) || c.landId.toLowerCase().includes(q) || c.slot.toLowerCase().includes(q);
+    return matchApp && matchStatus && matchQ && matchesPackage(c,"camp-package");
   });
 }
 
+const totalsToggle=document.getElementById("show-totals");
+totalsToggle.onclick=()=>{
+  const open=totalsToggle.getAttribute("aria-expanded")!=="true";
+  totalsToggle.setAttribute("aria-expanded",String(open));
+  totalsToggle.textContent=open?"Hide campaign totals":"Show all campaign totals";
+};
+const inventoryToggle=document.getElementById("inventory-filter-toggle");
+inventoryToggle.onclick=()=>{
+  const expanded=inventoryToggle.getAttribute("aria-expanded")!=="true";
+  inventoryToggle.setAttribute("aria-expanded",String(expanded));
+  inventoryToggle.textContent=expanded?"Hide filters":"Filters";
+};
 const statusSelect = document.getElementById("camp-status-select");
 statusSelect.onchange = () => {
   pageState.campaignStatusFilter = statusSelect.value;
@@ -1503,9 +1554,11 @@ mobileSort.onchange = () => {
 
 let pendingCampaignFilters=null;
 function campaignFilters() {
-  return {query:pageState.campaignSearch,status:pageState.campaignStatusFilter,app:pageState.campaignFilter,...campaignSort};
+  return {period:drillPeriods["camp-package"],pack:packEl("camp-package").value,query:pageState.campaignSearch,status:pageState.campaignStatusFilter,app:pageState.campaignFilter,...campaignSort};
 }
 function applyCampaignFilters(filters) {
+  packEl("camp-package").value=filters.pack || "";
+  setDrill("camp-package",filters.period);
   document.getElementById("camp-search-input").value=pageState.campaignSearch=filters.query;
   statusSelect.value=pageState.campaignStatusFilter=filters.status;
   pageState.campaignFilter=filters.app;
@@ -1542,10 +1595,28 @@ function renderCampaignsPage() {
     return c[k];
   };
   const leadSource=c=>leadSourceFor(c,app);
+  const selectedPack=packEl("camp-package").value;
+  const pending=selectedPack || drillPeriods["camp-package"]?PROMO_REQUESTS.filter(r=>matchesPackage(r,"camp-package")):[];
+  const pendingBtn=packEl("camp-pack-pending");
+  pendingBtn.hidden=!pending.length;
+  pendingBtn.textContent="Review "+pending.length+" paid request"+(pending.length===1?"":"s")+" ↗";
+  pendingBtn.onclick=()=>{
+    window.switchPage("requests",{subtab:"review",query:""});
+    packEl("review-package").value=selectedPack;
+    setDrill("review-package",drillPeriods["camp-package"]);
+    renderRequestsQueue();
+  };
   const inventorySize=pageState.campaignStatusFilter==="Archived"?archivedCampaigns.length:CAMPAIGNS.length;
-  const filtered = list.length!==inventorySize || app!=="All Apps";
+  const filtered = list.length!==inventorySize || app!=="All Apps" || !!selectedPack || !!drillPeriods["camp-package"] || !!pageState.campaignSearch || pageState.campaignStatusFilter!=="all";
+  packEl("clear-campaign-scope").hidden=!filtered;
+  packEl("clear-campaign-scope").onclick=()=>{
+    applyCampaignFilters({...campaignFilters(),period:null,pack:"",query:"",app:"all",status:"all"});
+    renderCampaignsPage();
+  };
+  const scopeLabels=[statusSelect.value!=="all" && statusSelect.selectedOptions[0]?.textContent,
+    selectedPack && packEl("camp-package").selectedOptions[0]?.textContent].filter(Boolean);
   const views=list.reduce((n,c)=>n+shown(c,"viewsNum"),0);
-  document.getElementById("inventory-scope").textContent = (filtered ? list.length+" of "+inventorySize+" campaigns · " : "") +
+  document.getElementById("inventory-scope").textContent = (filtered ? list.length+" of "+inventorySize+" campaigns · " : "") + (scopeLabels.length?scopeLabels.join(" · ")+" · ":"")+
     (app==="All Apps" ? "All apps" : app+" · dual-app views estimated") + " · "+views.toLocaleString("en-IN")+" lifetime views · Lifetime spend" +
     (key ? " · "+document.querySelector('[data-sort="'+key+'"]').textContent+(direction===1?" ↑":" ↓") : "");
 
@@ -1556,8 +1627,8 @@ function renderCampaignsPage() {
   const exportList = document.getElementById("export-inventory");
   exportList.disabled = !list.length;
   exportList.onclick = () => {
-    const lines = [["Campaign","Land ID","Status","End date","Lifetime spend INR (all targeted apps)","Traffic scope","Lead source","Lifetime views","Lifetime inquiries"],
-      ...list.map(c=>[c.name,c.landId,c.status,c.endDate,lifetimeSpend(c),app==="All Apps"?app:app+" · estimated dual-app views",leadSource(c),shown(c,"viewsNum"),shown(c,"inquiries")])];
+    const lines = [["Campaign","Land ID","Original package","Current term","Status","End date","Lifetime spend INR (all targeted apps)","Traffic scope","Lead source","Lifetime views","Lifetime inquiries"],
+      ...list.map(c=>[c.name,c.landId,c.originalReceipt?.pkg || c.pkg || "—",c.pkg || "—",c.status,c.endDate,lifetimeSpend(c),app==="All Apps"?app:app+" · estimated dual-app views",leadSource(c),shown(c,"viewsNum"),shown(c,"inquiries")])];
     window.downloadFile("campaigns-"+TODAY_ISO+".csv",lines.map(row=>row.map(csvCell).join(",")).join("\n"));
   };
   document.querySelectorAll("[data-sort]").forEach(button => {
@@ -1572,6 +1643,8 @@ function renderCampaignsPage() {
     listEl.classList.remove("detail-open");
   listEl.innerHTML = `<div class="empty-state">No matching campaigns. <button class="link-btn" id="reset-campaigns">Clear filters</button></div>`;
     document.getElementById("reset-campaigns").onclick = () => {
+      setDrill("camp-package",null);
+      packEl("camp-package").value="";
       document.getElementById("camp-search-input").value = pageState.campaignSearch = "";
       document.querySelector('[data-camp-tab="all"]').click();
       statusSelect.value="all"; statusSelect.onchange();
@@ -1588,7 +1661,7 @@ function renderCampaignsPage() {
     <div class="camp-card ${c.id === cur.id ? "selected" : ""}">
       <button class="camp-card-select" type="button" data-camp-id="${htmlText(c.id)}" data-current-row="${c.id === cur.id ? "true" : "false"}">
         <span class="inventory-name"><img src="${htmlText(c.thumb)}" alt=""><span><b>${htmlText(c.name)}</b>
-          <small>${c.apps.length === 2 ? "Both apps" : htmlText(c.apps[0])} · ${htmlText(c.slot)}</small>
+          <small>${htmlText(campaignLabel(c))}${c.apps.length === 2 ? "Both apps" : htmlText(c.apps[0])} · ${htmlText(c.slot)}</small>
           ${c.savedEdit ? "<small class='saved-flag'>Draft saved</small>" : ""}
         </span></span>
         <span data-unit="Spend">${c.status==="Draft"?"—":c.fee ? money(lifetimeSpend(c)) : "Internal"}${app!=="All Apps" && c.apps.length>1?"<small>Both apps</small>":""}</span>
@@ -1615,6 +1688,7 @@ function renderCampaignsPage() {
     ${propertyPreview(cur.hero,cur.name,cur.headline,cur.status)}
     <div class="desk-id"><span>${htmlText(cur.landId)} · ${htmlText(cur.owner)}</span>${cur.status==="Draft"?"Estimate":payPillHTML(cur.payStatus)}</div>
     <dl class="desk-facts">
+      ${cur.pkg?`<div><dt>Package</dt><dd>${htmlText(cur.pkg)}</dd></div>`:""}
       <div><dt>Placement</dt><dd>${htmlText(cur.slot)}<small>${htmlText(cur.apps.join(" + "))}</small></dd></div>
       <div><dt>${cur.status==="Draft"?"Estimated fee":cur.termInvoice?"Extension fee":"Campaign fee"}</dt><dd>${cur.fee ? "₹"+cur.fee.toLocaleString("en-IN") : "Internal"}<small>${htmlText(cur.duration)}</small></dd></div>
     </dl>
@@ -1623,6 +1697,7 @@ function renderCampaignsPage() {
       <div class="date-track"><div style="width:${elapsed}%"></div></div>
       <div><time>${displayDate(cur.startDate)}</time><time>${displayDate(cur.endDate)}</time></div>
     </section>
+    ${campaignPackageInfo(cur)}
     <small class="detail-scope">Lifetime · All targeted apps</small>
     <div class="desk-results">
       ${[["Views",cur.viewsNum],["Clicks",cur.tapsNum],["Leads",cur.inquiries],["Visits",visits]].map(([label,n])=>`<div><small>${label}</small><strong>${n.toLocaleString("en-IN")}</strong></div>`).join("")}
@@ -1729,7 +1804,7 @@ function buildFilteredReportRows(rep) {
         const through=run.endDate<TODAY_ISO ? run.endDate : TODAY_ISO;
         const partial=(rep.startDate && rep.startDate>run.startDate) || (rep.endDate && rep.endDate<through);
         const stats=partial || run.startDate>TODAY_ISO ? null : run.stats;
-        rows.push({...c,record:"Campaign",date:run.startDate,invoice:run.invoice || "Unlinked",
+        rows.push({...c,pkg:receipt?.pkg,record:"Campaign",date:run.startDate,invoice:run.invoice || "Unlinked",
           txnRef:receipt?.txnRef,confirmedBy:receipt?.confirmedBy,period:run.startDate+" – "+run.endDate,
           runFee:run.fee, activeRun:run.startDate<=TODAY_ISO && TODAY_ISO<=run.endDate && ["Live","Expiring Soon"].includes(c.status),
           coverage:partial?"Partial period · unavailable":!stats?"Unavailable":through<run.endDate?"Through "+through:"Full run",
@@ -1740,6 +1815,7 @@ function buildFilteredReportRows(rep) {
   const cols = ["Record","Date","Campaign","Invoice","Land ID","Owner","Confirmed by","Reference","Payment"].map((key,i) => ({
     key, fn:r => r[["record","date","name","invoice","landId","owner","confirmedBy","txnRef","payStatus"][i]] || "—"
   }));
+  cols.push({key:"Package",fn:r=>r.pkg || "—"});
   if (rows.some(r=>r.period)) cols.push({key:"Run dates",fn:r=>r.period || "—"},{key:"Coverage",fn:r=>r.coverage || "—"});
   if (metrics.includes("Total Revenue (INR)")) cols.push(
     {key:"Gross receipts (INR)",fn:r=>r.payStatus==="Paid"?r.fee:0},
@@ -1963,6 +2039,7 @@ const PAGE_TITLES = {
   dashboard: "Dashboard",
   requests: "Requests & billing",
   campaigns: "Campaigns",
+  packages:"Packages",
   reports: "Reports",
 };
 
@@ -1975,7 +2052,7 @@ function switchPage(page, opts = {}) {
     opts = {...opts,subtab:tab};
     pageState.reqTab=tab;
     const scope=opts.fromHistory ? location.hash.split("/")[2] : opts.extensionsOnly?"extensions":opts.receiptType;
-    pageState.receiptType=tab==="payment" && ["originals","extensions","refunds"].includes(scope)?scope:"";
+    pageState.receiptType=tab==="payment" && ["originals","extensions","refunds","adjustments","other"].includes(scope)?scope:"";
     pageState.extensionsOnly=pageState.receiptType==="extensions";
     if (opts.extensionsOnly) pageState.selectedPayment=0;
     if(opts.inquiryId) resetInquiryScope(true);
@@ -1995,7 +2072,7 @@ function switchPage(page, opts = {}) {
     if (active) btn.setAttribute("aria-current", "page");
     else btn.removeAttribute("aria-current");
   });
-  document.getElementById("search-tools").hidden=page==="campaigns";
+  document.getElementById("search-tools").hidden=page==="campaigns" || page==="packages";
   searchFeedback("",0,"");
   document.getElementById("header-campaigns-actions").classList.toggle("hidden", page !== "campaigns");
   document.getElementById("advertiser-demo").hidden = !["dashboard","requests","campaigns"].includes(page);
@@ -2022,7 +2099,12 @@ function switchPage(page, opts = {}) {
   }
 
   if (page === "requests") {
-    if (opts.reqId || opts.query!==undefined) reviewFilter.value="";
+    if (opts.reqId || opts.query!==undefined) {setDrill("review-package",null);reviewFilter.value=packEl("review-package").value="";}
+    if(opts.fromHistory && !opts.reqId && history.state?.reviewScope) {
+      const scope=history.state.reviewScope;
+      packEl("review-package").value=scope.key;
+      setDrill("review-package",scope.period);
+    }
     if (opts.reqId) pageState.selectedReqId = opts.reqId;
     if (opts.subtab) {
       pageState.reqTab = opts.subtab;
@@ -2042,7 +2124,10 @@ function switchPage(page, opts = {}) {
       pendingCampaignFilters=history.state.pendingCampaignFilters;
     }
     renderCampaignsPage();
+  } else if (page==="packages") {
+    renderCatalog();
   } else if (page === "reports") {
+    renderPackageReport();
     renderReportsPage();
   } else if (page === "dashboard") {
     window.syncDynamicCounts();
@@ -2080,7 +2165,7 @@ window.addEventListener("popstate", (e) => {
   }
   if(hash==="report-wizard") return restoreWizard();
   if (hash==="profile") return window.switchPage(hash,{fromHistory:true});
-  const valid = new Set(["dashboard", "requests", "campaigns", "reports"]);
+  const valid = new Set(["dashboard", "requests", "campaigns", "packages", "reports"]);
   if (!valid.has(hash)) {
     history.replaceState({page:"campaigns"},"","#campaigns");
     return window.switchPage("campaigns",{fromHistory:true});
@@ -2135,7 +2220,7 @@ function revealCampaign(id) {
   if (!c) return;
   if (!getFilteredCampaigns().includes(c)) {
     pendingCampaignFilters ||= campaignFilters();
-    applyCampaignFilters({...campaignFilters(),query:"",status:isArchived(c)?"Archived":"all",app:"all"});
+    applyCampaignFilters({...campaignFilters(),period:null,pack:"",query:"",status:isArchived(c)?"Archived":"all",app:"all"});
   }
   pageState.selectedCampaignId=id;
   window.switchPage("campaigns");
@@ -2143,6 +2228,8 @@ function revealCampaign(id) {
 }
 
 function openCampaignGroup(status) {
+  setDrill("camp-package",null);
+  packEl("camp-package").value="";
   document.getElementById("camp-search-input").value = pageState.campaignSearch = "";
   document.querySelector('[data-camp-tab="all"]').click();
   statusSelect.value=status;
@@ -2164,6 +2251,7 @@ document.querySelector('[data-overview="conv"]').onclick = () => {
 };
 document.getElementById("mobile-review").onclick=()=>openOverviewQueue("review");
 document.querySelector('[data-overview="pending"]').onclick = () => window.switchPage("requests",{subtab:"payment",query:"",extensionsOnly:true});
+document.getElementById("dash-expiring").onclick=()=>openCampaignGroup("week");
 document.getElementById("dash-inactive").onclick = () => openCampaignGroup("inactive");
 document.getElementById("dash-view-all-req").onclick = () => window.switchPage("requests",{subtab:"review",query:""});
 document.getElementById("open-create-camp").addEventListener("click", () => window.switchPage("campaign-editor", { mode: "create", resetDraft: true, returnTo: "campaigns" }));
@@ -2186,7 +2274,7 @@ document.querySelectorAll("[data-template-dl]").forEach((btn) => {
         return [c.name, app, c.slot, v, t, inq, leadSourceFor(c,app), v?ctr:"—", t?conv:"—"].map(csvCell).join(",");
       })).join("\n");
     } else {
-      const expiringOrEnded = CAMPAIGNS.filter((c) => c.payStatus === "Paid" && c.status !== "Draft" && c.endDate >= TODAY_ISO && c.endDate <= shiftIso(TODAY_ISO, 6));
+      const expiringOrEnded = CAMPAIGNS.filter(expiresThisWeek);
       csv = `Campaign,Land ID,Owner,Status,End Date,Days Left,From (inclusive),To (inclusive)\n` + expiringOrEnded.map((c) => [c.name, c.landId, c.owner, c.status, c.endDate, c.daysLeft,TODAY_ISO,shiftIso(TODAY_ISO,6)].map(csvCell).join(",")).join("\n");
     }
     window.downloadFile(file.includes("expiring")?`expiring-${TODAY_ISO}-to-${shiftIso(TODAY_ISO,6)}.csv`:file, csv);

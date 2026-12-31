@@ -41,19 +41,35 @@ scenario("Only successful checkout submits a prepaid request and publishing coun
   await p.click("#ad-screen .ad-main");
   await p.click("#ad-screen .ad-main");
   await p.reload();
-  assert.deepEqual(await p.evaluate(()=>[PROMO_REQUESTS.length,PROMO_REQUESTS[0].days,getCollectedRevenue()]),[3,14,109740]);
+  assert.deepEqual(await p.evaluate(()=>[PROMO_REQUESTS.length,PROMO_REQUESTS[0].days,getCollectedRevenue()]),[3,14,112100]);
+  assert.equal(await p.textContent(".package-total strong"),"₹59,000");
   await p.click('[data-nav="requests"]');
   const requestId=await p.evaluate(()=>PROMO_REQUESTS[0].id);
   await p.click('[data-req-id="'+requestId+'"]');
   await p.click("#req-approve-btn");
   assert.equal(await p.inputValue("#ed-start"),await p.evaluate(()=>paidInvoices[0].start));
   for(const id of ["ed-budget","ed-end","ed-pay-status","ed-slot","ed-type"]) assert.ok(await p.isDisabled("#"+id));
-  await p.fill("#ed-start","2026-12-24");
-  assert.equal(await p.inputValue("#ed-end"),"2027-01-06");
+  await p.fill("#ed-start","2026-12-30");
+  assert.equal(await p.inputValue("#ed-end"),"2027-01-12");
   await p.click("#ed-preview-btn");
   await p.click("#pv-launch-btn");
   await p.reload();
-  assert.deepEqual(await p.evaluate(()=>[PROMO_REQUESTS.length,CAMPAIGNS[0].duration,getCollectedRevenue()]),[2,"14 Days",109740]);
+  assert.deepEqual(await p.evaluate(()=>[PROMO_REQUESTS.length,CAMPAIGNS[0].duration,getCollectedRevenue()]),[2,"14 Days",112100]);
+  assert.deepEqual(await p.evaluate(()=>{
+    const c=CAMPAIGNS[0];
+    const receipt=billingRows().find(r=>r.invoice===c.invoice);
+    return [c.pkg,receipt.pkg,c.slot,c.apps,receipt.days];
+  }),["Both Apps Bundle","Both Apps Bundle","Home Banner",["User App","Agent App"],14]);
+  await p.evaluate(()=>{
+    setDemoDate("2026-12-30");
+    Object.assign(CAMPAIGNS[0],{tapsNum:17,inquiries:3});
+    syncDynamicCounts();
+  });
+  await p.click("[data-nav=dashboard]");
+  await p.selectOption("#package-metric","inquiries");
+  assert.equal(await p.textContent(".package-total strong"),"3");
+  await p.selectOption("#package-metric","tapsNum");
+  assert.equal(await p.textContent(".package-total strong"),"17");
 });
 
 scenario("Only ended campaigns offer extensions, and paying starts exactly the purchased days",async p=>{
@@ -254,7 +270,7 @@ async function openCheckout(p, extension=false, days=7) {
   await p.click("#advertiser-demo");
   if (extension) await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
   await p.click("#ad-screen .ad-main");
-  await p.fill("#ad-custom-days",String(days));
+  await p.locator(`[data-days="${days}"]`).first().click();
   await p.click("#ad-screen .ad-main");
 }
 async function payAndClose(p) {
@@ -281,6 +297,7 @@ for (const extensionFirst of [false,true]) {
     if (extensionFirst) {
       await second.click("#advertiser-demo");
       await second.getByText(/Promote Kollur/).click();
+      await second.click('[data-package="Agent Spotlight"]');
       await second.click("#ad-screen .ad-main");
     } else await openCheckout(second,true,14);
     await payAndClose(p);
@@ -291,7 +308,7 @@ for (const extensionFirst of [false,true]) {
 }
 
 scenario("Extension results start at zero and performance exports name the matching receipt",async p=>{
-  await openCheckout(p,true,1);
+  await openCheckout(p,true,7);
   await payAndClose(p);
   await p.click("#advertiser-demo");
   await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
@@ -338,6 +355,7 @@ scenario("Reject and refund roll back, retry once and retain the original dated 
     };
     return [getCollectedRevenue(),net("2026-12-23"),net("2026-12-24")];
   }),[88500,[11800],[-11800]]);
+  assert.equal(await p.textContent(".package-total strong"),"₹35,400");
 });
 
 scenario("Revision holds publishing and the saved draft must be reconciled",async p=>{
@@ -427,17 +445,15 @@ scenario("Banner, proof and listing changes need an appropriate advertiser respo
   assert.deepEqual(await p.evaluate(()=>[PROMO_REQUESTS[0].zone,!!PROMO_REQUESTS[0].proof,PROMO_REQUESTS[0].revision]),["Updated zone",true,3]);
 });
 
-scenario("Pricing advice, invalid days and reserved slots are consistent through checkout",async p=>{
+scenario("Fixed packages and reserved slots are consistent through checkout",async p=>{
   await p.evaluate(()=>{CAMPAIGNS[0].status="Paused";syncDynamicCounts()});
   await p.click("#advertiser-demo");
   await p.click("#ad-screen .ad-main");
-  await p.fill("#ad-custom-days","20");
-  assert.match(await p.innerText("#ad-total"),/21 days costs ₹24,780/);
-  await p.fill("#ad-custom-days","91");
-  assert.equal(await p.innerText("#ad-total"),"");
-  assert.ok(await p.isDisabled("#ad-screen .ad-main"));
-  await p.click("[data-days='7']");
-  await p.selectOption("#ad-slot","Home Banner");
+  assert.equal(await p.locator("#ad-custom-days,#ad-slot,#ad-app").count(),0);
+  await p.click('[data-package="Agent Spotlight"]');
+  assert.match(await p.innerText("#ad-total"),/In-App Feed Card.*Agent App/);
+  await p.click('[data-days="14"]');
+  assert.match(await p.innerText("#ad-total"),/23,600/);
   assert.match(await p.textContent("#ad-period"),/29 Dec 2026/);
   await p.click("#ad-screen .ad-main");
   assert.match(await p.textContent("#ad-confirm"),/29 Dec 2026/);
@@ -679,10 +695,10 @@ scenario("Mobile history restores the selected duration, receipt scope and queue
   await p.goBack();
   await p.waitForSelector("#requests-list:not(.detail-open)");
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.reqId),"PR-1088");
-  await openCheckout(p,false,17);
-  assert.match(await p.innerText("#ad-confirm"),/Neha Rao.*GLC-LAND-4250/);
+  await openCheckout(p,false,14);
+  assert.match(await p.innerText("#ad-owner-info"),/Neha Rao.*GLC-LAND-4250/);
   await p.goBack();
-  assert.equal(await p.inputValue("#ad-custom-days"),"17");
+  assert.equal(await p.getAttribute('[data-package][aria-pressed=true]',"data-days"),"14");
   assert.equal(await p.evaluate(()=>[pageState.currentPage,PROMO_REQUESTS.length].join("-")),"requests-2");
 });
 
@@ -789,7 +805,7 @@ scenario("Mobile checkout keeps pricing scrollable above both footer actions",as
     if(selector===".review-price") await p.click(selector);
   }
   await p.getByText("Change selection").click();
-  assert.equal(await p.inputValue("#ad-custom-days"),"7");
+  assert.equal(await p.getAttribute('[data-package][aria-pressed=true]',"data-days"),"7");
 });
 
 scenario("Saved report removal can be cancelled or retried after storage failure",async p=>{
@@ -811,8 +827,9 @@ scenario("Run activity, new performance metrics and lifetime spend stay aligned 
   await p.click("#advertiser-demo");
   await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
   await p.click("#ad-screen .ad-main");
-  assert.deepEqual(await p.locator("#rate-change dd").allTextContents(),["₹843/day","₹1,517/day"]);
-  assert.match(await p.innerText("#rate-change"),/New rate \(\+80%\)/);
+  assert.deepEqual(await p.locator("#rate-change dd").allTextContents(),["₹11,800","₹21,240"]);
+  assert.match(await p.innerText("#rate-change"),/₹843\/day[\s\S]*₹1,517\/day/);
+  assert.match(await p.innerText("#rate-change"),/\+₹9,440 \(\+80%\)/);
   await p.click("#ad-screen .ad-main");
   await p.click("#ad-screen .ad-main");
   await p.waitForSelector("#ad-screen .ad-main:has-text('Done')");
@@ -834,22 +851,19 @@ scenario("Run activity, new performance metrics and lifetime spend stay aligned 
   await p.click("#cd-invoice-btn");
 });
 
-scenario("Mobile savings shortcut reprices, shows the demo notice and links the paid request",async p=>{
+scenario("Mobile package selection reprices, shows the demo notice and links the paid request",async p=>{
   await p.setViewportSize({width:320,height:568});
   await p.click("#advertiser-demo");
   await p.click("#ad-screen .ad-main");
-  await p.fill("#ad-custom-days","20");
-  assert.match(await p.innerText("#ad-better"),/5,546/);
-  await p.click("#ad-better");
-  assert.equal(await p.inputValue("#ad-custom-days"),"21");
+  await p.click('[data-days="14"]');
   await p.click(".review-price");
-  assert.match(await p.innerText("#ad-confirm"),/12 Jan 2027/);
-  assert.match(await p.innerText(".ad-main"),/24,780/);
+  assert.match(await p.innerText("#ad-confirm"),/11 Jan 2027/);
+  assert.match(await p.innerText(".ad-main"),/23,600/);
   assert.equal(await p.evaluate(()=>document.querySelector(".demo-payment").getBoundingClientRect().top>0 &&
     document.querySelector(".ad-main").getBoundingClientRect().bottom<=innerHeight),true);
   await p.click("#ad-screen .ad-main");
   await p.getByText("View request",{exact:true}).click();
-  assert.match(await p.innerText("#ad-screen"),/Moinabad[\s\S]*PR-.*21 days/);
+  assert.match(await p.innerText("#ad-screen"),/Moinabad[\s\S]*PR-.*14 days/);
 });
 
 scenario("Summary cards retain inventory filters and the queue sorts by submission",async p=>{
@@ -936,10 +950,10 @@ scenario("Checkout Back keeps the listing draft and the payment review shows the
   await p.click("#ad-screen .ad-main");
   await p.getByText("Edit creative",{exact:true}).click();
   await p.fill("#ad-headline","Plot for sale ".repeat(10).trim());
-  await p.fill("#ad-custom-days","19");
+  await p.click('[data-days="14"]');
   await p.locator("#ad-screen").getByText("Back",{exact:true}).click();
   await p.click("#ad-screen .ad-main");
-  assert.equal(await p.inputValue("#ad-custom-days"),"19");
+  assert.equal(await p.getAttribute('[data-package][aria-pressed=true]',"data-days"),"14");
   assert.equal(await p.inputValue("#ad-headline"),"Plot for sale ".repeat(10).trim());
   await p.click(".review-price");
   await p.click(".checkout-preview summary");
@@ -989,9 +1003,9 @@ scenario("Narrow checkout shows paid terms beside confirmation before any scroll
   assert.equal(await p.locator(".promotion-row").count(),1);
   await p.click("#ad-screen .ad-main");
   assert.match(await p.innerText(".review-price"),/7 days.*11,800/);
-  assert.ok(await p.evaluate(()=>document.querySelector(".ad-plans").getBoundingClientRect().bottom<document.querySelector(".ad-footer").getBoundingClientRect().top));
+  assert.ok(await p.evaluate(()=>document.querySelector(".bundle-options").getBoundingClientRect().bottom<document.querySelector(".ad-footer").getBoundingClientRect().top));
   await p.click(".review-price");
-  assert.match(await p.innerText(".ad-footer"),/23 Dec 2026.*29 Dec 2026[\s\S]*1,800 GST[\s\S]*7 days.*11,800/);
+  assert.match(await p.innerText(".ad-footer"),/23 Dec 2026.*29 Dec 2026[\s\S]*1,800 GST[\s\S]*7 days[\s\S]*Pay ₹11,800/);
   assert.ok(await p.evaluate(()=>document.querySelector(".ad-footer").getBoundingClientRect().bottom<=innerHeight));
 });
 
@@ -1001,12 +1015,12 @@ scenario("Ended run keeps selected days when the advertiser reopens extension op
   await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
   assert.ok(await p.evaluate(()=>document.querySelector(".ad-footer").getBoundingClientRect().bottom<=innerHeight));
   await p.click("#ad-screen .ad-main");
-  await p.fill("#ad-custom-days","19");
+  await p.click('[data-days="30"]');
   await p.click("#ad-screen .ad-alt");
   await p.click("#ad-screen .ad-main");
-  assert.equal(await p.inputValue("#ad-custom-days"),"19");
+  assert.equal(await p.getAttribute('[data-package][aria-pressed=true]',"data-days"),"30");
   await p.click(".review-price");
-  assert.match(await p.innerText(".ad-footer"),/19 days/);
+  assert.match(await p.innerText(".ad-footer"),/30 days/);
   await p.getByText("Cancel payment",{exact:true}).click();
   assert.equal(await p.evaluate(()=>historyCampaign("vikarabad").status),"Ended");
 });
@@ -1135,4 +1149,300 @@ scenario("Phone navigation, notification controls and filtered results stay in v
   assert.match(await p.innerText("#performance-title"),/Lifetime/);
   await p.click("#view-toggle");
   assert.equal(await p.inputValue("#month-count"),"3");
+});
+
+scenario("A renewal in another tab invalidates a stale package reservation before payment",async p=>{
+  const second=await p.context().newPage();
+  await second.route("https://**",r=>r.abort());
+  await second.goto(p.url());
+  await openCheckout(p,true,14);
+  await openCheckout(second);
+  await payAndClose(p);
+  await second.click("#ad-screen .ad-main");
+  await second.waitForSelector("#ad-error:not(:empty)");
+  assert.deepEqual(await second.evaluate(()=>[PROMO_REQUESTS.length,billingRows().length]),[2,6]);
+});
+
+scenario("Package creation, same-placement pricing, edits and disabling preserve earlier purchases",async p=>{
+  await p.click("[data-nav=packages]");
+  await p.click("#new-pack");
+  await p.fill("#pack-form [name=pkg]","Buyer week");
+  await p.fill("#pack-form [name=benefit]","Buyers seeking managed plots");
+  await p.fill("#pack-form [name=base]","2500");
+  await p.check("#confirm-terms input");
+  await p.click("#pack-form [type=submit]");
+  await p.reload();
+  assert.equal(await p.locator(".pack-product").count(),4);
+  await p.click("[data-nav=dashboard]");
+  await p.click("#advertiser-demo");
+  await p.click("#ad-screen .ad-main");
+  await p.click('[data-package="Buyer week"]');
+  await p.click(".review-price");
+  assert.match(await p.innerText("#ad-total, .ad-summary"),/2,950/);
+  await payAndClose(p);
+  await p.click("[data-nav=packages]");
+  await p.locator("[data-edit-pack]").last().click();
+  await p.fill("#pack-form [name=pkg]","Buyer launch");
+  await p.fill("#pack-form [name=base]","3500");
+  await p.fill("#pack-form [name=rate14]","4000");
+  await p.check("#confirm-terms input");
+  await p.click("#pack-form [type=submit]");
+  await p.locator("[data-toggle-pack]").last().click();
+  await p.reload();
+  assert.deepEqual(await p.evaluate(()=>{
+    const r=PROMO_REQUESTS[0],g=packageStats().at(-1);
+    return [r.pkg,r.totalFee,g.pkg,g.sales,g.fee,g.history[0].base,renewalOptions(r)[1].base,g.disabled];
+  }),["Buyer week",2950,"Buyer launch",1,2950,2500,4000,true]);
+  await p.click("[data-nav=dashboard]");
+  await p.click("#advertiser-demo");
+  await p.click("#ad-screen .ad-main");
+  assert.equal(await p.locator('[data-package="Buyer launch"]').count(),0);
+});
+scenario("Package filters link paid requests to availability and reconcile the report",async p=>{
+  await p.click("[data-open-pack=both]");
+  assert.equal(await p.inputValue("#camp-package"),"both");
+  await p.click("#camp-pack-pending");
+  assert.equal(await p.locator("[data-req-id]").count(),1);
+  assert.match(await p.innerText("#request-detail-panel"),/Both Apps Bundle/);
+  await p.click("[data-nav=dashboard]");
+  await p.selectOption("#pack-range","custom");
+  await p.fill("#pack-from","2026-12-22");
+  await p.fill("#pack-to","2026-12-22");
+  assert.equal(await p.textContent(".package-total strong"),"₹0");
+  await p.selectOption("#pack-range","1");
+  assert.equal(await p.textContent(".package-total strong"),"₹35,400");
+  await p.click("#pack-report-link");
+  assert.match(await p.innerText("#pack-analysis"),/23,600/);
+  await p.evaluate(()=>window.downloadFile=(_,data)=>window.packCsv=data);
+  await p.click("#pack-export");
+  assert.match(await p.evaluate(()=>window.packCsv),/"Both Apps Bundle","1","23600"/);
+  await p.click("[data-nav=dashboard]");
+  await openCheckout(p,false,14);
+  assert.match(await p.textContent("#ad-confirm"),/1 paid request.*12 Jan 2027/);
+});
+scenario("Disabled sales prevent stale checkout, and catalog storage failure can be retried",async p=>{
+  await openCheckout(p);
+  const admin=await p.context().newPage();
+  await admin.route("https://**",r=>r.abort());
+  await admin.goto(p.url().split("#")[0]+"#packages");
+  await admin.click("[data-edit-pack=field]");
+  await admin.fill("[name=base]","17000");
+  await admin.check("#confirm-terms input");
+  await blockStorage(admin);
+  await admin.click("#pack-form [type=submit]");
+  assert.equal(await admin.evaluate(()=>farmlandPackages[0].base),10000);
+  await restoreStorage(admin);
+  await admin.click("#pack-form [type=submit]");
+  await admin.click("[data-toggle-pack=field]");
+  await p.click("#ad-screen .ad-main");
+  await p.waitForSelector("#ad-error:not(:empty)");
+  assert.equal(await p.evaluate(()=>PROMO_REQUESTS.length),2);
+});
+scenario("Renewal decisions, legacy prices and dashboard results use recorded run totals",async p=>{
+  assert.equal(await p.evaluate(()=>getFilteredMonthlySeries("5","All Apps").bars5.at(-1)[2]),1680);
+  await p.click("[data-nav=packages]");
+  await p.locator("#legacy-rates .pack-header",{hasText:"Featured Listing"}).locator("button").click();
+  await p.fill("[name=rate14]","11000");
+  await p.check("#confirm-terms input");
+  await p.click("#pack-form [type=submit]");
+  await p.click("[data-nav=dashboard]");
+  await p.click("#advertiser-demo");
+  await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
+  assert.match(await p.innerText("#ad-screen"),/12,980/);
+  await p.getByText("No thanks",{exact:true}).click();
+  await p.reload();
+  assert.match(await p.evaluate(()=>campaignPackageInfo(historyCampaign("vikarabad"))),/Declined/);
+  await p.click("#advertiser-demo");
+  await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
+  assert.match(await p.innerText("#ad-screen"),/Renewal declined/);
+  assert.equal(await p.innerText("#ad-screen .ad-main"),"Reconsider renewal");
+  await p.click("#ad-close");
+  await openCheckout(p,true,14);
+  await payAndClose(p);
+  assert.equal(await p.innerText("#pack-rate"),"100%");
+  assert.equal(await p.textContent(".package-total strong"),"₹35,400");
+  assert.equal(await p.evaluate(()=>getFilteredMonthlySeries("5","All Apps").bars5.at(-1)[2]),1680);
+});
+
+scenario("Invalid package dates block exports and report dates persist independently",async p=>{
+  await p.selectOption("#pack-range","custom");
+  await p.fill("#pack-from","2026-12-23");
+  await p.fill("#pack-to","2026-12-22");
+  assert.ok(await p.isDisabled("#pack-report-link"));
+  assert.equal(await p.getAttribute("#pack-to","aria-invalid"),"true");
+  await p.fill("#pack-from","2026-12-21");
+  await p.click('[data-open-pack=both]');
+  assert.ok(await p.isHidden("#camp-pack-pending"));
+  await p.click("#camp-package-period");
+  await p.click("#camp-pack-pending");
+  assert.equal(await p.locator("[data-req-id]").count(),1);
+  await p.click("[data-nav=dashboard]");
+  await p.click("#pack-report-link");
+  assert.equal(await p.inputValue("#report-to"),"2026-12-22");
+  await p.fill("#report-from","2026-12-23");
+  assert.equal(await p.locator("#pack-export").count(),0);
+  await p.fill("#report-to","2026-12-23");
+  await p.reload();
+  assert.equal(await p.inputValue("#report-to"),"2026-12-23");
+  await p.click("[data-nav=dashboard]");
+  assert.equal(await p.inputValue("#pack-to"),"2026-12-22");
+  await p.click("[data-pack-page=reports]");
+  assert.equal(await p.inputValue("#report-range"),"");
+  assert.match(await p.innerText("#pack-analysis"),/0 of 1 expired/);
+});
+scenario("Reviewed package edits split historical sales and prevent contradictory copy",async p=>{
+  await p.click("[data-nav=packages]");
+  await p.click("[data-edit-pack=both]");
+  await p.selectOption("[name=audience]","Agent App");
+  await p.fill("[name=days]","7");
+  await p.fill("[name=base]","3000");
+  assert.match(await p.innerText("#pack-preview"),/conflicts/);
+  await p.check("#confirm-terms input");
+  await p.click("#pack-form [type=submit]");
+  assert.ok(await p.isVisible("#catalog-dialog"));
+  await p.fill("#pack-form [name=pkg]","Agent banner");
+  await p.fill("#pack-form [name=benefit]","Connect with brokers");
+  assert.ok(!(await p.isChecked("#confirm-terms input")));
+  await p.check("#confirm-terms input");
+  await p.click("#pack-form [type=submit]");
+  await p.reload();
+  const versions=await p.evaluate(()=>packageStats("",TODAY_ISO,false,true).filter(g=>g.key==="both").map(g=>[g.label,g.sales,g.fee]));
+  assert.deepEqual(versions,[["Agent banner · v2",0,0],["Both Apps Bundle · v1",1,23600]]);
+  await p.click("[data-toggle-pack=both]");
+  await p.click("#catalog-feedback button");
+  assert.ok(await p.evaluate(()=>!farmlandPackages.at(-1).disabled));
+  await p.click("[data-nav=dashboard]");
+  await p.click('[data-open-pack="both@1"]');
+  await p.click("#camp-pack-pending");
+  assert.match(await p.innerText("#requests-list"),/Both Apps Bundle/);
+  await p.reload();
+  assert.equal(await p.inputValue("#review-package"),"both@1");
+});
+scenario("Other revenue and adjustments reconcile to distinct receipt groups",async p=>{
+  await p.click("#pack-other");
+  assert.equal(await p.innerText("#pay-kpi-total"),"₹53,100");
+  assert.equal(await p.locator("[data-pay-idx]").count(),3);
+  await p.evaluate(()=>{
+    paidInvoices.push({...paidInvoices[0],invoice:"ADJ-900",adjustmentFor:paidInvoices[0].invoice,total:1180,base:1000});
+    syncDynamicCounts();
+  });
+  await p.selectOption("#receipt-type","adjustments");
+  assert.equal(await p.innerText("#pay-kpi-total"),"₹1,180");
+  await p.selectOption("#receipt-type","originals");
+  assert.equal(await p.innerText("#pay-kpi-total"),"₹88,500");
+  await p.selectOption("#receipt-type","other");
+  assert.equal(await p.innerText("#pay-kpi-total"),"₹54,280");
+});
+scenario("Competing starts stay beside mobile payment and preview and filters remain accessible",async p=>{
+  await p.setViewportSize({width:320,height:568});
+  await p.click("#advertiser-demo");
+  await p.click("#ad-screen .ad-main");
+  await p.click('[data-days="14"]');
+  await p.getByText("Preview placement",{exact:true}).click();
+  await p.waitForSelector("#placement-screens .phone-frame");
+  assert.equal(await p.locator("#placement-screens .phone-frame:visible").count(),2);
+  await p.click(".review-price");
+  assert.match(await p.innerText(".ad-footer"),/29 Dec 2026[\s\S]*12 Jan 2027/);
+  assert.ok(await p.evaluate(()=>document.querySelector(".ad-footer").getBoundingClientRect().bottom<=innerHeight));
+  await p.click("#ad-close");
+  await p.click("[data-nav=campaigns]");
+  await p.click("#inventory-filter-toggle");
+  assert.ok(await p.isHidden("#camp-package"));
+  await p.click("#inventory-filter-toggle");
+  assert.ok(await p.isVisible("#camp-package"));
+  await p.click("[data-nav=requests]");
+  await p.selectOption("#review-filter","Slot conflicts");
+  assert.equal(await p.locator(".slot-note.busy").count(),2);
+});
+
+scenario("Purchase dates survive package changes until explicitly cleared", async p=>{
+  await p.selectOption("#pack-range","custom");
+  await p.fill("#pack-from","2026-12-21");
+  await p.fill("#pack-to","2026-12-22");
+  await p.click("[data-open-pack=both]");
+  await p.selectOption("#camp-package","agent");
+  assert.ok(await p.isVisible("#camp-package-period"));
+  assert.ok(await p.isHidden("#camp-pack-pending"));
+  await p.selectOption("#camp-package","");
+  assert.ok(await p.isVisible("#camp-package-period"));
+  await p.click("#clear-campaign-scope");
+  assert.ok(await p.isHidden("#camp-package-period"));
+});
+scenario("Mobile checkout retains package and queue estimate through request details",async p=>{
+  await p.setViewportSize({width:320,height:568});
+  await openCheckout(p,false,14);
+  assert.match(await p.innerText("#ad-confirm"),/Both Apps Bundle/);
+  await p.click("#ad-screen .ad-main");
+  assert.match(await p.innerText("#ad-screen"),/Possible start 12 Jan 2027/);
+  await p.getByRole("button",{name:"View request",exact:true}).click();
+  assert.match(await p.innerText("#ad-screen"),/Possible start 12 Jan 2027/);
+});
+scenario("Variable terms trigger daily rate review and exports include purchased terms",async p=>{
+  await p.click("#pack-report-link");
+  await p.evaluate(()=>window.downloadFile=(_,data)=>window.packCsv=data);
+  await p.click("#pack-export");
+  assert.match(await p.evaluate(()=>window.packCsv),/"14 days","Home Banner","Both apps"/);
+  await p.click("[data-nav=packages]");
+  await p.click("[data-edit-pack=both]");
+  await p.fill("#pack-form [name=days]","8");
+  await p.fill("#pack-form [name=base]","3000");
+  assert.match(await p.innerText("#pack-preview"),/day vs/);
+  assert.ok(await p.isVisible("#confirm-terms"));
+});
+
+scenario("Competing approvals show the peer, update for a later start and compare checkout dates",async p=>{
+  await openCheckout(p,false,14);
+  await payAndClose(p);
+  await p.click('[data-nav=requests]');
+  const first=p.locator("[data-req-id]").first();
+  await first.click();
+  assert.match(await first.innerText(),/Competing requests/);
+  assert.match(await p.innerText(".queue-peer"),/Keesara Farm Plot.*PR-1090/);
+  await p.click(".queue-peer");
+  assert.match(await p.innerText("#request-detail-panel h2"),/Keesara/);
+  await p.click(".queue-peer");
+  assert.match(await p.innerText("#request-detail-panel h2"),/Moinabad/);
+  await p.click("#req-approve-btn");
+  assert.match(await p.innerText("#paid-terms"),/12 Jan 2027/);
+  await p.fill("#ed-start","2027-01-26");
+  assert.doesNotMatch(await p.innerText("#paid-terms"),/12 Jan 2027/);
+  await p.click("#ed-preview-btn");
+  assert.match(await p.innerText("#pv-comparison"),/Both Apps Bundle.*29 Dec 2026.*dates changed/);
+  assert.match(await p.innerText("#pv-dates"),/26 Jan 2027/);
+});
+scenario("Package pricing review only blocks changes and off-sale listings disclose availability",async p=>{
+  await p.click("[data-nav=packages]");
+  await p.click("[data-edit-pack=both]");
+  assert.ok(await p.isHidden("#confirm-terms"));
+  await p.keyboard.press("Escape");
+  for(const key of ["agent","both","field"]) await p.click("[data-toggle-pack="+key+"]");
+  await p.click("[data-nav=dashboard]");
+  await p.click("#advertiser-demo");
+  assert.match(await p.innerText("#ad-screen"),/Packages unavailable/);
+  assert.ok(await p.isDisabled("#ad-screen .ad-main"));
+  await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
+  assert.ok(await p.isEnabled("#ad-screen .ad-main"));
+});
+scenario("Package views separate delivery from sales and restore custom dates after lifetime renewal review",async p=>{
+  await p.click("#package-views [data-metric=inquiries]");
+  assert.match(await p.innerText("#package-results"),/No measured runs yet/);
+  await p.click("#pack-report-link");
+  await p.selectOption("#report-range","custom");
+  await p.fill("#report-from","2026-12-20");
+  await p.fill("#report-to","2026-12-22");
+  assert.match(await p.innerText("#pack-analysis"),/No purchases in this period/);
+  await p.click("[data-nav=dashboard]");
+  await p.click("#pack-rate");
+  assert.equal(await p.getAttribute("[data-report-view=Renewals]","aria-pressed"),"true");
+  await p.click("#restore-report-period");
+  assert.equal(await p.inputValue("#report-to"),"2026-12-22");
+  await p.click("#all-purchases");
+  await p.setViewportSize({width:390,height:844});
+  await p.click("[data-report-view=Performance]");
+  await p.locator(".purchase-cards summary").first().click();
+  assert.match(await p.locator(".purchase-cards details").first().innerText(),/Clicks/);
+  await p.click("[data-nav=dashboard]");
+  await p.click("#dash-expiring");
+  assert.equal(await p.inputValue("#camp-status-select"),"week");
+  assert.equal(await p.locator("[data-camp-id]").count(),await p.evaluate(()=>CAMPAIGNS.filter(expiresThisWeek).length));
 });

@@ -20,7 +20,7 @@ body.workspace {
   padding:0!important; background:var(--paper); color:var(--ink);
   font:14px/1.45 "GLC Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   font-variant-numeric:tabular-nums;
-  & .dashboard-canvas {width:100%;max-width:none;min-height:100vh;background:transparent;box-shadow:none;border-radius:0!important;padding:0!important;gap:0!important}
+  & .dashboard-canvas {width:100%;max-width:none;min-height:100dvh;background:transparent;box-shadow:none;border-radius:0!important;padding:0!important;gap:0!important}
   & .main-content {width:min(95%,1410px);margin:26px auto 44px;gap:20px}
   & .navbar {padding:0 3%;background:white;border-bottom:var(--sheet);height:68px!important;gap:36px!important;justify-content:start;z-index:40}
   & .brand, & .brand img {width:110px;height:56px}
@@ -407,7 +407,7 @@ body.workspace {
 @media(min-width:1101px) {
   body.workspace {
     & .dashboard-canvas:has(.navbar:not(.hidden)) {display:grid;grid-template-columns:96px minmax(0,1fr);align-items:start}
-    & .navbar {position:sticky;top:0;height:100vh!important;max-height:100dvh;width:96px;flex-direction:column;flex-wrap:nowrap;justify-content:start;padding:14px 8px;gap:28px!important;background:#f4f4f5;border:0}
+    & .navbar {position:sticky;top:0;height:100dvh!important;max-height:100dvh;width:96px;flex-direction:column;flex-wrap:nowrap;justify-content:start;padding:14px 8px;gap:28px!important;background:#f4f4f5;border:0}
     & .brand, & .brand img {width:78px;height:48px;object-fit:contain}
     & .navbar-items {display:flex;flex-direction:column;gap:7px;order:0;width:100%!important;height:auto;overflow:visible}
     & .nav-item {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;height:72px;width:100%;border-radius:14px;font-size:11px;line-height:1.2;padding:0;flex:none}

@@ -3,8 +3,6 @@
   const dialog = document.getElementById("advertiser");
   const screen = document.getElementById("ad-screen");
   const el = id => document.getElementById(id);
-  const plans = new Map([[7,10000],[14,18000],[30,30000]]);
-  const slotFactor = {"Featured Listing":1,"In-App Feed Card":1.15,"Home Banner":1.3};
   const demoListings = [
     {
       property:"Moinabad Garden Plots", owner:"Neha Rao", initials:"NR", landId:"GLC-LAND-4250",
@@ -100,22 +98,25 @@
     screen.classList.add("promotion-list");
     const available=demoListings.filter(matches).filter(dl=>!blocked(dl) &&
       !REJECTED_REQUESTS.some(r=>(r.checkoutLandId || r.landId)===dl.landId));
-    if (available.length) screen.insertAdjacentHTML("beforeend","<h3>Available listings</h3>");
+    const onSale=farmlandPackages.some(p=>!p.disabled);
+    if (available.length) screen.insertAdjacentHTML("beforeend",onSale?"<h3>Available listings</h3>":"<h3>Listings</h3><p>New promotions are unavailable while all packages are off sale. Existing campaigns can still renew.</p>");
     available.forEach((dl,i)=>{
-      const item=button("",()=>{const draft=drafts.get(dl.landId);listing=clone(draft?.listing || dl);configure(null,draft?.days);},i===0);
-      promotionRow(item,dl.creativeImg,"Promote "+dl.property,dl.owner+" · Choose days");
+      const item=button("",()=>{const draft=drafts.get(dl.landId);listing=clone(draft?.listing || dl);configure(null,draft?.pkg);},i===0);
+      promotionRow(item,dl.creativeImg,(onSale?"Promote ":"")+dl.property,dl.owner+(onSale?" · Choose a package":" · Packages unavailable"));
+      item.disabled=!onSale;
+      if(!onSale) item.lastChild.remove();
     });
     if (PROMO_REQUESTS.some(matches) || REJECTED_REQUESTS.some(matches)) screen.insertAdjacentHTML("beforeend","<h3>Requests</h3>");
     PROMO_REQUESTS.filter(matches).forEach(req=>requestButton(req));
     for (const r of REJECTED_REQUESTS.filter(matches)) {
       const rejected=button("",()=>{
-        show("Rejected promotion",`<p>${esc(r.property)} · ${esc(r.invoice)} · ${money(r.fee)}</p>
+        show("Rejected promotion",`<p>${esc(r.property)} · ${r.pkg?esc(r.pkg)+" · ":""}${esc(r.invoice)} · ${money(r.fee)}</p>
           <p>${esc(r.reason)} ${esc(r.note)}</p><strong>${esc(r.refundStatus)}</strong>
           <p>${r.refundStatus==="Refund Pending"?"Your payment is awaiting a refund. You can request a new promotion once it clears.":esc([r.refundRef,r.refundDate && displayDate(r.refundDate)].filter(Boolean).join(" · "))}</p>`);
         previousScreen=home;
         receiptLink(r.invoice);
         const dl=demoListings.find(d=>d.landId===(r.checkoutLandId || r.landId));
-        if (dl && r.refundStatus==="Refunded" && !blocked(dl)) {
+        if (farmlandPackages.some(p=>!p.disabled) && dl && r.refundStatus==="Refunded" && !blocked(dl)) {
           button("Start a separate paid promotion",()=>{listing=clone(dl);configure(null);},true);
         }
         button("Back to promotions",home);
@@ -126,7 +127,7 @@
     for (const c of paid.filter(matches).sort((a,b)=>(b.status==="Ended")-(a.status==="Ended"))) {
       const row=button("",()=>results(c));
       row.className="ad-row";
-      promotionRow(row,c.hero,c.name,c.owner+" · "+(c.status==="Ended"?"Ended · View results":c.status));
+      promotionRow(row,c.hero,c.name,c.owner+" · "+campaignLabel(c)+(c.status==="Ended"?(c.declinedInvoice===(c.termInvoice||c.invoice)?"Renewal declined · View results":"Ended · View results"):c.status));
     }
   }
   function promotionRow(row,src,title,description) {
@@ -167,6 +168,8 @@
   }
   function requestButton(req,openNow=false) {
     const openRequest=()=>{
+      const quoted=paidInvoices.find(row=>row.invoice===req.invoice && row.estimated);
+      const run=availablePeriod(req,req.days,quoted?.start);
       const pending=req.status==="Changes Requested";
       const note = req.lastRevisionNote || "";
       const type = req.revisionType ?? (note.startsWith("Banner") ? 0 : note.startsWith("Missing") ? 2 : note.startsWith("Incorrect") ? 3 : 1);
@@ -176,8 +179,11 @@
         '<label>Sample proof only (PDF or image, up to 1.5 MB)<input required id="ad-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>',
         `<label>Target zone<input id="ad-zone" required maxlength="60" value="${esc(req.zone)}"></label><label>Listing ID<input id="ad-land" required maxlength="60" value="${esc(req.landId)}"></label>`
       ];
-      show(req.property,`<p>${esc(req.id)} · Payment received · ${dayCount(req.days)} · ${money(req.totalFee)} · ${esc(req.invoice)}</p>
+      show(req.property,`<p>${esc(req.id)} · Payment received · ${esc(req.pkg)} · ${dayCount(req.days)} · ${money(req.totalFee)} · ${esc(req.invoice)}</p>
+        <small>${esc(req.slot)} · ${esc(req.apps.join(" + "))}</small>
         <p>${pending?esc(req.lastRevisionNote):"Your promotion is under review."}</p>
+        <p>Earliest run ${displayDate(run.start)} – ${displayDate(run.end)} · Subject to approval</p>
+        ${queueWarning(req,req.days,false,true)}
         ${pending?fields[type]:""}<p role="alert" id="ad-error"></p>`);
       if (pending && type===0) el("ad-file").onchange=async event=>{
         const input=event.target,file=input.files[0];
@@ -258,7 +264,7 @@
     };
     if(openNow) return openRequest();
     const pendingRow=button("",openRequest);
-    promotionRow(pendingRow,req.creativeImg,req.property+" · "+reviewStatus(req),req.owner+" · "+dayCount(req.days));
+    promotionRow(pendingRow,req.creativeImg,req.property+" · "+reviewStatus(req),[req.owner,req.pkg,dayCount(req.days)].filter(Boolean).join(" · "));
   }
   function insights(c) {
     const runDays=Math.max(1,c.startDate && c.endDate ? Math.round((Date.parse(c.endDate)-Date.parse(c.startDate))/86400000)+1 : (c.paidDays || 7));
@@ -281,7 +287,7 @@
     if (run && active) m.pace=(run.inquiries/active).toFixed(1);
     const invRef=c.termInvoice || c.invoice;
     const downtime=paused!==0 || c.status==="Paused";
-    show(c.name,`<p>${ended?"Prepaid period ended":c.status} · ${displayDate(c.startDate)} – ${displayDate(c.endDate)} (${dayCount(m.runDays)})</p>
+    show(c.name,`<p>${c.pkg?esc(c.pkg)+" · ":""}${ended?"Prepaid period ended":c.status} · ${displayDate(c.startDate)} – ${displayDate(c.endDate)} (${dayCount(m.runDays)})</p>
       ${downtime?`<p class="ad-warn-line">Admin pause · ${active===null?"Active days unknown":active+" active days · "+paused+" paused"}${!ended && m.runDays-elapsed>0?" · "+dayCount(m.runDays-elapsed)+" remaining after today":""}. Pausing stops delivery. The slot stays reserved and the prepaid end date stays fixed.</p>`:""}
       <div class="ad-results">${[["Views",run?.viewsNum],["Clicks",run?.tapsNum],["Leads",run?.inquiries]].map(([k,n])=>`<div><strong>${n?.toLocaleString("en-IN") ?? "—"}</strong>${k}</div>`).join("")}</div>
       <dl class="ad-insights"><div><dt>CTR</dt><dd>${m.ctr}</dd></div><div><dt>Click → Lead</dt><dd>${m.c2l}</dd></div><div><dt>Cost / Lead</dt><dd>${m.cpl}</dd></div><div><dt>Lead pace</dt><dd>${run && active?m.pace+"/day":"—"}</dd></div></dl>`);
@@ -298,14 +304,29 @@
       });
     }
     if (ended) {
+      if(c.declinedInvoice===invRef) {
+        screen.querySelector(".ad-insights").insertAdjacentHTML("afterend","<h3>Renewal declined</h3><p>Your promotion is off. You can reconsider at any time.</p>");
+        splitPaymentActions(button("Reconsider renewal",()=>configure(c,drafts.get(c.id)?.days ?? (recommend?m.suggested:7)),true),button("Back to promotions",home));
+        return;
+      }
       const basis=recommend
-        ? `Based on ${m.pace} leads per day, we suggest ${m.suggested} days for ${money(price(m.suggested,c))} including GST.`
-        : downtime?"This run included downtime, so we cannot recommend a duration.": "Too little data from this run to recommend a duration. Choose any number of days.";
-      screen.querySelector(".ad-insights").insertAdjacentHTML("beforebegin",`<h3>Would you like to extend?</h3><p>${basis}</p>${recommend?rateComparison(c,m.suggested):""}${recommend?"<details><summary>How we suggest a duration</summary>We use only the lead pace of the last run.<br>Under 1 lead per day → 7 days<br>1 to under 2 leads per day → 14 days<br>2 or more leads per day → 30 days<br>Past performance does not guarantee future leads.</details>":""}<small>Your promotion stays off until you pay. No automatic charges or payment reminders.</small>`);
+        ? `Suggested from lead volume only · ${m.pace} leads per day.`
+        : downtime?"This run included downtime, so we cannot recommend a duration.": "Too little data from this run to recommend a duration. Choose a renewal package.";
+      screen.querySelector(".ad-insights").insertAdjacentHTML("afterend",`<h3>Would you like to extend?</h3>${recommend?rateComparison(c,m.suggested):""}<p>${basis}</p>${recommend?"<details><summary>How we suggest a duration</summary>We use only the lead pace of the last run.<br>Under 1 lead per day → 7 days<br>1 to under 2 leads per day → 14 days<br>2 or more leads per day → 30 days<br>Past performance does not guarantee future leads.</details>":""}<small>Your promotion stays off until you pay. No automatic charges or payment reminders.</small>`);
       const selected=drafts.get(c.id)?.days;
-      const choose=button(selected ? "Review "+dayCount(selected)+" · "+money(price(selected,c))+" →" : "Choose extra days →",
+      const choose=button(selected ? "Review "+dayCount(selected)+" · "+money(price(selected,c))+" →" : "Choose renewal package →",
         ()=>configure(c,selected ?? (recommend ? m.suggested : 7)),true);
-      splitPaymentActions(choose,button("No thanks",closeAdvertiser));
+      splitPaymentActions(choose,button("No thanks",()=>{
+        const prior=c.declinedInvoice;
+        c.declinedInvoice=c.termInvoice||c.invoice;
+        if(!window.persistState()) {
+          c.declinedInvoice=prior;
+          screen.querySelector("h3").textContent="Decision not saved. Check storage or reload.";
+          return;
+        }
+        if(pageState.currentPage==="campaigns") renderCampaignsPage();
+        closeAdvertiser();
+      }));
     } else {
       screen.insertAdjacentHTML("beforeend","<p>Once your prepaid days run out, you can review the results here and decide whether to extend.</p>");
       button("Back to promotions",home);
@@ -328,58 +349,60 @@
       });
     }
   }
-  function calcBase(days, item) {
-    const exact=plans.get(days);
-    const baseSingle=exact ?? Math.round((days*(days>=21?1000:days>=10?1286:1429))/100)*100;
-    const sMult=slotFactor[item.slot] || 1;
-    const aMult=item.apps.length===2?1.25:1;
-    if (sMult===1 && aMult===1 && exact) return exact;
-    return Math.round((baseSingle*sMult*aMult)/100)*100;
+  function packagesFor(c) {
+    return c?renewalOptions(c):farmlandPackages.filter(p=>!p.disabled);
   }
+  function packageFor(days,item) {
+    return packagesFor(item.id ? item : null).find(p=>p.days===days &&
+      (item.id || p.key===item.packageKey) && p.slot===item.slot && p.apps.join()===item.apps.join());
+  }
+  const calcBase=(days,item)=>packageFor(days,item).base;
   const price=(days,item)=>Math.round(calcBase(days,item)*1.18);
-  function betterPlan(days,item) {
-    return [10,21].find(n=>n>days && price(n,item)<=price(days,item));
-  }
   function rateComparison(c,days) {
     const previous=1+(Date.parse(c.endDate)-Date.parse(c.startDate))/86400000;
     const daily=n=>money(Math.round(n))+"/day";
     const prior=c.fee/previous, next=price(days,c)/days;
-    const change=prior?Math.round(100*(next/prior-1)):0;
-    return `<dl class="rate-compare"><div><dt>Last run</dt><dd>${daily(prior)}</dd></div><div><dt>New rate ${change?"("+(change>0?"+":"")+change+"%)":""}</dt><dd>${daily(next)}</dd></div></dl><small>Rates include GST. Extensions use current duration, placement and app rates.${price(previous,c)!==c.fee?" The original rate breakdown is unavailable.":""}</small>`;
+    const change=price(days,c)-c.fee;
+    const difference=change?(change>0?"+":"−")+money(Math.abs(change))+(c.fee?" ("+(change>0?"+":"")+Math.round(100*change/c.fee)+"%)":""):"Same total";
+    return `<div class="renewal-compare"><dl class="rate-compare"><div><dt>Last ${dayCount(previous)}</dt><dd>${money(c.fee)}</dd><dt>${daily(prior)}</dt></div><div><dt>Next ${dayCount(days)}</dt><dd>${money(price(days,c))}</dd><dt>${daily(next)}</dt></div></dl><b>${difference} · GST included</b></div><small>${packageKeyFor(c)==="legacy"?"Earlier plan · Current placement and audience rates apply.":"Current package renewal rates apply."}</small>`;
   }
   function summary(days,item) {
     const base=calcBase(days,item), total=price(days,item);
-    const sMult=slotFactor[item.slot] || 1;
-    const aMult=item.apps.length===2?1.25:1;
-    const parts=[];
-    if (sMult!==1) parts.push(`${sMult}× ${item.slot}`);
-    if (aMult!==1) parts.push(`${aMult}× Both apps`);
-    const rateNote=parts.length?`Includes ${parts.join(" · ")} rate`:"Standard single-app Featured rate";
-    const tier=item.slot+" · "+(item.apps.length===2?"Both apps":item.apps[0]);
-    const better=betterPlan(days,item);
-    const saving=better?`<p class="ad-warn-line">${dayCount(better)} costs ${money(price(better,item))} including GST. ${price(better,item)===total?"Same price for more days.":"Save "+money(total-price(better,item))+" with the longer plan."}</p>`:"";
-    return `${saving}<dl class="ad-summary"><div><dt>Tier</dt><dd>${esc(tier)}<small>${esc(rateNote)}</small></dd></div><div><dt>Before GST</dt><dd>${money(base)}</dd></div><div><dt>GST (18%)</dt><dd>${money(total-base)}</dd></div><div><dt>Total</dt><dd>${money(total)}<small>${dayCount(days)} · ≈ ${money(Math.round(total/days))}/day incl. GST</small></dd></div></dl>`;
+    const plan=packageFor(days,item);
+    return `<dl class="ad-summary"><div><dt>Package</dt><dd>${esc(plan.pkg)}<small>${esc(plan.slot)} · ${esc(plan.apps.join(" + "))}</small></dd></div><div><dt>Before GST</dt><dd>${money(base)}</dd></div><div><dt>GST (18%)</dt><dd>${money(total-base)}</dd></div><div><dt>Total</dt><dd>${money(total)}<small>${dayCount(days)} · ≈ ${money(Math.round(total/days))}/day incl. GST</small></dd></div></dl>`;
   }
-  function configure(c, days=7) {
+  function configure(c, selection) {
+    const options=packagesFor(c);
+    if(!options.length) {
+      show("Promote listing","<p>There are no packages available for new purchases right now.</p>");
+      previousScreen=home;
+      button("Back to promotions",home,true);
+      return;
+    }
+    const metrics=c && insights({...c,viewsNum:0,tapsNum:0,inquiries:0,...currentRunStats(c)});
+    const suggested=c && pausedDays(c)===0 && metrics.hasLeads && metrics.runDays>=7 && metrics.suggested;
+    let plan=options.find(p=>c?p.days===selection:p.pkg===selection) || options[0];
+    let days=plan.days;
     show(c?"Extend promotion":"Promote listing",`<p id="ad-listing"></p>
-      <fieldset><legend>${c?"Additional days":"Campaign duration"} · GST included</legend>
-      <div class="ad-plans">${[...plans].map(([n])=>`<button type="button" data-days="${n}" aria-pressed="${days===n}">${n} days<small data-plan-price="${n}"></small></button>`).join("")}</div>
-      <label class="ad-custom-days">Or custom days (1–90)<input type="number" id="ad-custom-days" min="1" max="90" step="1" value="${days}" inputmode="numeric" aria-describedby="ad-days-error" /></label>
-      <button type="button" id="ad-better" hidden></button><div id="rate-change"></div><p id="ad-days-error" role="alert"></p></fieldset>
+      <fieldset><legend>${c?"Renewal packages":"Farmland packages"} · GST included</legend>
+      ${c?`<small>Last run · ${currentRunStats(c)?.tapsNum??"—"} clicks · ${currentRunStats(c)?.inquiries??"—"} leads</small>`:""}
+      <div class="bundle-options">${options.map(p=>`<button type="button" data-package="${esc(p.pkg)}" data-days="${p.days}" aria-pressed="${p===plan}" style="--pack:${p.color||"#829821"}">
+        ${c?"":packPreview(p)}<strong>${esc(p.pkg)}</strong><b>${money(packMoney(p.base))}</b>
+        ${c?`<span>${money(Math.round(packMoney(p.base)/p.days))}/day</span>`:`<span class="bundle-facts"><b>${dayCount(p.days)}</b><span>${esc(p.slot)}</span><span>${esc(packAudience(p))}</span></span>`}
+        ${c?(p.days===suggested?"<em>Suggested from your results</em>":""):`<span>${esc(p.benefit)}</span>`}
+        <span>Earliest start · ${displayDate(availablePeriod(p,p.days).start)}</span></button>`).join("")}</div>
+      <div id="rate-change"></div></fieldset>
       <p id="ad-period"></p>
-      ${c?"":'<label>Audience<select id="ad-app"><option>User App</option><option>Agent App</option><option>Both apps</option></select></label><label>Placement<select id="ad-slot"><option>Featured Listing</option><option>Home Banner</option><option>In-App Feed Card</option></select></label>'}
-      ${c?runSummary(campaignRuns(c).at(-1)):`<div id="ad-preview"></div><details><summary>Edit creative</summary><label>Headline<input type="text" maxlength="160" required id="ad-headline" value="${esc(listing.headline)}"></label><label>Replace photo<input type="file" id="ad-photo" accept="image/jpeg,image/png,image/webp"></label><small id="ad-spec"></small><p role="alert" id="photo-error"></p></details>`}
-      <details><summary>How duration discounts work</summary><p>Base daily rates before placement and app adjustments are ₹1,429 for 1–9 days, ₹1,286 for 10–20 days and ₹1,000 for 21–90 days. Discounts apply to every day. Package totals are rounded to ₹100.</p></details>
+      ${c?runSummary(campaignRuns(c).at(-1)):`<div id="ad-preview"></div><details class="checkout-preview"><summary>Preview placement</summary><div id="placement-screens"></div></details><details><summary>Edit creative</summary><label>Headline<input type="text" maxlength="160" required id="ad-headline" value="${esc(listing.headline)}"></label><label>Replace photo<input type="file" id="ad-photo" accept="image/jpeg,image/png,image/webp"></label><small id="ad-spec"></small><p role="alert" id="photo-error"></p></details>`}
       <div id="ad-total" aria-live="polite"></div>`);
     previousScreen=()=>{
       if (c) { drafts.set(c.id,{days}); return results(c); }
-      drafts.set(listing.landId,{listing:clone(listing),days});
+      drafts.set(listing.landId,{listing:clone(listing),pkg:plan.pkg});
       home();
     };
     const item=c || listing;
-    let validDays=true,loadingPhoto=false;
+    let loadingPhoto=false;
     const reviewBtn=button("Review payment →",()=>{
-      if (!validDays) { el("ad-custom-days").focus(); return; }
       if (!c && !listing.headline.trim()) {
         el("ad-headline").closest("details").open=true;
         el("ad-headline").focus();
@@ -390,47 +413,31 @@
     },true);
     reviewBtn.classList.add("review-price");
     const backButton=button("Back",previousScreen);
-    const refreshPlanLabels=()=>{
-      screen.querySelectorAll("[data-plan-price]").forEach(s=>{
-        const n=Number(s.dataset.planPrice), total=price(n,item);
-        s.innerHTML=money(total)+"<br>≈ "+money(Math.round(total/n))+"/day";
-      });
+    const previewPlacement=()=>{
+      const host=el("placement-screens");
+      if(!host || !host.parentElement.open) return;
+      host.innerHTML=item.apps.map(app=>phoneMockupHTML(app==="Agent App"?"agent":"user",{...item,name:item.property})).join("");
     };
+    if(!c) el("placement-screens").parentElement.ontoggle=previewPlacement;
     const update=()=>{
       if (!c) {
+        Object.assign(listing,{packageVersion:versionOf(plan),packageKey:plan.key,pkg:plan.pkg,slot:plan.slot,apps:[...plan.apps]});
         el("ad-preview").innerHTML=creativePreview(item);
+        previewPlacement();
         el("ad-spec").textContent="1080 × "+creativeHeight(item.slot)+" px or larger, same ratio · JPG, PNG or WebP up to 1.5 MB";
       }
-      refreshPlanLabels();
-      if (!validDays) return;
-      const better=betterPlan(days,item);
-      const offer=el("ad-better");
-      offer.hidden=!better;
-      if (better) {
-        const saving=price(days,item)-price(better,item);
-        offer.textContent="Use "+dayCount(better)+(saving?" · Save "+money(saving):" at the same price");
-        offer.onclick=()=>{
-          const input=el("ad-custom-days");
-          input.value=better;
-          input.dispatchEvent(new Event("input"));
-          input.focus();
-        };
-      }
       if(c) el("rate-change").innerHTML=rateComparison(c,days);
-      const {start,end,shifted}=availablePeriod(item,days);
+      const {start,end}=availablePeriod(item,days);
       const periodEl=el("ad-period");
-      if (c) {
-        periodEl.textContent=(shifted?"Slot busy today · Next available run: ":"Next available run · ")+displayDate(start)+" – "+displayDate(end);
-      } else {
-        periodEl.textContent=shifted
-          ? `Slot busy today · Earliest open run after approval: ${displayDate(start)} – ${displayDate(end)}.`
-          : "Earliest run · "+displayDate(start)+" – "+displayDate(end)+" after approval.";
-      }
-      periodEl.className=shifted?"ad-warn-line":"";
+      const risk=c?"":queueWarning(item,days,false,true);
+      periodEl.innerHTML=risk?`Earliest ${displayDate(start)} · Subject to approval${risk}`:"";
+      periodEl.className="pick-period";
+      if(!risk) periodEl.textContent=(c?"Next run · ":"After approval · ")+displayDate(start)+" – "+displayDate(end);
+      periodEl.hidden=false;
       el("ad-total").innerHTML=summary(days,item);
       reviewBtn.textContent="Review "+dayCount(days)+" · "+money(price(days,item))+" →";
-      screen.querySelectorAll("[data-days]").forEach(t=>t.setAttribute("aria-pressed",String(validDays && Number(t.dataset.days)===days)));
-      reviewBtn.disabled=!validDays || loadingPhoto;
+      screen.querySelectorAll("[data-days]").forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.package===plan.pkg)));
+      reviewBtn.disabled=loadingPhoto;
     };
     el("ad-listing").textContent=item.owner+" · "+(c?c.name+" · "+c.slot+" · "+c.apps.join(" + "):item.property);
     if (!c) {
@@ -470,12 +477,14 @@
         listing.headline=e.target.value.trim();
         e.target.setCustomValidity(listing.headline?"":"Enter a headline.");
         el("ad-preview").innerHTML=creativePreview(item);
+        previewPlacement();
       };
-      el("ad-app").value=listing.apps.length===2?"Both apps":listing.apps[0];
-      el("ad-slot").value=listing.slot;
-      el("ad-app").onchange=e=>{ listing.apps=e.target.value==="Both apps"?["User App","Agent App"]:[e.target.value]; update(); };
-      el("ad-slot").onchange=e=>{
-        listing.slot=e.target.value;
+    }
+    screen.querySelectorAll("[data-package]").forEach((b,i)=>b.onclick=()=>{
+      if (plan===options[i]) return;
+      plan=options[i];
+      days=plan.days;
+      if (!c && listing.slot!==plan.slot) {
         el("photo-error").textContent="";
         if (listing.creativeImg.startsWith("data:")) {
           listing.creativeImg=demoListings.find(d=>d.landId===listing.landId).creativeImg;
@@ -483,66 +492,51 @@
           el("ad-photo").closest("details").open=true;
           el("photo-error").textContent="Placement changed. The original listing image is selected. Choose a photo that fits the new placement.";
         }
-        update();
-      };
-    }
-    screen.querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>{
-      days=Number(b.dataset.days);
-      validDays=true;
-      el("ad-custom-days").value=String(days);
-      el("ad-custom-days").removeAttribute("aria-invalid");
-      el("ad-days-error").textContent="";
-      update();
-    });
-    el("ad-custom-days").oninput=e=>{
-      const raw=e.target.value.trim();
-      const num=Number(raw);
-      if (!raw || !Number.isInteger(num) || num<1 || num>90) {
-        validDays=false;el("ad-better").hidden=true;el("rate-change").replaceChildren();
-        reviewBtn.textContent="Enter a valid duration";
-        el("ad-period").textContent="";el("ad-total").replaceChildren();
-        e.target.setAttribute("aria-invalid","true");
-        el("ad-days-error").textContent="Enter a whole number of days from 1 to 90.";
-        reviewBtn.disabled=true;
-        screen.querySelectorAll("[data-days]").forEach(t=>t.setAttribute("aria-pressed","false"));
-        return;
       }
-      validDays=true;
-      e.target.removeAttribute("aria-invalid");
-      el("ad-days-error").textContent="";
-      days=num;
       update();
-    };
+      requestAnimationFrame(()=>b.scrollIntoView({block:"nearest"}));
+    });
     update();
-    splitPaymentActions(reviewBtn,backButton);
+    splitPaymentActions(el("ad-period"),reviewBtn,backButton);
   }
   function checkout(c,days) {
     const item=c || listing;
+    const plan=packageFor(days,item);
     const period=availablePeriod(item,days);
     const total=price(days,item);
+    const warning=c?"":queueWarning(item,days,false,true);
     const estimate=`${displayDate(period.start)} – ${displayDate(period.end)}`;
     const preview={...item,name:item.name || item.property,creativeImg:item.creativeImg || item.hero};
     const mockups=item.apps.map(app=>phoneMockupHTML(app==="Agent App"?"agent":"user",preview)).join("");
-    show("Review payment",`<p id="ad-confirm"></p>${creativePreview(item)}<small>Only two lines of headline appear in the app. Longer text may be cut off.</small><details class="checkout-preview"><summary>Preview in app</summary>${mockups}</details>${summary(days,item)}<small>Pausing reserves the placement and does not extend the paid dates.</small><p id="ad-error" role="alert"></p>`);
-    previousScreen=()=>configure(c,days);
-    el("ad-confirm").textContent=item.owner+" · "+item.landId+" · "+(c?c.name:listing.property)+" · "+item.slot+" · "+item.apps.join(" + ")+(c?" · "+estimate:" · Earliest run "+estimate+". Approval may move the start. You keep all paid days. Rejections go to refund review.");
-    const pay=button((c?"Extend":"Submit")+" · "+dayCount(days)+" · "+money(total),async ()=>{
+    show("Review payment",`<p id="ad-owner-info"><b>${esc(c?c.name:listing.property)}</b><br>${esc(item.owner)} · ${esc(item.landId)}</p>${creativePreview(item)}<small>Only two lines of headline appear in the app. Longer text may be cut off.</small><details class="checkout-preview"><summary>Preview in app</summary>${mockups}</details>${summary(days,item)}<small>${c?"":"Payment secures all paid days. Approval sets the start date. Rejections go to refund review. "}Pausing reserves the placement and does not extend the paid dates.</small><p id="ad-error" role="alert"></p>`);
+    previousScreen=()=>configure(c,c?days:plan.pkg);
+    const pay=button("Pay "+money(total)+(c?" & renew":" & submit request"),async ()=>{
       if (!pay.isConnected || pay.disabled) return;
-      const label=pay.textContent;
       pay.disabled=true;
       pay.textContent="Processing payment…";
       el("ad-error").textContent="";
+      let failure="",reopen=previousScreen;
+      const stale=message=>{failure=message;return false;};
       const settle=()=>{
         if (!dialog.open || !pay.isConnected) return false;
         if (stateChanged()) {
-          if (!localStorage.getItem(STORE_KEY)) return false;
+          if (!localStorage.getItem(STORE_KEY)) {reopen=home;return stale("The demo was reset. Reopen promotions.");}
           window.loadPersistedState();
           window.syncDynamicCounts();
         }
         const current=c?historyCampaign(c.id):listing;
-        if (!current || (c && (c.endDate!==current.endDate || c.invoice!==current.invoice))) return false;
+        if (!current || (c && (current.status!=="Ended" || c.endDate!==current.endDate || c.termInvoice!==current.termInvoice || c.invoice!==current.invoice)) || (!c && blocked(listing))) {
+          reopen=home;return stale("This listing already has a request or the run changed. Check My promotions.");
+        }
+        const fresh=packageFor(days,current);
+        reopen=()=>configure(c?current:null,c?days:plan.pkg);
+        if(!fresh) return stale("This offer is unavailable or its terms changed. Select an available package.");
+        if(price(days,current)!==total) return stale("Price changed from "+money(total)+" to "+money(price(days,current))+". Review before paying.");
+        if(!c && versionOf(fresh)!==versionOf(plan)) return stale("The package was edited. Review its new terms.");
         const latest=availablePeriod(current,days);
-        if (latest.start!==period.start || latest.end!==period.end || price(days,current)!==total) return false;
+        if(latest.start!==period.start || latest.end!==period.end || (!c && warning!==queueWarning(current,days,false,true))) {
+          return stale("Availability changed. Earliest run "+displayDate(latest.start)+" – "+displayDate(latest.end)+". Review the updated schedule.");
+        }
         return commit(c?current:null,days,latest);
       };
       try {
@@ -550,13 +544,19 @@
         if (!ok) throw Error();
       } catch {
         if (!pay.isConnected) return;
-        el("ad-error").textContent="Payment not completed. Check storage or reopen promotions to review updated availability.";
+        el("ad-error").textContent="Payment not completed. "+(failure || "Could not save this payment. Check browser storage and retry.");
         el("ad-error").scrollIntoView({block:"nearest"});
-        pay.textContent=label;
+        if(failure) {
+          pay.textContent=reopen===home?"My promotions":"Review updated options";
+          pay.onclick=reopen;
+          previousScreen=reopen;
+          edit.hidden=true;
+          notice.hidden=true;
+        } else pay.textContent="Retry · "+money(total);
         pay.disabled=false;
         return;
       }
-      show(c?"Extension paid":"Request submitted",`<p>${money(total)} paid for ${dayCount(days)}.</p><p>${c?"Your next run is "+displayDate(period.start)+" – "+displayDate(period.end)+".":"Earliest run "+estimate+" · Subject to approval. Your full prepaid term starts at launch."}</p>`);
+      show(c?"Extension paid":"Request submitted",`<p>${money(total)} paid for ${dayCount(days)} · ${esc(plan.pkg)}.</p><p>${c?"Your next run is "+displayDate(period.start)+" – "+displayDate(period.end)+".":"Earliest run "+estimate+" · Subject to approval. Your full prepaid term starts at launch."}</p>${warning}`);
       drafts.delete(c?.id ?? item.landId);
       if(c) {
         screen.insertAdjacentHTML("beforeend",`<div class="ad-run"><strong>${esc(c.name)}</strong>${esc(c.slot)} · ${esc(c.apps.join(" + "))}</div>`);
@@ -569,20 +569,17 @@
       receiptLink(paidInvoices[0].invoice);
       button("Done",closeAdvertiser,true);
     },true);
-    const better=betterPlan(days,item);
-    if (better) {
-      const useOffer=button("Use "+dayCount(better)+" for "+money(price(better,item)),()=>checkout(c,better));
-      screen.querySelector(".ad-warn-line").append(useOffer);
-    }
-    const edit=button("Change selection",()=>configure(c,days));
+    const edit=button("Change selection",()=>configure(c,c?days:plan.pkg));
     const cancel=button("Cancel payment",closeAdvertiser);
     const notice=document.createElement("strong");
     notice.className="demo-payment";
-    notice.innerHTML=`<span>${c?"Run":"Estimate"} · ${estimate}</span><span>Includes ${money(total-calcBase(days,item))} GST</span>Simulated checkout · No real charge`;
+    notice.id="ad-confirm";
+    notice.innerHTML=`<span>${esc(plan.pkg)}</span><span>${c?"Run":"Earliest"} · ${estimate}</span>${warning}<span>${money(calcBase(days,item))} + ${money(total-calcBase(days,item))} GST · ${dayCount(days)}</span>Demo · No charge`;
     splitPaymentActions(notice,pay,edit,cancel);
   }
   function commit(c,days,period) {
-    if (!Number.isInteger(days) || days<1 || days>90) return false;
+    const plan=packageFor(days,c || listing);
+    if (!plan || (!c && listing.pkg!==plan.pkg)) return false;
     if (c ? (!campaignHistory().includes(c) || c.status!=="Ended" || c.endDate>=TODAY_ISO || c.payStatus!=="Paid")
       : blocked(listing)) return false;
     const before={CAMPAIGNS,archivedCampaigns,PROMO_REQUESTS,paidInvoices,selected:pageState.selectedReqId};
@@ -591,10 +588,10 @@
     if (billingRows().some(row=>row.invoice===invoice)) return false;
     const item=c || listing;
     const base=calcBase(days,item), total=price(days,item);
-    const receipt={invoice,total,base,days,start:period.start,end:period.end,estimated:!c,date:TODAY_ISO,land:c?c.name:item.property,landId:item.landId,
+    const receipt={paidAt:Date.now(),packageVersion:c?c.packageVersion:versionOf(plan),packageKey:plan.key,pkg:plan.pkg,invoice,total,base,days,start:period.start,end:period.end,estimated:!c,date:TODAY_ISO,land:c?c.name:item.property,landId:item.landId,
       owner:item.owner,apps:[...item.apps],slot:item.slot,txnRef:"DEMO-"+id,confirmedBy:"Demo checkout"};
     if (c) {
-      const next={...c,originalReceipt:c.originalReceipt || campaignReceipt(c),startDate:period.start,endDate:period.end,
+      const next={...c,packageKey:plan.key,pkg:plan.pkg,originalReceipt:c.originalReceipt || campaignReceipt(c),startDate:period.start,endDate:period.end,
         fee:total,baseFee:base,termInvoice:invoice,paidDays:days,pausedDays:0,pauseStart:null,pauseUnknown:false,previousRuns:[...(c.previousRuns || []),{startDate:c.startDate,endDate:c.endDate,invoice:c.termInvoice || c.invoice,fee:c.fee,pausedDays:pausedDays(c),totals:{viewsNum:c.viewsNum,tapsNum:c.tapsNum,inquiries:c.inquiries}}]};
       if (c.savedEdit) next.archivedEdits=[...(c.archivedEdits || []),{...c.savedEdit,runInvoice:c.termInvoice || c.invoice}];
       delete next.savedEdit;
@@ -607,7 +604,7 @@
       } else CAMPAIGNS=CAMPAIGNS.map(x=>x===c?next:x);
       Object.assign(receipt,{campaignId:c.id,renewDays:days});
     } else {
-      PROMO_REQUESTS=[{...clone(listing),id:"PR-"+id,submittedOn:TODAY_ISO,submittedAt:Date.now(),submittedTime:new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"}),invoice,baseFee:base,totalFee:total,days,pkg:"Prepaid promotion",
+      PROMO_REQUESTS=[{...clone(listing),id:"PR-"+id,submittedOn:TODAY_ISO,submittedAt:Date.now(),submittedTime:new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"}),invoice,baseFee:base,totalFee:total,days,pkg:plan.pkg,
         payStatus:"Paid",status:"Under Review",timeline:[
           {time:displayDate(TODAY_ISO),head:"Request submitted for review",sub:days+" prepaid days",active:true},
           {time:displayDate(TODAY_ISO),head:"Payment received",sub:money(total)+" · "+invoice} ]},...PROMO_REQUESTS];

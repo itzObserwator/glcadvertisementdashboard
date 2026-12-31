@@ -53,29 +53,35 @@
 }
 
 /* Interactive curved donut slices: focus dim-others + hover expansion */
-#donut-svg-host .donut-svg path {
+#donut-svg-host .donut-svg path,
+#pack-donut-svg-host .donut-svg path {
   transform-box: fill-box;
   transform-origin: center center;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, filter 0.24s ease;
   cursor: pointer;
 }
-#donut-svg-host.has-focus .donut-svg path {
+#donut-svg-host.has-focus .donut-svg path,
+#pack-donut-svg-host.has-focus .donut-svg path {
   opacity: 0.36;
 }
-#donut-svg-host.has-focus .donut-svg path.is-slice-active {
+#donut-svg-host.has-focus .donut-svg path.is-slice-active,
+#pack-donut-svg-host.has-focus .donut-svg path.is-slice-active {
   opacity: 1;
   transform: scale(1.035);
   filter: drop-shadow(0 6px 14px rgba(42, 48, 8, 0.18));
 }
-#donut-legend-list .legend-item {
+#donut-legend-list .legend-item,
+#pack-donut-legend .legend-item {
   transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
 }
-#donut-legend-list.has-focus .legend-item {
+#donut-legend-list.has-focus .legend-item,
+#pack-donut-legend.has-focus .legend-item {
   opacity: 0.38;
 }
-#donut-legend-list.has-focus .legend-item.is-slice-active {
+#donut-legend-list.has-focus .legend-item.is-slice-active,
+#pack-donut-legend.has-focus .legend-item.is-slice-active {
   opacity: 1;
   transform: translateX(3px);
 }
@@ -167,7 +173,9 @@
   .camp-status-pill.active::before,
   .notif-badge:not(.hidden) { animation: none !important; }
   #donut-svg-host .donut-svg path,
+  #pack-donut-svg-host .donut-svg path,
   #donut-legend-list .legend-item,
+  #pack-donut-legend .legend-item,
   .overview-totals .kpi-card,
   .overview-totals .kpi-card .kpi-open { transition: none !important; }
 }

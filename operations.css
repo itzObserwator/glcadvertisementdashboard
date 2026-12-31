@@ -260,9 +260,7 @@ body:has(#advertiser[open]) {overflow:hidden}
 .ad-row span {flex:1;font-weight:600}
 #ad-screen small {display:block;font-size:13px;font-weight:400;color:#49566f;margin-top:4px}
 #ad-screen select {width:100%;display:block;margin-top:6px}
-.ad-plans,.ad-results {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin-top:6px}
-#advertiser .ad-plans button {padding:14px 2px;font-weight:600;font-size:14px}
-#advertiser .ad-plans [aria-pressed=true] {border-color:#84931e;background:#f0f6c4}
+.ad-results {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin-top:6px}
 .ad-results {background:#10182e;color:white;padding:18px 4px;border-radius:16px;font-size:13px}
 .ad-results strong {display:block;font-size:clamp(16px,5vw,22px);color:#d9ec61}
 #ad-screen .ad-insights {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -273,11 +271,7 @@ body:has(#advertiser[open]) {overflow:hidden}
 .ad-summary div {display:flex;justify-content:space-between;gap:12px}
 .ad-summary div:last-child {border-top:1px solid #dce0e8;padding-top:10px;font-size:18px;font-weight:600}
 #ad-screen .ad-warn-line {padding:10px 12px;border-radius:12px;background:#fff4df;color:#7a3e0a;font-size:13px}
-#ad-screen .ad-custom-days {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:#49566f}
 #ad-screen :is(input[type=number],input[type=text]) {font:inherit;color:#10162a;border:1px solid #dbe0eb;border-radius:12px;padding:10px 12px;min-height:42px;background:white}
-#ad-screen #ad-custom-days {width:96px;text-align:center;font-weight:600}
-#ad-screen #ad-days-error {color:#a42328;font-size:13px;margin-top:6px}
-#ad-screen #ad-days-error:empty {display:none}
 #ad-screen .ad-summary dd {text-align:right}
 #ad-screen .ad-summary dd small {font-size:11.5px;color:#53607a;margin-top:2px}
 #ad-screen #ad-rev-headline {width:100%;display:block;margin-top:6px}
@@ -353,7 +347,6 @@ body.workspace #persist-error-banner {max-width:min(540px,calc(100% - 24px));wid
 }
 #ad-screen:has(.review-price) {gap:9px}
 #advertiser:has(.review-price) .ad-top {margin-bottom:4px}
-#advertiser:has(.review-price) .ad-plans button {padding:10px 2px}
 #ad-screen:has(.review-price) .ad-summary {gap:5px;padding:12px}
 #advertiser:has(.review-price) .ad-alt {padding:0}
 #ad-screen:has(.review-price) label {font-size:13px}
@@ -367,7 +360,6 @@ body.workspace #persist-error-banner {max-width:min(540px,calc(100% - 24px));wid
  #page-campaign-detail .analytics-actions:has(#cd-edit-btn[hidden]) button {min-width:0}
  #ad-screen:has(.review-price) {font-size:14px}
  #ad-screen:has(.review-price) h2 {font-size:23px}
- #ad-screen:has(.review-price) .ad-custom-days {margin-top:6px}
 }
 
 /* Shared dashboard controls and compact performance states */
@@ -438,7 +430,7 @@ body.workspace .report-actions [data-rep-act=delete] {color:#942e21}
 #search-result-link:not([hidden]) {margin-top:6px}
 :is(.reports-table-wrap,.buyers-card) {scroll-margin-top:112px}
 body.workspace #page-dashboard #dash-inactive {justify-self:start;width:fit-content;max-width:100%;font-size:13px}
-body.workspace #page-dashboard #dash-inactive[hidden],#search-result-link[hidden],#advertiser #ad-better[hidden] {display:none!important}
+body.workspace #page-dashboard #dash-inactive[hidden],#search-result-link[hidden] {display:none!important}
 #page-campaigns .desk-sheet .campaign-toggle {display:flex;width:fit-content;max-width:100%;margin:0 0 18px 5px;background:#eff1eb}
 #page-campaigns .campaign-toggle [data-camp-tab] {flex:1;white-space:nowrap;padding:8px 14px}
 #page-campaigns .desk-schedule h3 {flex-wrap:wrap;gap:5px}
@@ -456,7 +448,6 @@ body.workspace #page-dashboard #dash-inactive[hidden],#search-result-link[hidden
 #advertiser .ad-main:not(.ad-row),#advertiser .ad-results {background:#1a2307;color:white;border-radius:14px}
 #advertiser .ad-main:not(.ad-row):hover {background:#34440e}
 #advertiser #ad-screen .ad-summary,#advertiser #ad-close {background:#f5f6f3}
-#advertiser #ad-better {margin-top:6px;font-size:14px;width:100%;background:#eff5d2;border-color:#dce7ac;font-weight:600}
 #rate-change:empty {display:none}
 #advertiser .ad-summary dt {flex:none;white-space:nowrap;font-size:13px}
 #advertiser .ad-summary dd {min-width:0}
@@ -623,8 +614,6 @@ body.workspace .empty-state .link-btn {
  #ad-screen {gap:10px;font-size:14px}
  #ad-screen .ad-footer {padding-top:6px;gap:2px}
  #ad-screen #ad-title {font-size:21px}
- #advertiser .ad-plans button {padding:9px 2px}
- #ad-screen .ad-plans small {font-size:11px}
  #ad-screen .ad-footer .ad-main {font-size:14px}
  #ad-screen .ad-footer .ad-alt {font-size:12px}
 }
@@ -752,3 +741,34 @@ body.workspace #page-dashboard #mobile-review {display:block;border:1px solid #c
 @media(max-width:720px) {
  #page-campaigns .desk-tab .desk-label {min-height:18px}
 }
+
+/* Fixed farmland packages */
+.bundle-options {display:grid;gap:7px;margin-top:8px}
+#advertiser .bundle-options button {display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:12px 14px;text-align:left;white-space:normal;border:1px solid #dae0d4;border-radius:14px;background:white;font-size:14px;line-height:1.3}
+#advertiser .bundle-options button:hover {border-color:#829821}
+#advertiser .bundle-options button[aria-pressed=true] {border-color:#718516;box-shadow:inset 0 0 0 1px #718516;background:#f5fadf}
+.bundle-options strong::before {content:"";display:inline-block;width:12px;height:12px;border:1px solid #89947b;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.bundle-options [aria-pressed=true] strong::before {background:#50620b;box-shadow:inset 0 0 0 2px white}
+.bundle-options span {grid-column:1/-1;color:#45516a;font-size:13px}
+@media(max-width:480px) {
+ #advertiser .bundle-options button {font-size:13px;padding:7px 9px;gap:2px}
+ .bundle-options span {font-size:12px}
+}
+body.workspace .package-card {display:flex;flex-direction:column;min-width:0;padding:20px;gap:16px;border:none}
+.package-card .panel-header {display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0}
+body.workspace .package-card .panel-title {font-size:19px;letter-spacing:-.04em}
+.package-card select {font:inherit;font-size:13px;padding:8px;background:#f4f5f2;color:#172136;border:none;border-radius:10px}
+#package-results {display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:16px}
+.package-total {color:#536078;font-size:13px}
+.package-total strong {display:block;font-size:32px;font-weight:550;letter-spacing:-.045em;color:#101729}
+.package-line {display:grid;grid-template-columns:1fr auto;gap:4px;font-size:14px}
+.package-line :is(strong,b) {font-weight:600}
+.package-line div,#package-results small {grid-column:1/-1;font-size:12px;line-height:1.45;color:#536078}
+.package-line div {height:7px;border-radius:10px;background:#eff0ec;margin-top:3px}
+.package-line i {display:block;height:100%;background:#b6ce23;border-radius:10px}
+.package-line:nth-child(3) i {background:#778746}
+.package-line:nth-child(4) i {background:#49581e}
+.revenue-detail {margin-bottom:18px;background:white;padding:16px;border-radius:18px}
+.revenue-detail summary {cursor:pointer;font-weight:550}
+.revenue-detail .donut-card {max-width:500px;margin:auto}
+.package-terms {display:block;color:#536078;font-size:12px;margin-top:3px}

@@ -76,7 +76,7 @@
 
 .notif-pop-date {
   font-size: 12px;
-  color: #94a3b8;
+  color: #64748b;
   margin-left: 6px;
 }
 
@@ -90,7 +90,7 @@
 
 .notif-pop-tag {
   font-size: 11px;
-  color: #94a3b8;
+  color: #64748b;
   margin: 4px 0 8px;
 }
 
@@ -109,7 +109,7 @@
 
 .notif-pop-time {
   font-size: 11px;
-  color: #94a3b8;
+  color: #64748b;
   white-space: nowrap;
 }
 
@@ -992,7 +992,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   background: #f8fafc;
-  color: #94a3b8;
+  color: #64748b;
   font-size: 14px;
   font-weight: 600;
   display: inline-flex;
@@ -1496,7 +1496,7 @@
 .efield input:disabled,
 .efield select:disabled {
   background: #f1f5f9;
-  color: #94a3b8;
+  color: #64748b;
   cursor: not-allowed;
 }
 

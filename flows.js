@@ -403,7 +403,7 @@ function invoiceDetails(inv) {
   const row=billingRows().find(p=>p.invoice===inv.invoice);
   if (row) inv={
     changes:listingChanges(row),invoice:row.invoice,owner:row.owner,property:row.name+" · "+row.landId,
-    pkg:[row.slot,row.apps.join(" + "),row.days && dayCount(row.days)].filter(Boolean).join(" · "),
+    pkg:[row.pkg,row.slot,row.apps.join(" + "),row.days && dayCount(row.days)].filter(Boolean).join(" · "),
     base:row.baseFee,gst:row.fee-row.baseFee,total:row.fee,date:row.date,txnRef:row.txnRef,
     period:row.period,status:row.refund?.refundStatus || "Paid",refundRef:row.refund?.refundRef,refundDate:row.refund?.refundDate
   };
@@ -503,13 +503,13 @@ function renderCampaignDetail(camp) {
     const btn = document.createElement("button");
     btn.className = "btn-outline-pill";
     btn.textContent = displayDate(a.start || a.date)+" · "+(a.renewDays ? "+"+a.renewDays+" days" : "Adjustment")+" · ₹"+a.total.toLocaleString("en-IN")+" ↗";
-    btn.onclick = () => window.openInvoiceModal({invoice:a.invoice,owner:a.owner,property:a.land,pkg:a.renewDays ? a.renewDays+" day extension" : "Adjustment to "+a.adjustmentFor,base:a.base,gst:a.total-a.base,total:a.total,status:"Paid"});
+    btn.onclick = () => window.openInvoiceModal({invoice:a.invoice,owner:a.owner,property:a.land,pkg:a.renewDays ? [a.pkg || a.renewDays+" day extension",a.slot,a.apps?.join(" + ")].filter(Boolean).join(" · ") : "Adjustment to "+a.adjustmentFor,base:a.base,gst:a.total-a.base,total:a.total,status:"Paid"});
     receipts.append(btn);
   }
   const original=c.originalReceipt || campaignReceipt(c);
   invoiceButton.textContent=displayDate(original.start || original.date)+" · Original invoice · "+money(original.total || 0);
   receipts.append(invoiceButton);
-  document.getElementById("cd-subtitle").textContent = `Landowner: ${c.owner} · Listing: ${c.landId} · ${c.apps.join(" & ")}`;
+  document.getElementById("cd-subtitle").textContent = `${c.pkg ? c.pkg+" · " : ""}Landowner: ${c.owner} · Listing: ${c.landId} · ${c.apps.join(" & ")}`;
   document.getElementById("cd-fee").textContent = c.fee ? `₹${c.fee.toLocaleString("en-IN")}` : "Internal";
   const allRunsTotal = lifetimeSpend(c);
   document.getElementById("cd-pay-note").textContent=draft?"Draft estimate only":c.payStatus+" · "+(c.termInvoice || c.invoice);
@@ -571,7 +571,7 @@ function renderCampaignDetail(camp) {
     if (draft || !c.fee) return;
     const record = c.originalReceipt || campaignReceipt(c);
     const base = record.base ?? Math.round(record.total / 1.18);
-    window.openInvoiceModal({invoice:record.invoice,owner:record.owner,property:record.land,pkg:record.slot,base,gst:record.total-base,total:record.total,status:c.payStatus});
+    window.openInvoiceModal({invoice:record.invoice,owner:record.owner,property:record.land,pkg:[record.pkg,record.slot,record.apps?.join(" + "),record.days && dayCount(record.days)].filter(Boolean).join(" · "),base,gst:record.total-base,total:record.total,status:c.payStatus});
   };
   const pauseBtn = document.getElementById("cd-pause-btn");
   const canPauseToggle = c.status === "Live" || c.status === "Expiring Soon" || c.status === "Paused";
@@ -831,16 +831,21 @@ function updateEditorSummary() {
   document.getElementById("page-campaign-editor").classList.toggle("prepaid-editor",Boolean(terms));
   const summary=document.getElementById("paid-terms");
   summary.hidden=!terms;
-  if (terms) summary.textContent=[terms.owner,terms.landId,terms.slot,terms.apps.join(" + "),terms.termInvoice || terms.invoice,money(terms.totalFee ?? terms.fee)+" paid"].join(" · ");
+  if (terms) {
+    const title=[terms.pkg || "Prepaid promotion",terms.days?dayCount(terms.days):terms.duration,money(terms.totalFee ?? terms.fee)+" paid"].filter(Boolean).join(" · ");
+    summary.innerHTML=`<strong>${htmlText(title)}</strong><br>${htmlText(terms.slot)} · ${htmlText(terms.apps.join(" + "))}<br>${htmlText([terms.owner,terms.landId,terms.termInvoice || terms.invoice].join(" · "))}`;
+  }
   if(req) {
     const quote=paidInvoices.find(p=>p.invoice===req.invoice && p.estimated);
     if(quote) {
-      summary.textContent+=" · Checkout estimate "+displayDate(quote.start)+" – "+displayDate(quote.end);
+      summary.innerHTML+="<br>Checkout estimate "+displayDate(quote.start)+" – "+displayDate(quote.end);
       if(document.getElementById("ed-start").value!==quote.start) {
-        summary.textContent+=quote.start<TODAY_ISO?" · Estimate has passed. Confirm the updated dates.":" · Dates changed after checkout. Review availability and the selected start.";
+        summary.innerHTML+=quote.start<TODAY_ISO?" · Estimate has passed. Confirm the updated dates.":" · Dates changed after checkout. Review availability and the selected start.";
       }
     }
   }
+  const selectedStart=document.getElementById("ed-start").value;
+  if(req && selectedStart) summary.insertAdjacentHTML("beforeend",queueWarning(req,req.days,true,false,selectedStart));
   for (const id of ["ed-type","ed-budget","ed-pay-status","ed-invoice"]) {
     const inp = document.getElementById(id);
     inp.disabled = true;
@@ -1062,7 +1067,7 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
     });
   } else {
     CAMPAIGNS.unshift({
-      id: campId, name: d.name || "Untitled Draft", landId: d.landId || "TBD", owner: d.owner || "TBD", type: d.type,
+      id: campId, name: d.name || "Untitled Draft", landId: d.landId || "", owner: d.owner || "", type: d.type,
       apps: [...d.apps], slot: d.slot, thumb: d.creativeImg, hero: d.creativeImg, headline: d.headline || d.name || "Draft promotion",
       status: targetStatus, payStatus: d.payStatus, baseFee: d.baseFee, fee: total, invoice: invVal,
       duration: `${diffDays} ${diffDays===1?"Day":"Days"}`, daysLeft: targetStatus === "Live" ? `${diffDays} days remaining` : targetStatus === "Scheduled" ? `Starts ${d.startDate}` : targetStatus,
@@ -1075,6 +1080,9 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
   saved.revision=d.revision || 0;
   const source=PROMO_REQUESTS.find(req=>req.id===flowState.sourceRequestId);
   if (source) {
+    saved.pkg=source.pkg;
+    saved.packageVersion=source.packageVersion;
+    saved.packageKey=source.packageKey || packageKeyFor(source);
     saved.checkoutLandId=source.checkoutLandId || source.landId;
     saved.amendments=(source.amendments || []).map(a=>isPartialDraft?a:{...a,reviewer:adminProfile.first+" "+adminProfile.last});
   }
@@ -1088,7 +1096,7 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
     saved.confirmedBy = receipt.confirmedBy;
     saved.txnRef = receipt.txnRef;
     saved.paidDays = diffDays;
-    saved.originalReceipt = {...receipt,land:receipt.land || saved.name,days:diffDays,estimated:false,start:d.startDate,end:d.endDate};
+    saved.originalReceipt = {...receipt,packageKey:receipt.packageKey || saved.packageKey,pkg:receipt.pkg || source?.pkg,land:receipt.land || saved.name,days:diffDays,estimated:false,start:d.startDate,end:d.endDate};
   }
   saved.billingDate = receipt?.date || (existing && existing.status!=="Draft" && existing.payStatus===d.payStatus ? existing.billingDate || existing.startDate : TODAY_ISO);
   if (isPartialDraft) saved.sourceRequestId = flowState.sourceRequestId;
@@ -1259,6 +1267,11 @@ function renderCampaignPreview() {
   overlap.hidden=!peers.length;
   overlap.textContent=peers.length?"Shared placement with "+peers.map(overlapLabel).join(", ")+" · "+document.getElementById("ed-conflict-reason").value.trim():"";
   document.getElementById("pv-slot").textContent = `${d.slot} · ${d.zone}`;
+  const request=PROMO_REQUESTS.find(r=>r.id===flowState.sourceRequestId);
+  const quote=request && paidInvoices.find(r=>r.invoice===request.invoice && r.estimated);
+  const comparison=document.getElementById("pv-comparison");
+  comparison.hidden=!request;
+  comparison.textContent=request?[request.pkg,dayCount(request.days),quote?"Checkout estimate "+displayDate(quote.start)+" – "+displayDate(quote.end)+(quote.start===d.startDate?" (unchanged)":" (dates changed)"):"No checkout estimate recorded"].join(" · "):"";
   document.getElementById("pv-dates").textContent = `${displayDate(d.startDate)} → ${displayDate(d.endDate)}`;
   document.getElementById("pv-budget").textContent = `₹${total.toLocaleString("en-IN")}`;
   const ps = document.getElementById("pv-pay-status");
@@ -1266,7 +1279,7 @@ function renderCampaignPreview() {
   ps.className = `pay-status-pill ${d.payStatus === "Paid" ? "paid" : "internal"}`;
   document.getElementById("pv-inv").textContent = settledCampaign()?.termInvoice || d.invoice;
   const resultingStatus = computeTargetStatusForSave();
-  document.getElementById("pv-foot-note").textContent = `Resulting status · ${resultingStatus} (${displayDate(d.startDate)} → ${displayDate(d.endDate)}) · Exclusive to GLC User & Agent App.`;
+  document.getElementById("pv-foot-note").textContent = `Resulting status · ${resultingStatus} (${displayDate(d.startDate)} → ${displayDate(d.endDate)}) · ${d.apps.join(" + ")}.`;
   const launchBtn = document.getElementById("pv-launch-btn");
   launchBtn.disabled = false;
   document.getElementById("pv-settlement").textContent = d.payStatus==="Paid" ? "Paid by advertiser" : "";
@@ -1595,7 +1608,7 @@ function validateReport(target) {
     flowState.wizardStep=2;
     renderReportWizard();
     setWizardError("Choose at least one metric.");
-    const first=document.querySelector("[data-metric]");
+    const first=document.querySelector(".metric-opt[data-metric]");
     first.setAttribute("aria-describedby","wizard-error");
     first.focus({preventScroll:true});
     window.scrollTo({top:0,behavior:"instant"});

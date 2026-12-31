@@ -1,7 +1,7 @@
 // =====================================================
 // RonDesignLab-Inspired GSAP Motion Choreography
 // Non-destructive layer loaded AFTER app.js -> pages.js -> flows.js
-// Weighted deceleration, rolling counters, cursor spotlight depth,
+// Weighted deceleration, cursor spotlight depth,
 // sliding nav indicator, interactive donut slice focus & spatial transitions.
 // Keep keyboard access independent of optional animation.
 // =====================================================
@@ -25,67 +25,17 @@
   const EASE_SOFT = "power3.out";
   const EASE_SNAP = "back.out(1.6)";
 
-  // -------------------- 1. ROLLING NUMERIC COUNTERS --------------------
-  function parseNumberFromText(txt) {
-    const cleaned = String(txt || "").replace(/[^\d.]/g, "");
-    const num = parseFloat(cleaned);
-    return Number.isFinite(num) ? num : 0;
-  }
-
-  function rollElement(el, formatFn, { duration = 0.78, delay = 0, fromRatio = 0.25 } = {}) {
-    if (!el) return;
-    const raw = el.textContent.trim();
-    const target = parseNumberFromText(raw);
-    if (target <= 0) return;
-    const start = target * fromRatio;
-    const obj = { v: start };
-    gsap.killTweensOf(obj);
-    gsap.to(obj, {
-      v: target,
-      duration,
-      delay,
-      ease: EASE_SOFT,
-      onUpdate: () => { el.textContent = formatFn(obj.v); },
-      onComplete: () => { el.textContent = raw; },
-    });
-  }
-
-  function runDashboardCounters(delayBase = 0.08) {
-    const revEl = document.getElementById("dash-kpi-rev");
-    const actEl = document.getElementById("dash-kpi-active");
-    const convEl = document.getElementById("dash-kpi-conv");
-    const pendEl = document.getElementById("dash-kpi-pending");
-    const donutVal = document.getElementById("donut-total-val");
-    const fmtINR = (v) => `₹${Math.round(v).toLocaleString("en-IN")}`;
-    const fmtInt = (v) => String(Math.round(v));
-    const fmtPct = (v) => `${v.toFixed(1)}%`;
-
-    rollElement(revEl, fmtINR, { duration: 0.72, delay: delayBase });
-    rollElement(actEl, fmtInt, { duration: 0.48, delay: delayBase + 0.05, fromRatio: 0 });
-    rollElement(convEl, fmtPct, { duration: 0.62, delay: delayBase + 0.1, fromRatio: 0.1 });
-    rollElement(pendEl, fmtINR, { duration: 0.72, delay: delayBase + 0.14 });
-    rollElement(donutVal, fmtINR, { duration: 0.8, delay: delayBase + 0.18 });
-  }
-
+  // Keep payment amounts stable while their cards animate.
   // -------------------- 2. INTERACTIVE DONUT SLICE FOCUS --------------------
-  function bindDonutSliceInteractions() {
-    const host = document.getElementById("donut-svg-host");
-    const legend = document.getElementById("donut-legend-list");
+  function bindDonutPair(hostId, legendId) {
+    const host = document.getElementById(hostId);
+    const legend = document.getElementById(legendId);
     if (!host || !legend) return;
 
     const paths = [...host.querySelectorAll(".donut-svg path")];
     const items = [...legend.querySelectorAll(".legend-item")];
 
-    // Map each visible SVG path back to its active legend item index (by fill color)
     const hexNorm = (c) => String(c || "").trim().toLowerCase();
-    const pathLegendIdx = paths.map((p) => {
-      const fill = hexNorm(p.getAttribute("fill"));
-      return items.findIndex((it) => {
-        const dot = it.querySelector(".legend-dot");
-        return dot && hexNorm(getComputedStyle(dot).backgroundColor) === hexNorm(rgbString(fill));
-      });
-    });
-
     function rgbString(hex) {
       if (!hex || !hex.startsWith("#") || hex.length !== 7) return hex;
       const r = parseInt(hex.slice(1, 3), 16);
@@ -93,6 +43,13 @@
       const b = parseInt(hex.slice(5, 7), 16);
       return `rgb(${r}, ${g}, ${b})`;
     }
+    const pathLegendIdx = paths.map((p) => {
+      const fill = hexNorm(p.getAttribute("fill"));
+      return items.findIndex((it) => {
+        const dot = it.querySelector(".legend-dot");
+        return dot && hexNorm(getComputedStyle(dot).backgroundColor) === hexNorm(rgbString(fill));
+      });
+    });
 
     function setFocus(legendIdx) {
       if (legendIdx < 0) {
@@ -102,8 +59,7 @@
         items.forEach((it) => it.classList.remove("is-slice-active"));
         return;
       }
-      const hasMatchingPath = pathLegendIdx.includes(legendIdx);
-      if (!hasMatchingPath) return;
+      if (!pathLegendIdx.includes(legendIdx)) return;
       host.classList.add("has-focus");
       legend.classList.add("has-focus");
       paths.forEach((p, i) => p.classList.toggle("is-slice-active", pathLegendIdx[i] === legendIdx));
@@ -117,11 +73,18 @@
     items.forEach((it, i) => {
       it.addEventListener("mouseenter", () => setFocus(i));
       it.addEventListener("mouseleave", () => setFocus(-1));
+      it.addEventListener("focus", () => setFocus(i));
+      it.addEventListener("blur", () => setFocus(-1));
     });
   }
 
-  function animateDonutPaths() {
-    const paths = document.querySelectorAll("#donut-svg-host .donut-svg path");
+  function bindDonutSliceInteractions() {
+    bindDonutPair("donut-svg-host", "donut-legend-list");
+    bindDonutPair("pack-donut-svg-host", "pack-donut-legend");
+  }
+
+  function animateDonutPaths(hostSel = "#donut-svg-host") {
+    const paths = document.querySelectorAll(`${hostSel} .donut-svg path`);
     if (!paths.length) return;
     gsap.fromTo(
       paths,
@@ -130,6 +93,7 @@
     );
     bindDonutSliceInteractions();
   }
+  window.animatePackDonut = () => animateDonutPaths("#pack-donut-svg-host");
 
   // Re-bind donut slice hover whenever donut SVG is re-rendered
   const donutHost = document.getElementById("donut-svg-host");
@@ -231,10 +195,9 @@
         { y: 0, opacity: 1, duration: 0.56, stagger: 0.07, ease: EASE_OUT, clearProps: "transform,opacity" }
       );
     }
-    animateDonutPaths();
-    animateListCascade("#donut-legend-list .legend-item", { y: 6, stagger: 0.04 });
+    animateDonutPaths("#pack-donut-svg-host");
+    animateListCascade("#pack-donut-legend .legend-item", { y: 6, stagger: 0.04 });
     animateListCascade("#buyers-tbody tr", { y: 8, stagger: 0.045 });
-    runDashboardCounters(0.06);
   }
 
   // Hook smoothly onto existing window.playEntrance without overwriting core funnel logic
@@ -267,6 +230,8 @@
       } else if (page === "campaigns") {
         animateListCascade("#campaign-cards-list .camp-card", { y: 10, stagger: 0.04 });
         animateProgressBars(view);
+      } else if (page === "packages") {
+        animateListCascade("#catalog-grid .pack-product", { y: 8, stagger: 0.04 });
       } else if (page === "reports") {
         animateListCascade("#page-reports .template-card", { y: 12, stagger: 0.05 });
         animateListCascade("#reports-table-body tr", { y: 8, stagger: 0.035 });
@@ -301,16 +266,11 @@
     });
   }
 
-  // Donut range change: animate curved arcs + roll total smoothly
-  const donutRange = document.getElementById("donut-range");
-  if (donutRange) {
-    donutRange.addEventListener("change", () => {
-      setTimeout(() => {
-        animateDonutPaths();
-        rollElement(document.getElementById("donut-total-val"), (v) => `₹${Math.round(v).toLocaleString("en-IN")}`, { duration: 0.58, fromRatio: 0.55 });
-      }, 20);
-    });
-  }
+  const revenueDetail=document.querySelector(".revenue-detail");
+  revenueDetail?.addEventListener("toggle",()=>{
+    if(revenueDetail.open) animateDonutPaths();
+  });
+  document.getElementById("donut-range")?.addEventListener("change",()=>requestAnimationFrame(()=>animateDonutPaths()));
 
   // Subtab & filter clicks: smooth content settle
   document.addEventListener("click", (e) => {

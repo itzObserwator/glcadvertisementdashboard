@@ -1,52 +1,33 @@
-// Monthly history is sample data aligned to demo date (23 Dec 2026).
-// Conversion view uses the current live CAMPAIGNS collection.
-const monthlySample5 = [
-  ["Aug", 4200, 412, 97],
-  ["Sep", 3400, 338, 81],
-  ["Oct", 2840, 278, 68],
-  ["Nov", 2420, 229, 52],
-  ["Dec", 2100, 201, 44],
-];
-const monthlySample12 = [
-  ["Jan", 3850, 366, 84], ["Feb", 3620, 344, 79], ["Mar", 3940, 378, 88],
-  ["Apr", 4120, 396, 92], ["May", 4350, 418, 99], ["Jun", 4480, 430, 102],
-  ["Jul", 4610, 442, 105], ...monthlySample5,
-];
-
-function getAppShare(appMode) {
-  if (appMode === "User App") return 0.62;
-  if (appMode === "Agent App") return 0.38;
-  return 1.0;
-}
-
+// The stored counters cover whole runs. Attribute each run once to its start month.
 function getFilteredMonthlySeries(tfValue, appMode) {
-  const share = getAppShare(appMode);
-  const scaleRow = ([m, v, c, i]) => [
-    m,
-    Math.round(v * share),
-    Math.round(c * share),
-    Math.round(i * share),
-  ];
-
-  if (tfValue === "12") {
-    const all12 = monthlySample12.map(scaleRow);
-    const avg = (arr) => [
-      Math.round(arr.reduce((s, r) => s + r[1], 0) / arr.length),
-      Math.round(arr.reduce((s, r) => s + r[2], 0) / arr.length),
-      Math.round(arr.reduce((s, r) => s + r[3], 0) / arr.length),
-    ];
-    const bars5 = [0,1,2,3].map(q=>["Q"+(q+1),...avg(all12.slice(q*3,q*3+3))]);
-    return { bars5, tableRows: all12, disabled: [], label: "Avg/mo · Jan–Dec 2026" };
+  const months=tfValue==="h1"?6:Number(tfValue);
+  const rows=[];
+  const measured=new Set();
+  const endpoint=new Date(TODAY_ISO.slice(0,7)+"-01T00:00:00Z");
+  const values=new Map();
+  for(let offset=months-1;offset>=0;offset--) {
+    const date=new Date(endpoint);
+    date.setUTCMonth(date.getUTCMonth()-offset);
+    const row=[date.toLocaleString("en",{month:"short",timeZone:"UTC"}),0,0,0];
+    rows.push(row);
+    values.set(date.toISOString().slice(0,7),row);
   }
-  if (tfValue === "h1") {
-    const bars5 = monthlySample12.slice(0, 5).map(scaleRow);
-    return { bars5, tableRows: bars5, disabled: [], label: "Jan–May 2026" };
+  for(const c of campaignHistory()) {
+    if(c.status==="Draft" || (appMode!=="All Apps" && !c.apps.includes(appMode))) continue;
+    for(const run of campaignRuns(c)) {
+      const row=values.get(run.startDate?.slice(0,7));
+      if(!row || !run.stats || run.startDate>TODAY_ISO) continue;
+      measured.add(row[0]);
+      ["viewsNum","tapsNum","inquiries"].forEach((key,i)=>row[i+1]+=appTraffic(c,run.stats[key],appMode));
+    }
   }
-  const bars5 = monthlySample5.map(scaleRow);
-  if (tfValue === "3") {
-    return { bars5:bars5.slice(-3), tableRows: bars5.slice(-3), disabled: [], label: "Oct–Dec 2026" };
-  }
-  return { bars5, tableRows: bars5, disabled: [], label: "Aug–Dec 2026" };
+  const bars5=months===12?[0,3,6,9].map(i=>[rows[i][0]+"–"+rows[i+2][0],...[1,2,3].map(k=>rows[i][k]+rows[i+1][k]+rows[i+2][k])]):rows;
+  const tableRows=rows.map(row=>measured.has(row[0])?row:[row[0],"—","—","—"]);
+  bars5.forEach((b,i)=>{
+    const period=months===12?rows.slice(i*3,i*3+3):[b];
+    b.noRuns=period.every(row=>!measured.has(row[0]));
+  });
+  return {bars5,tableRows,disabled:[]};
 }
 
 const SVG_W = 893;
@@ -129,7 +110,9 @@ function setActiveBar(index, { instant = false, showTooltip = false } = {}) {
   const d = FUNNEL_DATA[index];
   if (!d) return;
   activeBarIndex = index;
-  document.getElementById("trend-selection").textContent=d.text;
+  const selection=document.getElementById("trend-selection");
+  selection.textContent=d.text;
+  selection.hidden=conversion;
 
   document.querySelectorAll("#funnel-svg .funnel-bar").forEach((bar) => {
     const idx = Number(bar.dataset.index);
@@ -207,9 +190,10 @@ function buildMonthly3DSVG(bars5, disabledIndices) {
   const width=(SVG_W-51)/bars5.length;
   const slots=bars5.map((_,i)=>({x:51+i*width,w:width-21,bevelW:21,hitX:51+i*width,hitW:width}));
 
-  // Dynamic Y-max keeps scaled bars proportional inside 0–5k (or tight when User/Agent selected)
-  const maxVal = Math.max(1000, ...bars5.map((r) => r[1]));
-  const yCeiling = maxVal <= 2000 ? 2500 : maxVal <= 3000 ? 3500 : 5000;
+  // Use the same five intervals for small and large campaign totals.
+  const maxVal = Math.max(5, ...bars5.map((r) => r[1]));
+  const step=5*Math.pow(10,Math.floor(Math.log10(maxVal/5)));
+  const yCeiling = Math.ceil(maxVal/step)*step;
   const ticks = [0, 1, 2, 3, 4, 5].map((step) => {
     const v = Math.round((yCeiling * (5 - step)) / 5);
     return v === 0 ? "0" : v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : String(v);
@@ -219,7 +203,7 @@ function buildMonthly3DSVG(bars5, disabledIndices) {
     const slot = slots[i];
     const top = +(BAR_BASELINE - (views / yCeiling) * 250).toFixed(1);
     const h = +(BAR_BASELINE - top).toFixed(1);
-    const nextViews = bars5[i + 1]?.[1] ?? Math.max(0, Math.round(views * 0.92));
+    const nextViews = views ? bars5[i + 1]?.[1] ?? Math.max(0, Math.round(views * 0.92)) : 0;
     const nextTop = +(BAR_BASELINE - (nextViews / yCeiling) * 250).toFixed(1);
     return {
       month: month.toUpperCase(),
@@ -231,7 +215,8 @@ function buildMonthly3DSVG(bars5, disabledIndices) {
       top,
       h,
       nextTop,
-      text: `${month} · ${views.toLocaleString("en-IN")} views · ${taps} clicks · ${inq} leads`,
+      noRuns:bars5[i].noRuns,
+      text: bars5[i].noRuns?month+" · No measured runs started":`${month} · ${views.toLocaleString("en-IN")} views · ${taps} clicks · ${inq} leads`,
     };
   });
 
@@ -244,6 +229,7 @@ function buildMonthly3DSVG(bars5, disabledIndices) {
     const isDim = FUNNEL_DISABLED.includes(i);
     return `
       <g class="funnel-bar${isAct ? " is-active" : ""}${isDim ? " is-dimmed" : ""}" data-index="${i}" data-month="${d.month}" tabindex="${isDim ? "-1" : "0"}" role="button" aria-pressed="${isAct ? "true" : "false"}" aria-disabled="${isDim ? "true" : "false"}" aria-label="${d.text}">
+        ${d.noRuns?`<text x="${d.cx}" y="240" text-anchor="middle" fill="#657061" font-size="16">—</text>`:""}
         <rect class="bar-hit" x="${slot.hitX}" y="10" width="${slot.hitW}" height="255" fill="transparent" />
         <g class="bar-body" opacity="${isDim ? "0.16" : (isAct ? "1" : "0.88")}">
           <rect class="bar-face-base" x="${slot.x}" y="${d.top}" width="${slot.w}" height="${d.h}" fill="url(#funnel-face-inactive)" />
@@ -261,7 +247,7 @@ function buildMonthly3DSVG(bars5, disabledIndices) {
       <div class="funnel-tooltip" id="funnel-tooltip" role="tooltip">
         <span id="funnel-tooltip-text">${FUNNEL_DATA[effectivePinned].text}</span>
       </div>
-      <svg class="funnel-svg" id="funnel-svg" viewBox="0 0 ${SVG_W} ${SVG_H}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Monthly In-App Trend 3D bar chart">
+      <svg class="funnel-svg" id="funnel-svg" viewBox="0 0 ${SVG_W} ${SVG_H}" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Recorded views by run start month">
         <defs>
           <linearGradient id="funnel-face-inactive" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#BDD327" stop-opacity="0.5" />
@@ -372,7 +358,7 @@ window.refreshFunnelFromCampaigns = function () {
   document.getElementById("trend-selection").hidden=conversion;
   appFilter.hidden = false; // App filter stays available in BOTH Trend and Conversion views
   const compact=matchMedia("(max-width: 720px)").matches;
-  document.getElementById("performance-title").textContent = conversion ? "Lifetime conversion" : compact ? "Monthly trend" : "Monthly In-App Trend";
+  document.getElementById("performance-title").textContent = conversion ? "Lifetime conversion" : compact ? "By run start month" : "Results by run start month";
   viewToggle.querySelector("span").textContent = compact ? (conversion?"Trend":"Conversion") : (conversion?"View monthly trend":"View conversion");
   viewToggle.setAttribute("aria-label",conversion?"View monthly trend":"View conversion");
   note.classList.toggle("compact-hint",!conversion && appFilter.value==="All Apps" && range.value!=="12");
@@ -392,12 +378,15 @@ window.refreshFunnelFromCampaigns = function () {
   }
   const appMode = appFilter.value || "All Apps";
   const { bars5, tableRows, disabled, label } = getFilteredMonthlySeries(range.value, appMode);
-  document.getElementById("performance-title").insertAdjacentHTML("beforeend",' <span class="sample-tag">Sample</span>');
-  const appNote = appMode === "All Apps" ? "All Apps" : `${appMode} (${Math.round(getAppShare(appMode) * 100)}% est.)`;
-  note.textContent = `${appNote} · ${range.value==="12"?"Monthly averages by quarter":"Select a bar"}`;
+  const measured=tableRows.filter(row=>row[1]!=="—").length;
+  plot.classList.remove("short-history");
+  document.getElementById("trend-context").textContent=measured+" of "+tableRows.length+" months with measured runs · Through "+displayDate(TODAY_ISO)+(measured<2?". Too little history for a trend.":".")+(appMode==="All Apps"?"":" Dual-app split estimated.");
+  note.textContent = appMode+" · "+(range.value==="12"?"Three-month totals":"Select a bar");
   document.querySelector("#trend-data tbody").innerHTML=tableRows.map(([month,...values])=>
     `<tr><th scope="row">${month}</th>${values.map(n=>`<td>${n.toLocaleString("en-IN")}</td>`).join("")}</tr>`).join("");
 
+  const latestDataIdx = bars5.reduce((best, b, i) => (!b.noRuns ? i : best), bars5.length - 1);
+  if (!bars5[pinnedBarIndex] || bars5[pinnedBarIndex].noRuns) pinnedBarIndex = latestDataIdx;
   plot.innerHTML = buildMonthly3DSVG(bars5, disabled);
   bindFunnelInteractions();
   setActiveBar(Math.min(pinnedBarIndex, bars5.length - 1), { instant: true, showTooltip: false });
@@ -407,7 +396,7 @@ window.refreshFunnelFromCampaigns = function () {
 
 matchMedia("(max-width: 720px)").addEventListener("change",()=>window.refreshFunnelFromCampaigns());
 viewToggle.onclick = () => { conversion = !conversion; window.refreshFunnelFromCampaigns(); };
-range.onchange=()=>{pinnedBarIndex=4;window.refreshFunnelFromCampaigns();};
+range.onchange=()=>{pinnedBarIndex=99;window.refreshFunnelFromCampaigns();};
 appFilter.onchange=window.refreshFunnelFromCampaigns;
 
 // Shared file download helper (real Blob download)
@@ -459,7 +448,7 @@ function playEntrance() {
   }
   if (entranceTl) entranceTl.kill();
   if (document.getElementById("funnel-tooltip")) gsap.set("#funnel-tooltip", { opacity: 0, visibility: "hidden", y: 0 });
-  document.querySelectorAll(".kpi-card, .funnel-card, .buyers-card, .donut-card, .brand, .navbar-items, .profile-section, .header-title, .search-container").forEach((el) => {
+  document.querySelectorAll(".kpi-card, .funnel-card, .buyers-card, .package-card, .brand, .navbar-items, .profile-section, .header-title, .search-container").forEach((el) => {
     el.style.opacity = "1";
   });
 
@@ -476,7 +465,7 @@ function playEntrance() {
   if (!window.__ronMotionActive) {
     entranceTl
       .from(".kpi-card", { y: 10, duration: 0.28, stagger: 0.04 }, 0)
-      .from(".funnel-card, .donut-card, .buyers-card", { y: 10, duration: 0.28, stagger: 0.04 }, 0.04);
+      .from(".funnel-card, .package-card, .buyers-card", { y: 10, duration: 0.28, stagger: 0.04 }, 0.04);
   }
 }
 window.playEntrance = playEntrance;
@@ -544,7 +533,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   if (typeof window.syncDynamicCounts === "function") window.syncDynamicCounts();
   const [initialHash,subtab] = (window.location.hash || "").slice(1).split("/");
-  const validRoutes = new Set(["requests", "campaigns", "reports","profile","report-wizard"]);
+  const validRoutes = new Set(["requests", "campaigns", "packages", "reports","profile","report-wizard"]);
   if (initialHash==="report-wizard") return restoreWizard();
   if(initialHash==="campaign-editor" && history.state?.returnTo==="requests") {
     const reqId=history.state.requestId;
