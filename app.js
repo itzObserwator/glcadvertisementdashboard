@@ -367,11 +367,12 @@ window.refreshFunnelFromCampaigns = function () {
   const plot = document.getElementById("performance-plot");
   const note = document.getElementById("chart-note");
   range.hidden = conversion;
+  document.getElementById("trend-context").hidden=conversion;
   document.getElementById("trend-data").hidden=conversion;
   document.getElementById("trend-selection").hidden=conversion;
   appFilter.hidden = false; // App filter stays available in BOTH Trend and Conversion views
   const compact=matchMedia("(max-width: 720px)").matches;
-  document.getElementById("performance-title").textContent = conversion ? "In-app conversion" : compact ? "Monthly trend" : "Monthly In-App Trend";
+  document.getElementById("performance-title").textContent = conversion ? "Lifetime conversion" : compact ? "Monthly trend" : "Monthly In-App Trend";
   viewToggle.querySelector("span").textContent = compact ? (conversion?"Trend":"Conversion") : (conversion?"View monthly trend":"View conversion");
   viewToggle.setAttribute("aria-label",conversion?"View monthly trend":"View conversion");
   note.classList.toggle("compact-hint",!conversion && appFilter.value==="All Apps" && range.value!=="12");
@@ -522,7 +523,7 @@ document.getElementById("donut-range").addEventListener("change", (e) => {
     gsap.fromTo("#donut-svg-host", { rotation: -24, scale: 0.92, opacity: 0.7 }, { rotation: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" });
   }
   const label = e.target.options[e.target.selectedIndex]?.text || e.target.value;
-  showToast(`Billing mix: ${label}`);
+  showToast(`Net revenue mix: ${label}`);
 });
 
 document.getElementById("notif-btn").addEventListener("click", (e) => {
@@ -544,7 +545,15 @@ window.addEventListener("DOMContentLoaded", () => {
   if (typeof window.syncDynamicCounts === "function") window.syncDynamicCounts();
   const [initialHash,subtab] = (window.location.hash || "").slice(1).split("/");
   const validRoutes = new Set(["requests", "campaigns", "reports","profile","report-wizard"]);
-  if (initialHash==="report-wizard") return window.openReportWizardForEdit(null,null);
+  if (initialHash==="report-wizard") return restoreWizard();
+  if(initialHash==="campaign-editor" && history.state?.returnTo==="requests") {
+    const reqId=history.state.requestId;
+    history.replaceState({page:"requests",subtab:"review"},"","#requests/review");
+    window.switchPage("requests",{fromHistory:true,subtab:"review",reqId});
+    window.showToast(PROMO_REQUESTS.some(r=>r.id===reqId) ?
+      "Request restored. Review or resume the saved draft." : "This request is no longer in review.",{force:true});
+    return;
+  }
   if (initialHash==="campaign-detail") {
     const campaign = historyCampaign(history.state?.campaignId);
     if (campaign) return window.switchPage("campaign-detail",{fromHistory:true,campaign});

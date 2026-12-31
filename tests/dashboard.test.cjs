@@ -43,7 +43,10 @@ scenario("Only successful checkout submits a prepaid request and publishing coun
   await p.reload();
   assert.deepEqual(await p.evaluate(()=>[PROMO_REQUESTS.length,PROMO_REQUESTS[0].days,getCollectedRevenue()]),[3,14,109740]);
   await p.click('[data-nav="requests"]');
+  const requestId=await p.evaluate(()=>PROMO_REQUESTS[0].id);
+  await p.click('[data-req-id="'+requestId+'"]');
   await p.click("#req-approve-btn");
+  assert.equal(await p.inputValue("#ed-start"),await p.evaluate(()=>paidInvoices[0].start));
   for(const id of ["ed-budget","ed-end","ed-pay-status","ed-slot","ed-type"]) assert.ok(await p.isDisabled("#"+id));
   await p.fill("#ed-start","2026-12-24");
   assert.equal(await p.inputValue("#ed-end"),"2027-01-06");
@@ -303,6 +306,7 @@ scenario("Reject and refund roll back, retry once and retain the original dated 
   await openCheckout(p);await payAndClose(p);
   await p.click('[data-nav=requests]');
   await p.click("#req-reject-btn");
+  await p.selectOption("#reject-form select",{index:1});
   await blockStorage(p);
   await p.click("#reject-form [type=submit]");
   assert.equal(await p.evaluate(()=>REJECTED_REQUESTS.length),0);
@@ -439,6 +443,8 @@ scenario("Pricing advice, invalid days and reserved slots are consistent through
   assert.match(await p.textContent("#ad-confirm"),/29 Dec 2026/);
   await p.click("#ad-close");
   await p.evaluate(()=>prefillAndOpenEditor(PROMO_REQUESTS[0]));
+  assert.equal(await p.inputValue("#ed-start"),"2026-12-29");
+  await p.fill("#ed-start","2026-12-23");
   assert.match(await p.innerText("#slot-status-banner"),/Paused/);
 });
 
@@ -537,7 +543,7 @@ scenario("Reports follow the demo month, retain email edits and roll back failed
   await p.click("[data-nav=reports]");
   await p.click("#open-custom-report");
   assert.equal(await p.inputValue("#wiz-start-input"),"2027-01-01");
-  assert.equal(await p.inputValue("#wiz-end-input"),"2027-01-31");
+  assert.equal(await p.inputValue("#wiz-end-input"),"2027-01-22");
   await p.click('[data-wstep="3"]');
   await p.click("#wiz-edit-email");
   await p.fill("#wiz-email-input","test@example.com");
@@ -621,6 +627,7 @@ scenario("A previous term's unpublished draft cannot replace the extended creati
 scenario("Shared placements identify both runs and support resume after reload",async p=>{
   await p.click("[data-nav=requests]");
   await p.click("#req-approve-btn");
+  await p.fill("#ed-start","2026-12-23");
   await p.check("#ed-conflict-override");
   await p.fill("#ed-conflict-reason","Approved rotation");
   await p.click("#ed-preview-btn");
@@ -730,6 +737,8 @@ scenario("A listing amendment connects the original invoice, reviewer and correc
   assert.match(await p.innerText("#inv-table"),/GLC-LAND-4201 → GLC-LAND-7777/);
   await p.click("#inv-close");
   await p.click("#req-approve-btn");
+  assert.equal(await p.inputValue("#ed-start"),"2026-12-29");
+  await p.fill("#ed-start","2026-12-23");
   await p.click("#slot-status-banner button");
   await p.click("#ed-preview-btn");
   await p.click("#pv-launch-btn");
@@ -747,6 +756,7 @@ scenario("A listing amendment connects the original invoice, reviewer and correc
 scenario("Refund references resolve in both queues and GST is marked gross",async p=>{
   await p.click("[data-nav=requests]");
   await p.click("#req-reject-btn");
+  await p.selectOption("#reject-form select",{index:1});
   await p.click("#reject-form [type=submit]");
   await p.click("[data-req-subtab=rejected]");
   await p.click("[data-refund-idx]");
@@ -801,7 +811,8 @@ scenario("Run activity, new performance metrics and lifetime spend stay aligned 
   await p.click("#advertiser-demo");
   await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
   await p.click("#ad-screen .ad-main");
-  assert.match(await p.innerText("#rate-change"),/843.*1,517.*80%/);
+  assert.deepEqual(await p.locator("#rate-change dd").allTextContents(),["₹843/day","₹1,517/day"]);
+  assert.match(await p.innerText("#rate-change"),/New rate \(\+80%\)/);
   await p.click("#ad-screen .ad-main");
   await p.click("#ad-screen .ad-main");
   await p.waitForSelector("#ad-screen .ad-main:has-text('Done')");
@@ -866,4 +877,262 @@ scenario("Previewing a chart bar preserves the pin and search jumps to the match
     await p.press("#search-input","Enter");
     assert.ok(await p.evaluate(s=>document.activeElement.matches(s),section));
   }
+});
+
+scenario("Decision forms clear canceled notes and Back stays on the reviewed request",async p=>{
+  await p.click("[data-nav=requests]");
+  await p.click("#req-reject-btn");
+  await p.selectOption("#reject-form select",{index:2});
+  await p.fill("#reject-form input","Private note");
+  await p.click("#reject-cancel");
+  await p.click("[data-req-id=PR-1088]");
+  await p.click("#req-reject-btn");
+  assert.equal(await p.inputValue("#reject-form input"),"");
+  assert.equal(await p.inputValue("#reject-form select"),"");
+  await p.goBack();
+  await p.waitForSelector("#reject-modal.hidden",{state:"attached"});
+  assert.equal(await p.evaluate(()=>[pageState.selectedReqId,document.querySelector(".dashboard-canvas").inert].join("/")),"PR-1088/false");
+  assert.equal(await p.evaluate(()=>pageState.currentPage),"requests");
+  await p.setViewportSize({width:844,height:390});
+  await p.click("[data-req-id=PR-1088]");
+  await p.click("#req-changes-btn");
+  assert.ok(await p.evaluate(()=>document.querySelector("#changes-form button[type=submit]").getBoundingClientRect().bottom<=innerHeight));
+  await p.fill("#changes-note","  ");
+  await p.click("#changes-form button[type=submit]");
+  assert.ok(await p.innerText("#revision-error"));
+});
+
+scenario("Mobile campaign filters survive reload and temporary changes",async p=>{
+  await p.setViewportSize({width:390,height:844});
+  await p.click("[data-nav=campaigns]");
+  await p.fill("#camp-search-input","Chevella");
+  await p.locator("[data-camp-id]").first().click();
+  await p.reload();
+  await p.click(".return-list");
+  await p.waitForURL("**#campaigns");
+  assert.equal(await p.inputValue("#camp-search-input"),"Chevella");
+  await p.evaluate(()=>revealCampaign("medchal"));
+  await p.reload();
+  await p.click("#restore-filters");
+  assert.equal(await p.inputValue("#camp-search-input"),"Chevella");
+  assert.equal(await p.locator("[data-camp-id]:visible").count(),1);
+});
+
+scenario("Mobile reviewer returns from the editor to the selected request",async p=>{
+  await p.setViewportSize({width:390,height:844});
+  await p.click("[data-nav=requests]");
+  await p.click("[data-req-id=PR-1088]");
+  await p.click("#req-approve-btn");
+  await p.click("#ed-back-btn");
+  await p.waitForSelector("#request-detail-panel:visible");
+  assert.match(await p.innerText("#request-detail-panel"),/PR-1088/);
+  await p.goBack();
+  await p.waitForSelector("[data-req-id=PR-1088]:visible");
+});
+
+scenario("Checkout Back keeps the listing draft and the payment review shows the app preview",async p=>{
+  await p.setViewportSize({width:390,height:844});
+  await p.click("#advertiser-demo");
+  await p.click("#ad-screen .ad-main");
+  await p.getByText("Edit creative",{exact:true}).click();
+  await p.fill("#ad-headline","Plot for sale ".repeat(10).trim());
+  await p.fill("#ad-custom-days","19");
+  await p.locator("#ad-screen").getByText("Back",{exact:true}).click();
+  await p.click("#ad-screen .ad-main");
+  assert.equal(await p.inputValue("#ad-custom-days"),"19");
+  assert.equal(await p.inputValue("#ad-headline"),"Plot for sale ".repeat(10).trim());
+  await p.click(".review-price");
+  await p.click(".checkout-preview summary");
+  assert.ok(await p.locator(".checkout-preview .phone-frame:visible").count());
+});
+
+scenario("Wizard focus and error recovery work on narrow screens with all metrics",async p=>{
+  await p.setViewportSize({width:390,height:844});
+  await p.click("[data-nav=reports]");
+  await p.click("#open-custom-report");
+  await p.click("#wizard-next-btn");
+  assert.equal(await p.evaluate(()=>document.activeElement.textContent),"Choose metrics");
+  await p.click("#wiz-clear-all");
+  await p.click("#wizard-next-btn");
+  assert.ok(await p.evaluate(()=>document.querySelector("#wizard-error").getBoundingClientRect().bottom<innerHeight));
+  await p.click("#wiz-select-all");
+  await p.click("#wizard-next-btn");
+  await p.click("#wizard-next-btn");
+  assert.ok(await p.evaluate(()=>reportsList[0].name.length<=80));
+  const [file]=await Promise.all([p.waitForEvent("download"),p.locator("[data-rep-act=download]").first().click()]);
+  const report=await fs.readFile(await file.path(),"utf8");
+  await p.setContent(report);
+  await p.emulateMedia({media:"print"});
+  assert.ok(await p.locator("table").count()>1);
+  assert.ok(await p.evaluate(()=>[...document.querySelectorAll("table")].every(t=>t.scrollWidth<=document.body.clientWidth)));
+});
+
+scenario("Invalid phones and unreadable photos remain actionable with confirmations off",async p=>{
+  await p.click(".profile-info");
+  await p.click("#admin-alerts-toggle");
+  await p.setInputFiles("#prof-avatar-input",{name:"broken.png",mimeType:"image/png",buffer:Buffer.from("invalid")});
+  await p.waitForSelector("#photo-alert:visible");
+  await p.fill("#prof-phone","x1234567890");
+  await p.click("#prof-save-btn");
+  assert.equal(await p.evaluate(()=>document.activeElement.id),"prof-phone");
+  assert.equal(await p.getAttribute("#prof-phone","aria-invalid"),"true");
+  await p.fill("#prof-phone","+91 98765 43210");
+  await p.fill("#prof-first","Asha");
+  await p.click("#prof-save-btn");
+  assert.equal(await p.getAttribute(".profile-avatar","alt"),"Asha Singh");
+});
+
+scenario("Narrow checkout shows paid terms beside confirmation before any scroll",async p=>{
+  await p.setViewportSize({width:320,height:568});
+  await p.click("#advertiser-demo");
+  await p.selectOption("#ad-owner","Neha Rao");
+  assert.equal(await p.locator(".promotion-row").count(),1);
+  await p.click("#ad-screen .ad-main");
+  assert.match(await p.innerText(".review-price"),/7 days.*11,800/);
+  assert.ok(await p.evaluate(()=>document.querySelector(".ad-plans").getBoundingClientRect().bottom<document.querySelector(".ad-footer").getBoundingClientRect().top));
+  await p.click(".review-price");
+  assert.match(await p.innerText(".ad-footer"),/23 Dec 2026.*29 Dec 2026[\s\S]*1,800 GST[\s\S]*7 days.*11,800/);
+  assert.ok(await p.evaluate(()=>document.querySelector(".ad-footer").getBoundingClientRect().bottom<=innerHeight));
+});
+
+scenario("Ended run keeps selected days when the advertiser reopens extension options",async p=>{
+  await p.setViewportSize({width:320,height:568});
+  await p.click("#advertiser-demo");
+  await p.locator(".ad-row",{hasText:"Vikarabad"}).click();
+  assert.ok(await p.evaluate(()=>document.querySelector(".ad-footer").getBoundingClientRect().bottom<=innerHeight));
+  await p.click("#ad-screen .ad-main");
+  await p.fill("#ad-custom-days","19");
+  await p.click("#ad-screen .ad-alt");
+  await p.click("#ad-screen .ad-main");
+  assert.equal(await p.inputValue("#ad-custom-days"),"19");
+  await p.click(".review-price");
+  assert.match(await p.innerText(".ad-footer"),/19 days/);
+  await p.getByText("Cancel payment",{exact:true}).click();
+  assert.equal(await p.evaluate(()=>historyCampaign("vikarabad").status),"Ended");
+});
+
+scenario("Buyer deep links clear incompatible filters and restore the previous queue",async p=>{
+  await p.click("[data-nav=requests]");
+  await p.click("[data-req-subtab=inquiries]");
+  await p.selectOption("#inq-order","old");
+  assert.match(await p.locator(".new-lead-chip").first().innerText(),/Sneha/);
+  await p.selectOption("#inq-status-filter","assigned");
+  await p.selectOption("#inq-campaign-filter","vikarabad");
+  await p.click("[data-nav=campaigns]");
+  await p.click("#camp-view-details-btn");
+  await p.click("[data-cd-inq]");
+  assert.match(await p.innerText("#inquiry-detail-grid"),/Aditi/);
+  await p.click("#restore-inquiries");
+  assert.equal(await p.inputValue("#inq-status-filter"),"assigned");
+  assert.equal(await p.inputValue("#inq-campaign-filter"),"vikarabad");
+  await p.click("[data-nav=campaigns]");
+  await p.click("#camp-view-details-btn");
+  await p.click("#cd-view-all-inq");
+  assert.equal(await p.locator(".new-lead-chip").count(),3);
+});
+
+scenario("Scheduled analytics and campaign exports preserve rate and lead semantics",async p=>{
+  await p.click("[data-nav=campaigns]");
+  await p.click("[data-sort=endDate]");
+  assert.equal(await p.locator("[data-camp-id]").first().getAttribute("data-camp-id"),"vikarabad");
+  await p.click("[data-camp-tab=agent]");
+  assert.match(await p.innerText("#campaign-cards-list"),/Sample split/);
+  await p.click("[data-camp-id=shadnagar]");
+  await p.click("#camp-view-details-btn");
+  assert.match(await p.innerText("#run-scope"),/Scheduled/);
+  assert.equal(await p.innerText("#cd-ctr"),"—");
+  assert.equal(await p.innerText("#cd-inq-rate"),"—");
+  assert.equal(await p.locator("#run-metrics dd").count(),6);
+  await p.goBack();
+  await p.click("[data-nav=reports]");
+  const [file]=await Promise.all([p.waitForEvent("download"),p.click("[data-template-dl^=user-vs-agent]")]);
+  assert.match(await fs.readFile(await file.path(),"utf8"),/Medchal Launch.*Sample split/);
+});
+
+scenario("Prepaid review has a placement preview and survives editor refresh",async p=>{
+  await p.click("[data-nav=requests]");
+  await p.click(".placement-proof summary");
+  assert.equal(await p.locator(".placement-proof .phone-frame:visible").count(),2);
+  assert.match(await p.innerText(".review-window"),/29 Dec 2026/);
+  await p.click("#req-approve-btn");
+  assert.equal(await p.inputValue("#ed-start"),"2026-12-29");
+  await p.reload();
+  assert.match(await p.innerText("#request-detail-panel"),/PR-1090/);
+});
+
+scenario("Report draft restores the selected metrics, recipient edit and name on refresh",async p=>{
+  await p.click("[data-nav=reports]");
+  await p.fill("#search-input","GST");
+  assert.ok(await p.isHidden("#report-templates"));
+  await p.click("#open-custom-report");
+  await p.click("#wizard-next-btn");
+  await p.click("#wiz-select-all");
+  await p.click("#wizard-next-btn");
+  await p.fill("#report-name","Retained name");
+  await p.click("#wiz-edit-email");
+  assert.equal(await p.evaluate(()=>document.activeElement.id),"wiz-email-input");
+  await p.fill("#wiz-email-input","invalid");
+  await p.click("#wiz-edit-email");
+  assert.equal(await p.getAttribute("#wiz-email-input","aria-invalid"),"true");
+  await p.reload();
+  assert.equal(await p.inputValue("#report-name"),"Retained name");
+  assert.equal(await p.inputValue("#wiz-email-input"),"invalid");
+  assert.ok(await p.evaluate(()=>flowState.wizardMetrics.size>5));
+  await p.click("#wizard-cancel-btn");
+  await p.click("#open-custom-report");
+  assert.equal(await p.evaluate(()=>flowState.wizardStep),1);
+});
+
+scenario("Generated names are previewed and unique for repeated saved reports",async p=>{
+  await p.click("[data-nav=reports]");
+  for(let i=0;i<2;i++){
+    await p.click("#open-custom-report");
+    await p.click('[data-wstep="3"]');
+    const preview=await p.innerText("#name-preview");
+    await p.click("#wizard-next-btn");
+    const name=await p.evaluate(()=>reportsList[0].name);
+    assert.ok(preview.endsWith(name));
+    if(i) assert.match(name,/\(2\)$/);
+  }
+});
+
+scenario("A rejected invoice links to the receipt and a recorded refund reconciles to zero",async p=>{
+  await p.click("[data-nav=requests]");
+  await p.click("#req-reject-btn");
+  await p.selectOption("#reject-form select",{index:1});
+  await p.click("#reject-form [type=submit]");
+  await p.click("[data-req-subtab=rejected]");
+  await p.click("[data-rejected-invoice]");
+  assert.match(await p.innerText("#inv-title"),/INV-2026-0421/);
+  await p.click("#inv-close");
+  await p.click("[data-refund-idx]");
+  await p.fill("#billing-ref-input","REV-432");
+  await p.click("#billing-confirm-submit");
+  await p.click("[data-req-subtab=payment]");
+  await p.selectOption("#receipt-type","refunds");
+  assert.equal(await p.innerText("#pay-kpi-count"),"1");
+  assert.match(await p.innerText("#payment-detail-panel"),/Refunded · 23 Dec 2026[\s\S]*−₹23,600[\s\S]*Net payment[\s\S]*₹0/);
+  await p.reload();
+  assert.equal(await p.inputValue("#receipt-type"),"refunds");
+});
+
+scenario("Phone navigation, notification controls and filtered results stay in view",async p=>{
+  await p.setViewportSize({width:320,height:568});
+  await p.click("#notif-btn");
+  assert.ok(await p.evaluate(()=>{
+    const panel=document.querySelector("#notif-popover").getBoundingClientRect();
+    return panel.top>=document.querySelector(".navbar").getBoundingClientRect().bottom &&
+      panel.bottom<=innerHeight && panel.left>=0 && panel.right<=innerWidth;
+  }));
+  await p.click("#notif-close");
+  assert.equal(await p.evaluate(()=>document.activeElement.id),"notif-btn");
+  await p.fill("#search-input","Keesara");
+  assert.ok(await p.evaluate(()=>document.querySelector(".buyers-card").getBoundingClientRect().top<
+    document.querySelector(".overview-charts").getBoundingClientRect().top));
+  await p.fill("#search-input","");
+  await p.selectOption("#month-count","3");
+  await p.click("#view-toggle");
+  assert.match(await p.innerText("#performance-title"),/Lifetime/);
+  await p.click("#view-toggle");
+  assert.equal(await p.inputValue("#month-count"),"3");
 });

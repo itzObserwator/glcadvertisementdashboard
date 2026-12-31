@@ -227,7 +227,7 @@ button.profile-info {
 .demo-pill-tag {
   display: inline-flex;
   align-items: center;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: #1e293b;
   background: #e2e8f0;
@@ -350,7 +350,7 @@ button.profile-info {
   }
   .reports-table td[data-label]:not(:first-child):not(:last-child)::before {
     content: attr(data-label) ": ";
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #334155;
     text-transform: uppercase;

@@ -43,8 +43,22 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // -------------------- MODAL FOCUS TRAP & RESTORATION --------------------
 let lastFocusedEl = null;
+let decisionRoute=null;
+// A Back gesture must dismiss the pending decision before leaving its record.
+function dismissDecisionOnBack(event) {
+  if (!decisionRoute) return false;
+  event.stopImmediatePropagation();
+  const {state,url,id}=decisionRoute;
+  history.pushState(state,"",url);
+  closeModal(id);
+  return true;
+}
 function openModal(id) {
   lastFocusedEl = document.activeElement;
+  if (["reject-modal","changes-modal","billing-confirm-modal","delete-modal","invoice-modal"].includes(id)) {
+    decisionRoute={id,state:history.state,url:location.href};
+    document.querySelector(".dashboard-canvas").inert=true;
+  }
   const el = document.getElementById(id);
   el.querySelector(".save-error")?.remove();
   el.classList.remove("hidden");
@@ -57,6 +71,15 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (!el || el.classList.contains("hidden")) return;
   el.classList.add("hidden");
+  if (decisionRoute?.id===id) {
+    decisionRoute=null;
+    document.querySelector(".dashboard-canvas").inert=false;
+  }
+  if(id==="reject-modal") {
+    document.getElementById("reject-form").reset();
+    document.getElementById("reason-summary").textContent="";
+    rejectCb=null;
+  }
   if (lastFocusedEl && typeof lastFocusedEl.focus === "function") lastFocusedEl.focus();
   lastFocusedEl = null;
   if (id === "confirm-overlay" && activeConfirmOnDone) {
@@ -133,7 +156,7 @@ window.switchPage = function (page, opts = {}) {
     pageState.currentPage = page;
     document.title = `${STANDALONE_TITLES[page] || page} — Green Land Capital`;
     if (!opts.fromHistory && location.hash !== "#"+page) {
-      history.pushState({page,campaignId:opts.campaign?.id}, "", "#"+page);
+      history.pushState({page,campaignId:opts.campaign?.id,returnTo:opts.returnTo,requestId:opts.returnTo==="requests" ? opts.campaign?.sourceRequestId || flowState.sourceRequestId : null}, "", "#"+page);
     }
   }
   setChromeVisible(!standalone.has(page));
@@ -161,8 +184,7 @@ window.switchPage = function (page, opts = {}) {
       else btn.removeAttribute("aria-current");
     });
     document.getElementById("main-header-bar").classList.add("hidden");
-    renderReportWizard();
-    window.scrollTo({ top: 0, behavior: scrollBehavior });
+    renderReportWizard(true);
     return;
   }
   _baseSwitch(page, opts);
@@ -172,12 +194,14 @@ window.switchPage = function (page, opts = {}) {
 window.prefillAndOpenEditor = function (req) {
   if (req.status==="Changes Requested") return;
   const saved = draftForRequest(req);
+  flowState.sourceRequestId=req.id;
   if (saved) return window.switchPage("campaign-editor",{mode:"edit",campaign:saved,returnTo:"requests"});
-  flowState.sourceRequestId = req.id;
+  const quote=paidInvoices.find(p=>p.invoice===req.invoice && p.estimated);
+  const firstDay=availablePeriod(req,req.days,quote?.start).start;
   flowState.draft = {
     name: req.property, landId: req.landId, owner: req.owner, type: "Landowner Paid",
     apps: [...req.apps], slot: req.slot, zone: /zone/i.test(req.zone) ? req.zone : `${req.zone} Zone`, baseFee: req.baseFee,
-    startDate: TODAY_ISO, endDate: shiftIso(TODAY_ISO, req.days-1),
+    startDate:firstDay, endDate:shiftIso(firstDay,req.days-1),
     payStatus: req.payStatus, invoice: req.invoice, headline: req.headline,
     creativeImg: req.creativeImg || "./assets/creative-sunset.jpg", isCustomImg: false,
   };
@@ -202,8 +226,7 @@ window.openReportWizardForEdit = function (idx, rep) {
     flowState.wizardEmail = adminProfile.email;
     flowState.wizardMetrics = new Set(["Total Revenue (INR)", "User App Views"]);
     flowState.wizardStart = TODAY_ISO.slice(0,7)+"-01";
-    const [year,month]=TODAY_ISO.split("-").map(Number);
-    flowState.wizardEnd = new Date(Date.UTC(year,month,0)).toISOString().slice(0,10);
+    flowState.wizardEnd = TODAY_ISO;
   }
   const endParts = flowState.wizardEnd.split("-").map(Number);
   if (endParts.length === 3 && endParts[0]) {
@@ -277,6 +300,8 @@ window.openChangesModal = function (req, onSubmit) {
   }
   const preview = document.getElementById("changes-preview");
   const updatePrev = () => {
+    document.getElementById("revision-error").textContent="";
+    noteEl.removeAttribute("aria-invalid");
     const rsn = document.getElementById("changes-reason").value;
     preview.textContent = `Message preview to ${req.owner}: "${rsn}${noteEl.value.trim() ? ` — ${noteEl.value.trim()}` : ""}" (simulated in demo).`;
   };
@@ -290,7 +315,14 @@ document.getElementById("changes-form").onsubmit = (e) => {
   e.preventDefault();
   const reason = document.getElementById("changes-reason").value;
   const note = document.getElementById("changes-note").value.trim();
-  if (!note) return;
+  if (!note) {
+    const input=document.getElementById("changes-note");
+    input.setAttribute("aria-invalid","true");
+    input.setAttribute("aria-describedby","revision-error");
+    document.getElementById("revision-error").textContent="Describe what the advertiser needs to change.";
+    input.focus();
+    return;
+  }
   if (changesCb && changesCb(reason,note)===false) return;
   closeModal("changes-modal");
 };
@@ -339,6 +371,12 @@ document.getElementById("delete-confirm").onclick = () => {
 
 let rejectCb = null;
 window.openRejectModal = function (req, onConfirm) {
+  const form=document.getElementById("reject-form");
+  form.reset();
+  const reason=form.elements.reason;
+  const summary=document.getElementById("reason-summary");
+  summary.textContent="";
+  reason.onchange=()=>{summary.textContent=reason.value;};
   rejectCb = onConfirm;
   document.getElementById("reject-subtitle").textContent = `Rejecting ${req.id} (${req.property} by ${req.owner})`;
   document.getElementById("reject-refund-note").classList.toggle("hidden", req.payStatus !== "Paid");
@@ -348,9 +386,15 @@ document.getElementById("reject-cancel").onclick = () => closeModal("reject-moda
 document.getElementById("reject-form").onsubmit = (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
+  if(!fd.get("reason")) return;
   if (rejectCb && rejectCb(String(fd.get("reason")), String(fd.get("note")).trim())===false) return;
   closeModal("reject-modal");
   e.target.reset();
+  if (history.state?.detail && pageState.currentPage==="requests") {
+    history.replaceState({page:"requests",subtab:"review"},"","#requests/review");
+  }
+  const next=document.querySelector('#requests-list [data-current-row="true"]') || reviewFilter;
+  next.focus();
   window.showToast("Request rejected & recorded in Rejected tab");
 };
 
@@ -361,7 +405,7 @@ function invoiceDetails(inv) {
     changes:listingChanges(row),invoice:row.invoice,owner:row.owner,property:row.name+" · "+row.landId,
     pkg:[row.slot,row.apps.join(" + "),row.days && dayCount(row.days)].filter(Boolean).join(" · "),
     base:row.baseFee,gst:row.fee-row.baseFee,total:row.fee,date:row.date,txnRef:row.txnRef,
-    period:row.period,status:row.refund?.refundStatus || "Paid",refundRef:row.refund?.refundRef
+    period:row.period,status:row.refund?.refundStatus || "Paid",refundRef:row.refund?.refundRef,refundDate:row.refund?.refundDate
   };
   return inv;
 }
@@ -380,13 +424,15 @@ function invoiceTable(inv) {
     <tr><td>Paid on</td><td>${esc(displayDate(inv.date))}</td></tr>
     ${inv.period?`<tr><td>Run</td><td>${esc(inv.period)}</td></tr>`:""}
     <tr><td>Reference</td><td>${esc(inv.txnRef==="—"?"Unavailable in demo":inv.txnRef)}</td></tr>
+    ${inv.refundDate?`<tr><td>Refunded on</td><td>${esc(displayDate(inv.refundDate))}</td></tr>
+      <tr><td>Amount returned</td><td>${money(inv.total)}</td></tr>`:""}
     ${inv.refundRef?`<tr><td>Refund reference</td><td>${esc(inv.refundRef)}</td></tr>`:""}
     <tr><td>Landowner</td><td style="text-align:right;"><strong>${esc(inv.owner)}</strong></td></tr>
     <tr><td>Property</td><td style="text-align:right;">${esc(inv.property)}${inv.changes || ""}</td></tr>
     <tr><td>Package</td><td style="text-align:right;">${esc(inv.pkg)}</td></tr>
     <tr><td>Base Fee</td><td style="text-align:right;">₹${Math.round(inv.base).toLocaleString("en-IN")}</td></tr>
     <tr><td>GST (18%)</td><td style="text-align:right;">₹${Math.round(inv.gst).toLocaleString("en-IN")}</td></tr>
-    <tr class="total"><td>Total Amount</td><td style="text-align:right;">₹${Math.round(inv.total).toLocaleString("en-IN")}</td></tr>
+    <tr class="total"><td>${inv.refundDate?"Original payment":"Total Amount"}</td><td style="text-align:right;">₹${Math.round(inv.total).toLocaleString("en-IN")}</td></tr>
   `;
 }
 document.getElementById("inv-close").onclick = () => closeModal("invoice-modal");
@@ -432,7 +478,7 @@ function renderCampaignDetail(camp) {
   sharing.textContent=shared.map(peer=>"Shared placement · "+overlapLabel(peer)+" · "+approvedOverlap(c,peer)).join(" / ");
   const run=currentRunStats(c);
   const through=c.startDate && c.endDate?displayDate(c.startDate)+" – "+displayDate(c.endDate):"Dates pending";
-  document.getElementById("run-scope").textContent=(isArchived(c)?"Archived · ":draft?"Draft · ":"Current run · ")+through;
+  document.getElementById("run-scope").textContent=(isArchived(c)?"Archived · ":draft?"Draft · ":c.status==="Scheduled"?"Scheduled · ":c.status==="Ended"?"Ended · ":"Current run · ")+through;
   const lifetime=document.getElementById("lifetime-stats");
   lifetime.hidden=draft;
   const archived=document.getElementById("old-edits");
@@ -478,17 +524,25 @@ function renderCampaignDetail(camp) {
   document.getElementById("cd-creative-img").src = c.hero;
   document.getElementById("cd-creative-name").textContent = `${c.name} (${c.landId})`;
 
-  const ctr = c.viewsNum ? ((c.tapsNum / c.viewsNum) * 100).toFixed(1) : "0.0";
-  const inqRate = c.tapsNum ? ((c.inquiries / c.tapsNum) * 100).toFixed(1) : "0.0";
+  const ratio=(n,d)=>d ? (100*n/d).toFixed(1)+"%" : "—";
+  const metrics=[
+    ["Views",run?.viewsNum?.toLocaleString("en-IN")],
+    ["Clicks",run?.tapsNum?.toLocaleString("en-IN")],
+    ["Leads",run?.inquiries?.toLocaleString("en-IN")],
+    ["CTR",ratio(run?.tapsNum,run?.viewsNum)],
+    ["Click to lead",ratio(run?.inquiries,run?.tapsNum)],
+    ["Cost per lead",run?.inquiries && (run?.fee ?? c.fee) ? money(Math.round((run?.fee ?? c.fee)/run.inquiries)) : "—"]
+  ];
+  document.getElementById("run-metrics").innerHTML=metrics.map(([label,value])=>`<div><dt>${label}</dt><dd>${value ?? "—"}</dd></div>`).join("");
   const cpiEl = document.getElementById("cd-cpi");
-  document.getElementById("cd-ctr").textContent = `${ctr}%`;
-  document.getElementById("cd-inq-rate").textContent = `${inqRate}%`;
+  document.getElementById("cd-ctr").textContent = ratio(c.tapsNum,c.viewsNum);
+  document.getElementById("cd-inq-rate").textContent = ratio(c.inquiries,c.tapsNum);
   if (cpiEl) {
-    cpiEl.textContent = c.inquiries > 0 && c.fee > 0
+    cpiEl.textContent = c.inquiries > 0 && allRunsTotal > 0
       ? money(Math.round(allRunsTotal / c.inquiries))
-      : c.fee === 0 ? "Internal" : "—";
+      : allRunsTotal === 0 ? "Internal" : "—";
   }
-  document.getElementById("cd-app-breakdown-sub").textContent = c.inquiries ? `Sample lifetime split across ${c.inquiries} buyer inquiries (sample data)` : "No buyer inquiries recorded yet";
+  document.getElementById("cd-app-breakdown-sub").textContent = c.inquiries ? `${leadSourceFor(c,c.apps[0])} · ${c.inquiries} lifetime leads` : "No buyer inquiries recorded yet";
   const escCd = typeof window.htmlText === "function" ? window.htmlText : (v) => String(v ?? "");
   document.getElementById("cd-app-breakdown").innerHTML = c.appSplit.map((s) => `<div style="margin-bottom:18px;"><div class="source-row-top"><span>${escCd(s.app)}</span><span>${s.count} (${s.pct}%)</span></div><div class="source-track"><span style="width:${s.pct}%;background:${escCd(s.color)};"></span></div></div>`).join("");
 
@@ -540,8 +594,7 @@ function renderCampaignDetail(camp) {
     },removalOptions(c));
   };
   document.getElementById("cd-view-all-inq").onclick = () => {
-    pageState.inqAppFilter="all";
-    window.switchPage("requests", {subtab:"inquiries",query:""});
+    openOverviewQueue("inquiries");
   };
   renderTrendBars();
 }
@@ -561,7 +614,8 @@ function renderTrendBars() {
   if (!c || (!actual && !flowState.showSample)) {
     period.textContent="";
     el.style.gridTemplateColumns="1fr";
-    el.innerHTML='<div class="empty-state">No daily inquiry data for this run.</div>';
+    el.innerHTML=c.status==="Scheduled" ? '<div class="empty-state">Tracking begins on '+displayDate(c.startDate)+'.</div>' : '<div class="empty-state">No daily inquiry data for this run.</div>';
+    sample.hidden=c.status==="Scheduled" || c.status==="Draft";
     return;
   }
   const data = buildTrendSeries(actual?c:{...c,dailyInquiries:null},mode);
@@ -778,6 +832,15 @@ function updateEditorSummary() {
   const summary=document.getElementById("paid-terms");
   summary.hidden=!terms;
   if (terms) summary.textContent=[terms.owner,terms.landId,terms.slot,terms.apps.join(" + "),terms.termInvoice || terms.invoice,money(terms.totalFee ?? terms.fee)+" paid"].join(" · ");
+  if(req) {
+    const quote=paidInvoices.find(p=>p.invoice===req.invoice && p.estimated);
+    if(quote) {
+      summary.textContent+=" · Checkout estimate "+displayDate(quote.start)+" – "+displayDate(quote.end);
+      if(document.getElementById("ed-start").value!==quote.start) {
+        summary.textContent+=quote.start<TODAY_ISO?" · Estimate has passed. Confirm the updated dates.":" · Dates changed after checkout. Review availability and the selected start.";
+      }
+    }
+  }
   for (const id of ["ed-type","ed-budget","ed-pay-status","ed-invoice"]) {
     const inp = document.getElementById(id);
     inp.disabled = true;
@@ -910,7 +973,9 @@ function exitEditorTarget() {
   if (flowState.editorReturnTo === "campaign-detail" && flowState.editCampaign) {
     window.switchPage("campaign-detail", { campaign: flowState.editCampaign });
   } else if (flowState.editorReturnTo === "requests") {
-    window.switchPage("requests", { subtab: "review" });
+    if(history.state?.returnTo==="requests") return history.back();
+    history.replaceState({page:"requests",subtab:"review"},"","#requests/review");
+    window.switchPage("requests", { subtab:"review",reqId:flowState.sourceRequestId });
   } else {
     window.switchPage("campaigns");
   }
@@ -1055,13 +1120,13 @@ function saveCampaignFromDraft(targetStatus, isPartialDraft = false) {
 }
 
 const MAX_IMG_BYTES = 1.5 * 1024 * 1024; // 1.5 MB limit for localStorage persistence
-function validateImageFile(file) {
+function validateImageFile(file,report=msg=>window.showToast(msg,{force:true})) {
   if (!file.type || !["image/png","image/jpeg","image/webp"].includes(file.type)) {
-    window.showToast("Please select a valid image file (JPG, PNG, or WebP).");
+    report("Please select a valid image file (JPG, PNG, or WebP).");
     return false;
   }
   if (file.size > MAX_IMG_BYTES) {
-    window.showToast("Image must be 1.5 MB or smaller to save locally.");
+    report("Image must be 1.5 MB or smaller to save locally.");
     return false;
   }
   return true;
@@ -1153,7 +1218,7 @@ document.getElementById("ed-draft-btn").onclick = () => {
     window.showToast(isLiveEdit
       ? `Saved pending edits for "${flowState.draft.name || "Untitled"}" (live campaign unchanged)`
       : `Saved "${flowState.draft.name || "Untitled Draft"}" as Draft (no billing changes applied)`);
-    window.switchPage("campaigns");
+    revealCampaign(pageState.selectedCampaignId);
   }
 };
 
@@ -1209,7 +1274,7 @@ function renderCampaignPreview() {
   renderPhoneStage();
 }
 
-const backToEd = () => window.switchPage("campaign-editor", { mode: flowState.editorMode, campaign: flowState.editCampaign, resetDraft: false, keepDraft: true });
+const backToEd = () => history.back();
 document.getElementById("pv-back-btn").onclick = backToEd;
 document.getElementById("pv-edit-btn").onclick = backToEd;
 
@@ -1281,7 +1346,38 @@ function setWizardError(msg) {
   err.classList.toggle("hidden", !msg);
 }
 
-function renderReportWizard() {
+// Keep unfinished settings local to this history entry. Cancel and save replace it.
+const wizardFields=["wizardStep","wizardLens","wizardCalTarget","wizardName","wizardStart","wizardEnd",
+  "wizardYear","wizardMonthIdx","wizardDay","wizardEmail","editingEmail","wizardFormat","wizardMetrics"];
+function rememberWizard() {
+  if(location.hash!=="#report-wizard") return;
+  const fields=Object.fromEntries(wizardFields.map(key=>[key,flowState[key]]));
+  const original=flowState.wizardEditIdx==null ? null : reportsList[flowState.wizardEditIdx];
+  history.replaceState({page:"report-wizard",fields,originalKey:original?.reportId || original?.name},"",location.href);
+}
+function restoreWizard() {
+  const {fields,originalKey}=history.state || {};
+  if(!fields) return window.openReportWizardForEdit(null,null);
+  const idx=originalKey ? reportsList.findIndex(r=>(r.reportId || r.name)===originalKey) : null;
+  if(idx===-1) {
+    history.replaceState({page:"reports"},"","#reports");
+    window.switchPage("reports",{fromHistory:true});
+    window.showToast("The original report was removed.",{force:true});
+    return;
+  }
+  for(const key of wizardFields) flowState[key]=fields[key];
+  flowState.wizardEditIdx=idx;
+  window.switchPage("report-wizard",{fromHistory:true});
+}
+function validRecipient(field) {
+  if(EMAIL_RE.test(field.value.trim())) return true;
+  field.setAttribute("aria-invalid","true");
+  document.getElementById("recipient-error").textContent="Enter a valid email address.";
+  field.focus();
+  return false;
+}
+function renderReportWizard(opening=false) {
+  rememberWizard();
   setWizardError("");
   const step = flowState.wizardStep;
   const focusId=document.activeElement.closest(".mini-cal,.mini-filter-row") ? document.activeElement.id : "";
@@ -1295,6 +1391,8 @@ function renderReportWizard() {
   });
   document.getElementById("wizard-back-btn").classList.toggle("hidden", step === 1);
   const body = document.getElementById("wizard-body");
+  const changed=opening || body.dataset.step!==String(step);
+  body.dataset.step=String(step);
   const nextBtn = document.getElementById("wizard-next-btn");
 
   if (step === 1) {
@@ -1385,7 +1483,7 @@ function renderReportWizard() {
     const missing=previewData.rows.filter(r=>r.record==="Campaign" && r.viewsNum==null).length;
     body.innerHTML = `
       <h2 style="font-size:20px;font-weight:700;">Report setup</h2>
-      <div class="efield"><label for="report-name">Report name</label><input id="report-name" maxlength="80" autocomplete="off"></div>
+      <div class="efield"><label for="report-name">Report name</label><input id="report-name" maxlength="80" autocomplete="off" aria-describedby="name-preview"><small id="name-preview"></small></div>
       <div role="radiogroup" aria-label="Report format">
       ${fmts.map((f) => `<div class="format-opt ${flowState.wizardFormat === f.id || (f.id === "HTML" && flowState.wizardFormat === "PDF") ? "selected" : ""}" data-fmt="${f.id}" tabindex="0" role="radio" aria-checked="${flowState.wizardFormat === f.id || (f.id === "HTML" && flowState.wizardFormat === "PDF")}"><div class="format-opt-left"><span class="format-icon">${f.badge}</span><div><strong style="font-size:15px;">${f.title}</strong><p style="font-size:12px;color:#334155;">${f.desc}</p></div></div><span class="metric-check" style="${flowState.wizardFormat === f.id || (f.id === "HTML" && flowState.wizardFormat === "PDF") ? "background:#bdd327;border-color:#bdd327;color:#fff;" : ""}">✓</span></div>`).join("")}
       </div>
@@ -1406,9 +1504,25 @@ function renderReportWizard() {
     const name = document.getElementById("report-name");
     name.placeholder = "Optional · Auto-name by metrics";
     name.value = flowState.wizardName || "";
-    name.oninput = () => {flowState.wizardName=name.value;};
+    const hint=document.getElementById("name-preview");
+    hint.textContent="Automatic name · "+defaultReportName();
+    hint.hidden=Boolean(name.value.trim());
+    name.oninput = () => {
+      flowState.wizardName=name.value;
+      hint.hidden=Boolean(name.value.trim());
+      rememberWizard();
+    };
     const recipient=document.getElementById("wiz-email-input");
-    if (recipient) recipient.oninput=()=>{flowState.wizardEmail=recipient.value;};
+    if (recipient) {
+      recipient.insertAdjacentHTML("afterend",'<small id="recipient-error" class="field-error" role="alert"></small>');
+      recipient.setAttribute("aria-describedby","recipient-error");
+      recipient.oninput=()=>{
+        flowState.wizardEmail=recipient.value;
+        recipient.removeAttribute("aria-invalid");
+        document.getElementById("recipient-error").textContent="";
+        rememberWizard();
+      };
+    }
     const fmtCards = [...body.querySelectorAll("[data-fmt]")];
     fmtCards.forEach((el, i) => {
       el.onclick = () => { flowState.wizardFormat = el.dataset.fmt; renderReportWizard(); };
@@ -1426,17 +1540,25 @@ function renderReportWizard() {
     document.getElementById("wiz-edit-email").onclick = () => {
       if (flowState.editingEmail) {
         const v = document.getElementById("wiz-email-input").value.trim();
-        if (!EMAIL_RE.test(v)) { setWizardError("Enter a valid delivery email address."); return; }
+        if (!validRecipient(recipient)) return;
         flowState.wizardEmail = v;
         flowState.editingEmail = false;
       } else {
         flowState.editingEmail = true;
       }
       renderReportWizard();
+      document.getElementById(flowState.editingEmail?"wiz-email-input":"wiz-edit-email").focus();
     };
   }
   const announce=document.getElementById("calendar-announcement");
   announce.textContent=step===1 ? [MONTH_NAMES[flowState.wizardMonthIdx],flowState.wizardYear,"Editing "+flowState.wizardCalTarget+" date",flowState.wizardStart,flowState.wizardEnd].join(" · ") : "";
+  if(changed) {
+    const heading=body.querySelector("h2,h3") || document.querySelector("[data-wstep].active");
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:"instant"});
+    return;
+  }
   if (focusId) document.getElementById(focusId)?.focus({preventScroll:true});
   if (focusKey) {
     const value = CSS.escape(focusedOption.getAttribute(focusKey));
@@ -1445,7 +1567,16 @@ function renderReportWizard() {
 }
 
 function defaultReportName() {
-  return [...flowState.wizardMetrics].join(" + ")+" · "+flowState.wizardStart+" – "+flowState.wizardEnd;
+  const metrics=[...flowState.wizardMetrics];
+  const title=metrics.join(" + ");
+  const base=(title.length<=48 ? title : metrics[0]+" + "+(metrics.length-1)+" more")+" · "+flowState.wizardStart+" – "+flowState.wizardEnd;
+  const taken=new Set(reportsList.filter((_,i)=>i!==flowState.wizardEditIdx).map(r=>r.name.trim().toLowerCase()));
+  let candidate=base.slice(0,80);
+  for(let i=2;taken.has(candidate.toLowerCase());i++) {
+    const suffix=" ("+i+")";
+    candidate=base.slice(0,80-suffix.length)+suffix;
+  }
+  return candidate;
 }
 
 function validateReport(target) {
@@ -1464,7 +1595,10 @@ function validateReport(target) {
     flowState.wizardStep=2;
     renderReportWizard();
     setWizardError("Choose at least one metric.");
-    document.querySelector("[data-metric]")?.focus();
+    const first=document.querySelector("[data-metric]");
+    first.setAttribute("aria-describedby","wizard-error");
+    first.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:"instant"});
     return false;
   }
   return true;
@@ -1485,7 +1619,10 @@ document.querySelectorAll("[data-wstep]").forEach((el) => {
 });
 
 document.getElementById("wizard-back-btn").onclick = () => { if (flowState.wizardStep > 1) { flowState.wizardStep -= 1; renderReportWizard(); } };
-document.getElementById("wizard-cancel-btn").onclick = () => { flowState.wizardStep = 1; flowState.wizardEditIdx = null; flowState.editingEmail = false; window.switchPage("reports"); };
+document.getElementById("wizard-cancel-btn").onclick = () => { flowState.wizardStep = 1; flowState.wizardEditIdx = null; flowState.editingEmail = false;
+  flowState.wizardName="";
+  history.replaceState({page:"reports"},"","#reports");
+  window.switchPage("reports"); };
 document.getElementById("wizard-next-btn").onclick = () => {
   if (!validateReport(flowState.wizardStep+1)) return;
   if (flowState.wizardStep < 3) {
@@ -1495,11 +1632,7 @@ document.getElementById("wizard-next-btn").onclick = () => {
     if (flowState.editingEmail) {
       const emailInput = document.getElementById("wiz-email-input");
       const v = (emailInput?.value || "").trim();
-      if (!EMAIL_RE.test(v)) {
-        setWizardError("Enter a valid delivery email address before saving.");
-        emailInput?.focus();
-        return;
-      }
+      if(!validRecipient(emailInput)) return;
       flowState.wizardEmail = v;
       flowState.editingEmail = false;
     }
@@ -1609,12 +1742,19 @@ notifBtnEl.addEventListener("click", (e) => {
     if (first) first.focus({ preventScroll: true });
   }
 });
-document.addEventListener("click", (e) => {
+function dismissNotifications(e) {
   if (!notifPopEl.contains(e.target) && !notifBtnEl.contains(e.target)) {
     notifPopEl.classList.add("hidden");
     notifBtnEl.setAttribute("aria-expanded", "false");
   }
-});
+}
+document.addEventListener("click",dismissNotifications);
+document.addEventListener("focusin",dismissNotifications);
+document.getElementById("notif-close").onclick=()=>{
+  notifPopEl.classList.add("hidden");
+  notifBtnEl.setAttribute("aria-expanded","false");
+  notifBtnEl.focus();
+};
 document.getElementById("notif-refresh-btn").onclick = (e) => {
   e.stopPropagation();
   if (window.shouldAnimate) gsap.fromTo(e.currentTarget, { rotation: 0 }, { rotation: 360, duration: 0.5 });
@@ -1651,6 +1791,8 @@ window.applyProfileToUI = function () {
   document.getElementById("prof-dob").value = dobToIso(adminProfile.dob);
   document.getElementById("prof-phone").value = adminProfile.phone;
   document.getElementById("prof-email").value = adminProfile.email;
+  document.querySelectorAll(".profile-avatar,.admin-avatar").forEach(img=>img.alt=full);
+  clearProfileError();
   document.querySelector(".profile-name").textContent = full;
   document.querySelector(".profile-email").textContent = adminProfile.email;
   document.querySelector(".admin-name-block h2").textContent = full;
@@ -1664,19 +1806,26 @@ window.applyProfileToUI = function () {
 document.getElementById("prof-avatar-input").addEventListener("change", (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
-  if (!validateImageFile(file)) { e.target.value = ""; return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const previousAvatar = adminProfile.avatar;
-    adminProfile.avatar = reader.result;
-    if (window.persistState()) {
-      document.querySelector(".admin-avatar").src = reader.result;
-      document.querySelector(".profile-avatar").src = reader.result;
-      window.showToast(`Profile photo updated (${file.name})`);
-    } else {
-      adminProfile.avatar = previousAvatar;
+  const error=document.getElementById("photo-alert");
+  error.textContent="";
+  e.target.value="";
+  if (!validateImageFile(file,msg=>error.textContent=msg)) return;
+  const reader=new FileReader();
+  reader.onerror=()=>error.textContent="Could not read this file. Choose another image.";
+  reader.onload=async()=>{
+    const image=new Image();
+    image.src=reader.result;
+    try { await image.decode(); }
+    catch { reader.onerror(); return; }
+    const old=adminProfile.avatar;
+    adminProfile.avatar=reader.result;
+    if (!window.persistState()) {
+      adminProfile.avatar=old;
+      error.textContent="Could not save the photo. Free browser storage and try again.";
+      return;
     }
-    e.target.value = "";
+    document.querySelectorAll(".profile-avatar,.admin-avatar").forEach(img=>img.src=reader.result);
+    window.showToast("Profile photo updated");
   };
   reader.readAsDataURL(file);
 });
@@ -1695,11 +1844,18 @@ if (resetDemoBtn) {
   };
 }
 
+function clearProfileError() {
+  document.getElementById("prof-error").classList.add("hidden");
+  document.querySelectorAll('[aria-describedby="prof-error"]').forEach(field=>{
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  });
+}
 ["prof-first", "prof-last", "prof-dob", "prof-phone", "prof-email"].forEach((id) => {
   document.getElementById(id).addEventListener("input", () => {
     flowState.profileDirty=true;
     document.getElementById("prof-dirty-note").classList.remove("hidden");
-    document.getElementById("prof-error").classList.add("hidden");
+    clearProfileError();
   });
 });
 
@@ -1718,13 +1874,20 @@ document.getElementById("prof-save-btn").onclick = () => {
   const email = document.getElementById("prof-email").value.trim();
   const err = document.getElementById("prof-error");
 
-  let msg = "";
-  if (!first || !last) msg = "First and last name are required.";
-  else if (dob && !/^\d{2}\/\d{2}\/\d{4}$/.test(dob)) msg = "Date of Birth must use DD/MM/YYYY format.";
-  else if (dob && !validBirthDate(dob)) msg = "Enter a real birth date on or before the demo date.";
-  else if (!EMAIL_RE.test(email)) msg = "Enter a valid email address.";
-  else if (phone.replace(/\D/g, "").length < 10) msg = "Enter a valid phone number (at least 10 digits).";
-  if (msg) { err.textContent = msg; err.classList.remove("hidden"); return; }
+  clearProfileError();
+  function invalid(id,msg) {
+    const field=document.getElementById("prof-"+id);
+    err.textContent=msg;
+    err.classList.remove("hidden");
+    field.setAttribute("aria-invalid","true");
+    field.setAttribute("aria-describedby","prof-error");
+    field.focus();
+  }
+  if(!first || !last) return invalid(first?"last":"first","First and last name are required.");
+  if(dob && !validBirthDate(dob)) return invalid("dob","Enter a real birth date on or before the demo date.");
+  if(!/^\+?[\d ()-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g,"")))
+    return invalid("phone","Enter a phone number with 10 to 15 digits.");
+  if(!EMAIL_RE.test(email)) return invalid("email","Enter a valid email address.");
 
   const original = adminProfile;
   adminProfile = { ...adminProfile, first, last, dob, phone, email };
@@ -1753,8 +1916,12 @@ document.getElementById("admin-logout-btn").onclick = () => openModal("logout-mo
 document.getElementById("logout-cancel").onclick = () => closeModal("logout-modal");
 document.getElementById("logout-confirm").onclick = () => {
   closeModal("logout-modal");
-  window.showToast("Logout simulated — returned to Dashboard (demo)");
-  window.switchPage("dashboard");
+  const finish=()=>{
+    window.switchPage("dashboard");
+    window.showToast("Logout simulated — returned to Dashboard (demo)");
+  };
+  if(flowState.profileDirty) return guardProfileExit(finish);
+  finish();
 };
 
 // Initialize notifications right away

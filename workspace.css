@@ -684,7 +684,7 @@ body.workspace {
     & .funnel-card .funnel-svg {height:auto}
     & .donut-card :is(.donut-visual,#donut-svg-host,.donut-svg) {width:165px!important;height:165px!important}
     & .donut-total {font-size:19px}
-    & .donut-label {font-size:10px}
+    & .donut-label {font-size:11px}
     & .donut-card {padding:16px}
     & .donut-visual {margin:0 auto}
   }
